@@ -135,6 +135,21 @@
     .slide-anim-prev {
       animation: slideInFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    @keyframes pageEnterFade {
+      0% {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-page-enter {
+      animation: pageEnterFade 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -184,9 +199,9 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-hanji-200">
           <div>
             <span class="section-heading-kicker block">MANSERYEOK SYSTEM</span>
-            <h1 class="section-heading-title text-xl sm:text-2xl mt-0.5">사주팔자 명식 조회</h1>
+            <h1 class="section-heading-title text-xl sm:text-2xl mt-0.5">내 사주 알아보기</h1>
           </div>
-          <p class="text-xs text-stone-500">태어난 생년월일시를 입력하시면 타고난 사주 원국과 오행의 기운을 분석해 드립니다.</p>
+          <p class="text-xs text-stone-500">생년월일시로 읽는 내 안의 기운과 타이밍, 지금 바로 확인해 보세요.</p>
         </div>
 
         <form id="singleSajuForm" class="space-y-4">
@@ -269,29 +284,41 @@
 
         <!-- 시작 화면 3대 핵심 안내 카드 -->
         <div id="landingHighlightCards" class="mt-6 pt-5 border-t border-hanji-200 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400/70 transition">
-            <div class="text-xs font-bold text-amber-900 mb-1">① 오늘의 일진 운세</div>
+          <button type="button" onclick="openSingleFromHighlight('daily')"
+            class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400 hover:bg-amber-50/40 transition text-left cursor-pointer group">
+            <div class="text-xs font-bold text-amber-900 mb-1 flex items-center justify-between">
+              <span>① 오늘의 일진 운세</span>
+              <span class="text-amber-700 group-hover:translate-x-0.5 transition">&rarr;</span>
+            </div>
             <p class="text-xs text-stone-600 leading-relaxed">
               오늘 날짜의 천간·지지와 내 일간을 비교한 기운 흐름과 하루의 포인트 풀이
             </p>
-          </div>
-          <div class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400/70 transition">
-            <div class="text-xs font-bold text-amber-900 mb-1">② 신살 및 귀인 분석</div>
+          </button>
+          <button type="button" onclick="openSingleFromHighlight('shinsal')"
+            class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400 hover:bg-amber-50/40 transition text-left cursor-pointer group">
+            <div class="text-xs font-bold text-amber-900 mb-1 flex items-center justify-between">
+              <span>② 신살 및 귀인 분석</span>
+              <span class="text-amber-700 group-hover:translate-x-0.5 transition">&rarr;</span>
+            </div>
             <p class="text-xs text-stone-600 leading-relaxed">
               천을귀인·12신살·12운성 등 사주 원국 내 특수 기운과 인연의 결 판별
             </p>
-          </div>
-          <div class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400/70 transition">
-            <div class="text-xs font-bold text-amber-900 mb-1">③ 10년 주기 대운 &amp; 세운</div>
+          </button>
+          <button type="button" onclick="openSingleFromHighlight('cycle')"
+            class="p-4 rounded-xl bg-white border border-hanji-200 hover:border-amber-400 hover:bg-amber-50/40 transition text-left cursor-pointer group">
+            <div class="text-xs font-bold text-amber-900 mb-1 flex items-center justify-between">
+              <span>③ 10년 주기 대운 &amp; 세운</span>
+              <span class="text-amber-700 group-hover:translate-x-0.5 transition">&rarr;</span>
+            </div>
             <p class="text-xs text-stone-600 leading-relaxed">
               10년 대운 흐름과 매년 바뀌는 그 해의 세운 기운을 한눈에 보는 타임라인
             </p>
-          </div>
+          </button>
         </div>
       </div>
 
       <!-- 개인 사주 결과 전체 영역 -->
-      <div id="singleResultSection" class="hidden space-y-8">
+      <div id="singleResultSection" class="hidden space-y-6">
         <!-- 요약 헤더 -->
         <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/35 card-shadow">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -521,8 +548,32 @@
 
           <!-- 4. 오늘의 일진 운세 & 신살·귀인 분석 (세로 1열 배열) -->
           <div class="space-y-6">
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div id="singleDailySection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
               <div class="mb-4 pb-3 border-b border-hanji-200/80">
+                <span class="section-heading-kicker block">하루의 결을 읽는 데일리 가이드</span>
+                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                  오늘의 일진 운세 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(今日日辰)</span>
+                </h3>
+              </div>
+              <div id="dailyFortuneBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+            </div>
+
+            <div id="singleShinsalSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+              <div class="mb-4 pb-3 border-b border-hanji-200/80">
+                <span class="section-heading-kicker block">원국 속 특별한 기운과 귀인</span>
+                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                  신살 · 귀인 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(神煞·貴人)</span>
+                </h3>
+              </div>
+              <div id="shinsalBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+            </div>
+          </div>
+
+          <!-- 5. 10년 주기 대운 · 세운 흐름 -->
+          <div id="singleCycleSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
                 <span class="section-heading-kicker block">하루의 결을 읽는 데일리 가이드</span>
                 <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
                   <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
@@ -2225,11 +2276,41 @@
     // =========================================================================
     // 폼 제출 및 초기 실행
     // =========================================================================
+    function openSingleFromHighlight(target = 'daily') {
+      runSingleFromForm(false);
+
+      const targetMap = {
+        daily: 'singleDailySection',
+        shinsal: 'singleShinsalSection',
+        cycle: 'singleCycleSection'
+      };
+
+      const targetId = targetMap[target] || 'singleDailySection';
+      if (target === 'cycle') {
+        switchTab('cycle');
+      }
+
+      requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+
     function backToSingleForm(shouldScroll = true) {
       const inputCard = document.getElementById('singleInputCard');
       const resultSec = document.getElementById('singleResultSection');
-      if (inputCard) inputCard.classList.remove('hidden');
-      if (resultSec) resultSec.classList.add('hidden');
+      if (inputCard) {
+        inputCard.classList.remove('hidden');
+        inputCard.style.setProperty('display', 'block', 'important');
+      }
+      if (resultSec) {
+        resultSec.classList.add('hidden');
+        resultSec.style.setProperty('display', 'none', 'important');
+      }
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2239,9 +2320,21 @@
       const inputCard = document.getElementById('singleInputCard');
       const resultSec = document.getElementById('singleResultSection');
       const detailEl = document.getElementById('singleDetailedSections');
-      if (inputCard) inputCard.classList.add('hidden');
-      if (resultSec) resultSec.classList.remove('hidden');
-      if (detailEl) detailEl.classList.remove('hidden');
+      if (inputCard) {
+        inputCard.classList.add('hidden');
+        inputCard.style.setProperty('display', 'none', 'important');
+      }
+      if (resultSec) {
+        resultSec.classList.remove('hidden');
+        resultSec.style.setProperty('display', 'block', 'important');
+        resultSec.classList.remove('result-page-enter');
+        void resultSec.offsetWidth;
+        resultSec.classList.add('result-page-enter');
+      }
+      if (detailEl) {
+        detailEl.classList.remove('hidden');
+        detailEl.style.setProperty('display', 'block', 'important');
+      }
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2265,9 +2358,7 @@
         };
         currentAnalysisData = analyzeSajuInput(input);
         renderSingleResult(currentAnalysisData);
-        if (scrollToRes) {
-          revealSingleDetail(true);
-        }
+        revealSingleDetail(scrollToRes);
       } catch (err) {
         showToast(err.message || '사주 계산 중 오류가 발생했습니다.', 'error');
       }
