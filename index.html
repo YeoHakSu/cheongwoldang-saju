@@ -194,10 +194,10 @@
             <option value="0">자시 (子時) · 23:30 ~ 01:29</option>
             <option value="1">축시 (丑時) · 01:30 ~ 03:29</option>
             <option value="2">인시 (寅時) · 03:30 ~ 05:29</option>
-            <option value="3">묘시 (卯時) · 05:30 ~ 07:29</option>
+            <option value="3" selected>묘시 (卯時) · 05:30 ~ 07:29</option>
             <option value="4">진시 (辰時) · 07:30 ~ 09:29</option>
             <option value="5">사시 (巳時) · 09:30 ~ 11:29</option>
-            <option value="6" selected>오시 (午時) · 11:30 ~ 13:29</option>
+            <option value="6">오시 (午時) · 11:30 ~ 13:29</option>
             <option value="7">미시 (未時) · 13:30 ~ 15:29</option>
             <option value="8">신시 (申時) · 15:30 ~ 17:29</option>
             <option value="9">유시 (酉時) · 17:30 ~ 19:29</option>
@@ -618,18 +618,18 @@
         const opt = document.createElement('option');
         opt.value = y;
         opt.textContent = `${y}년`;
-        if (y === 1995) opt.selected = true;
+        if (y === 1991) opt.selected = true;
         yearSel.appendChild(opt);
       }
       for (let m = 1; m <= 12; m++) {
         const opt = document.createElement('option');
         opt.value = m;
         opt.textContent = `${m}월`;
-        if (m === 5) opt.selected = true;
+        if (m === 10) opt.selected = true;
         monthSel.appendChild(opt);
       }
       updateDays();
-      daySel.value = '15';
+      daySel.value = '8';
 
       yearSel.addEventListener('change', updateDays);
       monthSel.addEventListener('change', updateDays);
@@ -687,6 +687,7 @@
       const yearStemIdx = ((sajuYear - 4) % 10 + 10) % 10;
       const yearBranchIdx = ((sajuYear - 4) % 12 + 12) % 12;
 
+      // 절기 기준 12월지 산출 (인월=2 ~ 축월=1)
       let monthBranchIdx = 1;
       if (solarMonth === 1) monthBranchIdx = solarDay >= 6 ? 1 : 0;
       else if (solarMonth === 2) monthBranchIdx = solarDay >= 4 ? 2 : 1;
@@ -697,12 +698,16 @@
       else if (solarMonth === 7) monthBranchIdx = solarDay >= 7 ? 7 : 6;
       else if (solarMonth === 8) monthBranchIdx = solarDay >= 8 ? 8 : 7;
       else if (solarMonth === 9) monthBranchIdx = solarDay >= 8 ? 9 : 8;
-      else if (solarMonth === 10) monthBranchIdx = solarDay >= 8 ? 10 : 9;
+      // 한로(寒露, 보통 10월 8일 전후) 기준으로 10월 8일은 유월(酉月, index 9)에 해당
+      else if (solarMonth === 10) monthBranchIdx = solarDay > 8 ? 10 : 9;
       else if (solarMonth === 11) monthBranchIdx = solarDay >= 7 ? 11 : 10;
       else if (solarMonth === 12) monthBranchIdx = solarDay >= 7 ? 0 : 11;
 
-      const monthStartStemMap = [2, 4, 6, 8, 0];
-      const monthStemIdx = (monthStartStemMap[yearStemIdx % 5] + ((monthBranchIdx - 2 + 12) % 12)) % 10;
+      // 연상월건법(년감 기준 인월(寅月, branchIdx=2) 천간 시작점)
+      // 갑·기년 -> 병인(2), 을·경년 -> 무인(4), 병·신년 -> 경인(6), 정·임년 -> 임인(8), 무·계년 -> 갑인(0)
+      const tigerMonthStartStemMap = [2, 4, 6, 8, 0];
+      const monthsFromTiger = (monthBranchIdx - 2 + 12) % 12;
+      const monthStemIdx = (tigerMonthStartStemMap[yearStemIdx % 5] + monthsFromTiger) % 10;
 
       const diffDays = Math.round((Date.UTC(solarYear, solarMonth - 1, solarDay) - Date.UTC(2000, 0, 1)) / 86400000);
       const dayStemIdx = ((4 + diffDays) % 10 + 10) % 10;
