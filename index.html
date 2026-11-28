@@ -434,7 +434,7 @@
                 </h3>
               </div>
               <div id="elementDistributionBars" class="space-y-3"></div>
-              <p id="elementBalanceSummary" class="mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200"></p>
+              <div id="elementBalanceSummary" class="mt-4 space-y-2.5"></div>
             </div>
 
             <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
@@ -1541,30 +1541,21 @@
       const weakMeta = ELEMENT_META[data.weakestEl];
       const balSummary = document.getElementById('elementBalanceSummary');
       if (balSummary) {
-        const strongPct = data.elementPercents[data.strongestEl] || 0;
-        const weakPct = data.elementPercents[data.weakestEl] || 0;
-        if (strongPct >= 45) {
-          balSummary.innerHTML = `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
-              타고난 무기 · ${strongMeta.name}(${strongMeta.hanja}) 집중력
-            </div>
-            <p class="leading-relaxed"><strong>${strongMeta.name}(${strongMeta.hanja})</strong> 기운이 강하게 살아 있어 한 분야를 파고드는 추진력과 자기 색깔이 선명합니다. 여기에 균형점인 <strong>${weakMeta.name}(${weakMeta.hanja})</strong>의 여유를 곁들이면 막힘이 훨씬 부드럽게 풀립니다.</p>
-          `;
-        } else if (weakPct === 0) {
-          balSummary.innerHTML = `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">
-              핵심 강점 · ${strongMeta.name}(${strongMeta.hanja}) 주도형
-            </div>
-            <p class="leading-relaxed"><strong>${strongMeta.name}(${strongMeta.hanja})</strong> 기운이 중심을 탄탄히 잡아 주며, 원국에 비어 있는 <strong>${weakMeta.name}(${weakMeta.hanja})</strong> 성향만 일상 습관으로 채워 주면 운의 순환이 한층 매끄러워집니다.</p>
-          `;
-        } else {
-          balSummary.innerHTML = `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">
-              최상 조화 · 오행 균형 우수
-            </div>
-            <p class="leading-relaxed">다섯 기운이 큰 치우침 없이 고르게 순환하는 안정적인 구성입니다. 특히 <strong>${strongMeta.name}(${strongMeta.hanja})</strong>의 강점을 살리면서 <strong>${weakMeta.name}(${weakMeta.hanja})</strong> 기운을 함께 쓰면 어떤 환경에서도 유연하게 풀립니다.</p>
-          `;
-        }
+        balSummary.className = 'mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed';
+        balSummary.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${strongMeta.badgeClass}">
+              <span class="w-2 h-2 rounded-full ${strongMeta.barClass}"></span>
+              ${strongMeta.name}(${strongMeta.hanja}) ${data.elementPercents[data.strongestEl]}%
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${yongMeta.badgeClass}">
+              <span class="w-2 h-2 rounded-full ${yongMeta.barClass}"></span>
+              용신 ${yongMeta.name}(${yongMeta.hanja})
+            </span>
+          </div>
+          가장 강한 기운은 <strong>${strongMeta.name}(${strongMeta.hanja}, ${data.elementPercents[data.strongestEl]}%)</strong>이며, 비교적 적은 기운은 <strong>${weakMeta.name}(${weakMeta.hanja}, ${data.elementPercents[data.weakestEl]}%)</strong>입니다.
+          ${yongMeta.name}(${yongMeta.hanja}) 기운을 곁들이면 원국의 흐름이 한결 부드럽게 조율됩니다.
+        `;
       }
 
       const ssBox = document.getElementById('sangsaengSanggeukBox');
@@ -1643,43 +1634,13 @@
       const tgSummary = document.getElementById('tenGodSummary');
       if (tgSummary) {
         const domTg = data.dominantTenGods[0] || '비견';
-        const tenGodVerdictMap = {
-          비견: { badge: '핵심 강점 · 주체성과 자립심', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '비견 기운이 든든하게 자리해 스스로 길을 개척하는 힘이 뛰어납니다. 동료와 역할을 나눌 때 시너지가 커집니다.' },
-          겁재: { badge: '타고난 무기 · 승부욕과 추진력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '겁재의 역동적인 에너지가 강해 목표를 향해 돌파하는 힘이 돋보입니다. 지출·계약 기준만 분명히 세우면 큰 성과를 냅니다.' },
-          식신: { badge: '최상 길성 · 복록과 표현력', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '식신 기운이 살아 있어 먹을 복·일복이 따르고 꾸준한 결과물을 만들어 내는 복된 구성입니다.' },
-          상관: { badge: '타고난 무기 · 예리한 통찰과 기획력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '상관의 재치와 분석력이 뛰어나 남들이 못 보는 해법을 찾아냅니다. 말의 온도만 부드럽게 다듬으면 인복까지 함께 따릅니다.' },
-          편재: { badge: '핵심 강점 · 기회 포착과 확장력', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '편재 기운이 활발해 흐름을 읽고 판을 키우는 감각이 좋습니다. 현금 흐름 관리만 곁들이면 재물 스케일이 커집니다.' },
-          정재: { badge: '최상 길성 · 성실한 축적과 안정감', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정재 기운이 탄탄해 차곡차곡 자산을 모으고 신뢰를 쌓는 힘이 뛰어납니다.' },
-          편관: { badge: '타고난 무기 · 카리스마와 돌파력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '편관의 책임감과 결단력이 강해 어려운 상황일수록 리더십이 빛납니다. 스스로를 다그치기보다 휴식을 챙기면 오래 갑니다.' },
-          정관: { badge: '최상 길성 · 품격과 사회적 신뢰', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정관 기운이 반듯하게 자리해 조직과 대인관계에서 믿음을 얻고 명예가 따르는 단정한 흐름입니다.' },
-          편인: { badge: '타고난 무기 · 직관력과 전문성', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '편인의 독창적인 사고와 직관이 뛰어나 전문·기획·연구 분야에서 남다른 깊이를 발휘합니다.' },
-          정인: { badge: '최상 길성 · 인덕과 학업·문서운', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정인 기운이 따뜻하게 받쳐 주어 주변의 도움과 배움·자격·문서운이 순조롭게 따릅니다.' }
-        };
-        const verdict = tenGodVerdictMap[domTg] || tenGodVerdictMap.비견;
-        tgSummary.innerHTML = `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${verdict.badgeCls} mb-2">
-            ${verdict.badge}
-          </div>
-          <p class="leading-relaxed"><strong>${domTg}</strong>(${data.maxTenGodCount}개) ${verdict.desc}</p>
-        `;
+        tgSummary.className = 'mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed';
+        tgSummary.textContent = `가장 두드러진 십성은 ${domTg}(각 ${data.maxTenGodCount}개)입니다. 이 기운이 평소 대인 관계와 일 처리 방식의 주된 색깔을 만듭니다.`;
       }
 
       const dailyBox = document.getElementById('dailyFortuneBox');
       if (dailyBox) {
         const tEl = ELEMENT_META[data.today.stem.element] || ELEMENT_META.earth;
-        const dailyVerdictMap = {
-          식신: { badge: '오늘의 길운 · 성취와 여유', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '아이디어가 잘 풀리고 대인관계에서도 기분 좋은 보람을 느끼기 좋은 날입니다.' },
-          정재: { badge: '오늘의 길운 · 실속과 안정', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '약속한 일과 금전·정산 흐름이 깔끔하게 맞아떨어지는 실속 있는 하루입니다.' },
-          정관: { badge: '오늘의 길운 · 신뢰와 순조로움', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '원칙대로 차분히 움직이면 윗사람이나 주변의 인정을 받기 좋은 날입니다.' },
-          정인: { badge: '오늘의 길운 · 귀인과 배움', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '도움의 손길이 닿고 문서·계약·학습에서 든든한 진전이 생기는 날입니다.' },
-          비견: { badge: '오늘의 흐름 · 주체적 집중', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '내 페이스를 지키며 밀린 일을 정리하기 좋으며, 협업 시 의견 조율만 부드럽게 하면 무난합니다.' },
-          편재: { badge: '오늘의 흐름 · 활발한 확장', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '새로운 기회와 연락이 활발히 오가는 날이니, 충동 지출만 한 번 더 점검하면 좋습니다.' },
-          편인: { badge: '오늘의 흐름 · 통찰과 재충전', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '직관이 예리해지는 날이니 혼자 정리하는 시간을 가지면 좋은 해답이 떠오릅니다.' },
-          겁재: { badge: '오늘의 팁 · 속도 조절', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '에너지가 강해지는 날이므로 경쟁심을 내려놓고 한 박자 여유를 두면 실속을 지킬 수 있습니다.' },
-          상관: { badge: '오늘의 팁 · 표현의 온도', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '판단력이 날카로워지는 날이니 솔직한 직언보다 부드러운 완충 표현을 쓰면 빛이 납니다.' },
-          편관: { badge: '오늘의 팁 · 컨디션 배분', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '해야 할 일이 몰릴 수 있는 날이니 우선순위 두 가지만 먼저 끝내고 휴식을 챙겨 주세요.' }
-        };
-        const dVerdict = dailyVerdictMap[data.today.tenGod] || dailyVerdictMap.비견;
         dailyBox.innerHTML = `
           <div class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-hanji-200">
             <div>
@@ -1688,29 +1649,20 @@
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${tEl.badgeClass}">${data.today.tenGod} · ${data.today.stage}</span>
           </div>
-          <div class="text-stone-700 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${dVerdict.cls} mb-2">
-              ${dVerdict.badge}
-            </div>
-            <p>${dVerdict.tip}</p>
-          </div>
+          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
+            오늘 일간의 <strong>${data.today.tenGod}</strong> 기운이 작용하는 날입니다. 서두르기보다 흐름을 살피며 차분히 조율하면 좋은 결실을 기대할 수 있습니다.
+          </p>
         `;
       }
 
       const shinsalBox = document.getElementById('shinsalBox');
       if (shinsalBox) {
-        const nobleBadge = data.nobleHits.length > 0
-          ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">최상 길성 · 천을귀인(天乙貴人) 보유</div>`
-          : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">인연 조력 · ${yongMeta.name}(${yongMeta.hanja}) 귀인형</div>`;
         const nobleText = data.nobleHits.length > 0
-          ? `<strong>${data.nobleHits.join(', ')}</strong>에 천을귀인이 자리해 결정적인 순간마다 도움을 주는 인연이 따릅니다.`
-          : `원국을 보완해 주는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운이 강한 사람과 함께할 때 귀인처럼 든든한 시너지가 납니다.`;
+          ? `원국 내 <strong>${data.nobleHits.join(', ')}</strong>에 천을귀인(天乙貴人) 기운이 자리해 위기나 전환점에서 도움을 주는 인연이 따릅니다.`
+          : `원국을 조율하는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운을 지닌 조력자와의 협업이 좋은 시너지를 만듭니다.`;
 
         shinsalBox.innerHTML = `
-          <div class="text-stone-700 bg-white p-3.5 rounded-xl border border-amber-200 leading-relaxed">
-            ${nobleBadge}
-            <p>${nobleText}</p>
-          </div>
+          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">${nobleText}</p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${data.shinsalList.map(item => `
               <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
@@ -1830,9 +1782,9 @@
           badge: `1. 타고난 본원 기질 · ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}`,
           title: `${d.input.name}님의 ${dayMeta.name}(${dayMeta.hanja}) 일간과 ${domTg} 중심 기질`,
           paragraphs: [
-            `${d.input.name}님의 일간은 ${d.dayPillar.stem.ko}(${d.dayPillar.stem.hj}, ${dayMeta.name}행)이고, 일지는 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj}·${d.dayPillar.twelveStage})입니다. ${dayMeta.trait}의 바탕 위에 ${domTg}(${domProf.style})과 ${subTg}(${subProf.style})의 결이 겹쳐져 있어, 겉모습과 속마음의 층위가 꽤 입체적으로 드러납니다.`,
-            `원국 오행에서는 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%) 기운이 가장 크게 자리하고 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운이 비교적 여립니다. 평소에는 ${strongMeta.name}의 성향이 앞장서지만, 부담이 커질 때는 ${domProf.risk} 같은 신호가 나타날 수 있으니 ${yongMeta.name}(${yongMeta.hanja}) 기운으로 호흡을 고르는 것이 좋습니다.`,
-            strengthAdvice
+            `${d.input.name}님의 사주에서 중심축이 되는 일간은 ${d.dayPillar.stem.ko}(${d.dayPillar.stem.hj}, ${dayMeta.name}행)이고, 내면의 거처이자 삶의 기반을 뜻하는 일지는 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj}·${d.dayPillar.twelveStage})입니다. ${dayMeta.trait}의 바탕 위에 최다 십성인 ${domTg}(${domProf.style})와 ${subTg}(${subProf.style})의 결이 겹쳐져 있어, 겉으로 비치는 모습과 마음 깊은 곳의 생각이 입체적으로 어우러집니다. 주변에서는 ${d.input.name}님의 태도를 뚜렷한 자기 색깔로 기억하는 경우가 많으며, 상황이 바뀔 때도 나름의 기준점을 잃지 않으려는 힘이 살아 있습니다.`,
+            `원국 오행의 흐름을 살펴보면 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%) 기운이 가장 선명하게 자리하고 있고, ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운이 비교적 여리게 놓여 있습니다. 평소 생활과 결정에서는 ${strongMeta.name}(${strongMeta.hanja})의 성향이 앞장서며 길을 트지만, 책임이 무거워지거나 긴장이 길어질 때는 ${domProf.risk} 같은 흐름이 불쑥 고개를 들 수 있습니다. 이럴 때 균형축인 ${yongMeta.name}(${yongMeta.hanja}) 기운으로 마음의 온도와 호흡을 고르면 판단이 훨씬 맑아집니다.`,
+            `${strengthAdvice} 타고난 성향의 강점을 억누르기보다 장점은 살리고 과해지기 쉬운 결은 부드럽게 다스릴 때, ${d.input.name}님만의 단단하고 품위 있는 기질이 가장 자연스럽게 빛을 발합니다. 결국 ${d.input.name}님의 성향은 흔들림 속에서 나만의 중심을 세워 가는 깊고 매력적인 결을 지니고 있습니다.`
           ],
           keyword: `핵심 키워드: ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}(${dayMeta.name}) · ${domTg} 우세 · ${d.strengthLabel}(${d.strengthScore}점)`
         },
@@ -1840,8 +1792,9 @@
           badge: `2. 재물 흐름 및 적성 · ${domTg} & ${yongMeta.name}행`,
           title: `${d.input.name}님께 맞는 재물 축적과 일의 결`,
           paragraphs: [
-            `${d.input.name}님의 재물과 적성은 ${domTg} 기운의 ${domProf.edge}가 살아날 때 가장 선명하게 움직입니다. 월주(${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}, ${d.monthPillar.stemTenGod})와 일지의 기운이 맞물리며, ${d.strengthLabel} 흐름 속에서 ${yongMeta.name}(${yongMeta.hanja}) 기운이 작용할 때 실속 있는 결과로 이어지기 쉽습니다.`,
-            `${strongMeta.name}(${strongMeta.hanja}) 기운이 강하게 흐르는 만큼, 눈앞의 빠른 성과만 쫓기보다 ${weakMeta.name}(${weakMeta.hanja}) 기운이 뜻하는 점검과 리스크 관리 루틴을 함께 두면 재물의 하방 압력을 크게 줄일 수 있습니다.`
+            `${d.input.name}님의 재물운과 적성은 ${domTg} 기운의 강점인 ${domProf.edge}가 제대로 작동할 때 가장 힘 있게 살아납니다. 계절과 사회 환경의 토대를 비추는 월주(${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}, ${d.monthPillar.stemTenGod})와 일지의 기운이 맞물리며, ${d.strengthLabel}(${d.strengthScore}점) 흐름 속에서 용신 ${yongMeta.name}(${yongMeta.hanja})의 기운이 더해질 때 실속 있는 성과와 재물 흐름으로 이어지기 쉽습니다.`,
+            `원국에서 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%) 기운이 강하게 흐르는 만큼, 당장의 속도나 눈에 띄는 기회에만 집중하기보다 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운이 뜻하는 꼼꼼한 점검과 자금 완충 여력을 함께 챙기는 것이 중요합니다. 또한 ${domProf.risk}가 작용할 때는 성급한 결정이나 과한 확장보다 기준을 세운 뒤 한 걸음씩 밟아 나가는 편이 훨씬 안전합니다.`,
+            `적성 면에서는 ${domProf.edge}를 발휘할 수 있는 실무·기획·운영·전문 분야와 잘 맞으며, 내 손으로 구조를 만들고 결과를 증명해 낼 때 만족도와 수익성이 함께 높아집니다. 요행을 바라기보다 믿을 수 있는 기준과 꾸준한 축적을 이어 갈 때, ${d.input.name}님만의 든든한 재물 기반이 차곡차곡 쌓여 갈 것입니다.`
           ],
           keyword: `핵심 키워드: ${domProf.edge} · 용신 ${yongMeta.name}(${yongMeta.hanja}) 활용`
         },
@@ -1849,8 +1802,9 @@
           badge: `3. 연애 성향 및 인연 · ${d.dayPillar.branch.ko}${d.dayPillar.branch.hj} 일지`,
           title: `${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} 일간이 선호하는 애정의 온도와 거리`,
           paragraphs: [
-            `일지 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj})에 ${d.dayPillar.twelveStage} 기운을 품은 ${d.input.name}님은 연애에서 ${dayMeta.name}(${dayMeta.hanja}) 특유의 정서적 결을 중시합니다. ${domTg} 성향이 강할수록 관계에서도 주도권이나 감정 표현의 방식에 뚜렷한 자기 색깔이 드러납니다.`,
-            `서로의 차이를 억지로 지우려 하기보다 ${weakMeta.name}(${weakMeta.hanja}) 기운이 상징하는 배려와 여백을 나누고, 마음이 지쳤을 때는 솔직한 컨디션을 공유할 때 인연의 깊이가 오래 갑니다.`
+            `일지 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj})에 ${d.dayPillar.twelveStage} 기운을 품은 ${d.input.name}님은 연애와 인연에서도 ${dayMeta.name}(${dayMeta.hanja}) 특유의 정서적 결을 소중히 여깁니다. ${domTg} 성향이 강할수록 관계 안에서도 주도권이나 감정 표현의 방식에 뚜렷한 자기 색깔이 드러나며, 가벼운 만남보다는 마음이 깊게 통하고 서로의 세계를 존중할 수 있는 관계에서 안정감을 느낍니다.`,
+            `연애 과정에서는 ${strongMeta.name}(${strongMeta.hanja})의 직진성이나 기준이 드러날 수 있는 반면, 상대의 입장이나 작은 신호를 놓치지 않으려면 ${weakMeta.name}(${weakMeta.hanja}) 기운이 상징하는 세심한 배려와 여백을 함께 나누는 것이 좋습니다. 각자가 숨 쉴 수 있는 개인의 시간과 공간을 지켜 주면서도 중요한 순간에는 따뜻한 확신을 전해 줄 때 인연의 온도가 오래 유지됩니다.`,
+            `서운함이나 오해가 생겼을 때 속으로만 삭이거나 날카롭게 반응하기보다, 차분한 언어로 내 마음의 이유를 설명해 주는 태도가 관계의 깊이를 한층 더 단단하게 만들어 줍니다. 서로를 바꾸려 하기보다 있는 그대로의 결을 아껴 줄 때 오래가는 좋은 인연으로 익어 갑니다.`
           ],
           keyword: `핵심 키워드: ${d.dayPillar.branch.ko}${d.dayPillar.branch.hj} · ${d.dayPillar.twelveStage} · 감정 여백 존중`
         },
@@ -1858,8 +1812,9 @@
           badge: `4. 개운법 · 용신 ${yongMeta.name}(${yongMeta.hanja}) & 희신 ${huiMeta.name}(${huiMeta.hanja})`,
           title: `${d.input.name}님의 균형을 되살리는 일상 개운법`,
           paragraphs: [
-            `사주 원국에서 부족한 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%)과 균형축인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 생활 속에 끌어오는 것이 가장 현실적인 개운법입니다. 특히 ${yongMeta.item}과 같은 환경을 가까이 두면 판단력이 맑아지고 막혔던 일의 실마리가 풀리기 쉽습니다.`,
-            `${domProf.risk}이 고개를 들 때는 한 박자 쉬어 가며 ${huiMeta.name}(${huiMeta.hanja}) 기운이 주는 안정감을 챙겨 보세요. 작은 습관의 변화가 사주 전체의 순환을 부드럽게 만듭니다.`
+            `사주 원국에서 비교적 여린 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운과 원국의 균형을 잡아 주는 용신 ${yongMeta.name}(${yongMeta.hanja})의 결을 일상에 끌어오는 것이 가장 현실적이고 힘 있는 개운법입니다. 특히 ${yongMeta.item}과 같은 환경을 가까이 두고 자주 접하면 마음의 잡음이 가라앉고 막혔던 일의 방향이 훨씬 선명하게 잡힙니다.`,
+            `${domProf.risk} 같은 기운이 올라오거나 마음이 조급해질 때는 한 박자 쉬어 가며 희신 ${huiMeta.name}(${huiMeta.hanja})이 주는 안정과 여유를 챙겨 보세요. 일과 생활의 동선을 정돈하고, 규칙적인 수면과 호흡을 되찾는 작은 실천만으로도 사주 안의 기운 순환이 한결 매끄러워집니다.`,
+            `개운법은 거창한 의식보다 매일의 선택과 환경을 내 원국에 유리하게 다듬는 과정입니다. ${d.input.name}님에게 잘 맞는 ${yongMeta.name}(${yongMeta.hanja})의 리듬을 생활 속에 자연스럽게 녹여 낼 때, 좋은 타이밍과 귀한 기회가 한층 더 가깝게 다가올 것입니다.`
           ],
           keyword: `핵심 키워드: 용신 ${yongMeta.name}(${yongMeta.hanja}) · ${yongMeta.item}`
         },
@@ -1867,8 +1822,9 @@
           badge: `5. 직업·관운 · ${d.monthPillar.stemTenGod} & ${subTg}`,
           title: `${d.input.name}님의 역량이 빛나는 직무와 성취 구조`,
           paragraphs: [
-            `사회적 활동과 직업운에서는 월간 ${d.monthPillar.stemTenGod}과 최다 십성 ${domTg}의 조합이 핵심 축을 이룹니다. ${domProf.edge}를 살릴 수 있는 환경에서 스스로의 기준을 세우고 책임을 맡을 때 성취감이 커집니다.`,
-            `현재 ${currentSeun.year}년(${currentSeun.stem.ko}${currentSeun.branch.ko}년, ${currentSeun.tenGod})의 흐름과 맞물려, ${yongMeta.name}(${yongMeta.hanja}) 성향의 기획·조율·전문 영역에서 역량을 다져 나가면 중장기 관운과 평판이 함께 탄탄해집니다.`
+            `사회적 활동과 직업운에서는 사회적 자리와 환경의 성향을 비추는 월간 ${d.monthPillar.stemTenGod}과 원국의 중심인 ${domTg} 조합이 핵심 축을 이룹니다. ${domProf.edge}를 살릴 수 있는 무대에서 스스로의 기준과 책임을 분명히 세울 때 성취감이 커지며, 주변에서도 ${d.input.name}님의 실행력과 일관성을 믿고 맡기려는 신뢰가 쌓입니다.`,
+            `현재 ${currentSeun.year}년(${currentSeun.stem.ko}${currentSeun.branch.ko}년, ${currentSeun.tenGod})의 세운 흐름과 맞물려, 용신 ${yongMeta.name}(${yongMeta.hanja}) 성향이 살아나는 기획·조율·분석·전문 실무 영역에서 역량을 다져 나가면 중장기 관운과 사회적 입지가 함께 단단해집니다. 지나친 경쟁에 소모되기보다 나만의 전문성과 신뢰도를 높이는 쪽에 힘을 실어 보세요.`,
+            `조직에 속하든 독립적으로 움직이든, 맡은 일의 끝맺음과 약속을 지키는 태도가 ${d.input.name}님의 관운을 키우는 가장 확실한 토대가 됩니다. 단기 성과에 일희일비하기보다 긴 호흡으로 커리어의 자산을 쌓아 갈 때 더 큰 자리와 기회가 열립니다.`
           ],
           keyword: `핵심 키워드: ${currentSeun.year}년 ${currentSeun.stem.ko}${currentSeun.branch.ko}세운(${currentSeun.tenGod}) · ${domTg} 역량`
         },
@@ -1876,8 +1832,9 @@
           badge: `6. 건강·체질 · ${strongMeta.name} 과다 & ${weakMeta.name} 보완`,
           title: `${d.input.name}님의 오행 비율로 본 컨디션 관리`,
           paragraphs: [
-            `오행 분포에서 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%)의 비중이 높고 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%)의 비중이 낮은 만큼, 기운이 한쪽으로 쏠릴 때 피로가 누적되기 쉽습니다. ${d.strengthLabel} 흐름에 맞춰 체력 배분을 조절하는 것이 중요합니다.`,
-            `과로가 쌓이면 ${domProf.risk}처럼 신경이 예민해지거나 수면 리듬이 흐트러질 수 있으니, 규칙적인 수면과 가벼운 운동으로 ${weakMeta.name}(${weakMeta.hanja})의 순환을 도와주세요.`
+            `오행 분포에서 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%)의 비중이 두드러지고 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%)의 비중이 낮은 구조에서는, 기운이 한쪽으로 쏠리거나 긴장이 누적될 때 몸과 마음의 피로가 한꺼번에 느껴질 수 있습니다. ${d.strengthLabel}(${d.strengthScore}점) 흐름에 맞춰 에너지를 몰아쓰는 날과 회복하는 날의 간격을 의식적으로 두는 것이 중요합니다.`,
+            `일이나 생각이 과열되면 ${domProf.risk}처럼 신경이 곤두서거나 수면의 질이 떨어질 수 있으니, 하루 중 짧은 시간이라도 산책이나 스트레칭, 따뜻한 차 한 잔으로 ${weakMeta.name}(${weakMeta.hanja})의 순환과 이완을 도와주세요. 몸의 열과 긴장을 식혀 주는 습관이 집중력과 체력을 오래 지켜 줍니다.`,
+            `건강은 무리해서 버티는 힘이 아니라 떨어지기 전에 미리 채우고 쉬어 주는 감각에서 유지됩니다. ${d.input.name}님만의 생활 리듬을 무너뜨리지 않고 작은 피로 신호를 그때그때 돌볼 때, 일과 삶의 활력이 더욱 오래 지속될 것입니다.`
           ],
           keyword: `핵심 키워드: ${strongMeta.name}(${strongMeta.hanja}) 조절 · ${weakMeta.name}(${weakMeta.hanja}) 순환`
         },
@@ -1885,8 +1842,9 @@
           badge: `7. 가정·부모덕 · 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko}`,
           title: `${d.input.name}님의 뿌리와 가정 안에서의 역할`,
           paragraphs: [
-            `연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko}(${d.yearPillar.stemTenGod}·${d.yearPillar.twelveStage})와 월주 ${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}는 성장 배경과 가정 내 정서적 토대를 보여줍니다. 가족 구성원 각자의 기질 차이를 이해할수록 집안의 분위기가 한결 온화해집니다.`,
-            `가정 내에서도 ${domTg} 특유의 추진력만 앞세우기보다, 서로의 안부와 속마음을 묻는 대화를 한 번 더 건넬 때 가족 간의 신뢰와 유대가 더욱 단단해집니다.`
+            `조상과 성장 배경, 가정의 뿌리를 비추는 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko}(${d.yearPillar.stemTenGod}·${d.yearPillar.twelveStage})와 월주 ${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}는 ${d.input.name}님이 살아온 정서적 토대와 가족 내 자리의 결을 보여줍니다. 가족 구성원마다 타고난 기질과 표현 방식이 다르다는 점을 인정할수록 가정의 공기가 한층 부드러워집니다.`,
+            `가까운 가족 사이일수록 ${domTg} 특유의 기준이나 현실적인 조언이 앞서다 보면 마음의 온도 차가 생길 수 있습니다. 옳고 그름을 따지기보다 먼저 안부를 묻고 상대의 마음을 헤아리는 한마디를 건넬 때, 가족 간의 정서적 유대가 더욱 깊어집니다.`,
+            `부모님이나 가족과의 관계에서 기대치가 어긋나거나 거리감이 느껴질 때는 감정적으로 맞서기보다 한 걸음 물러나 적정한 거리를 조율하는 지혜가 필요합니다. 서로를 품어 주는 온기와 존중이 이어질 때 가정의 안정감이 든든히 지켜집니다.`
           ],
           keyword: `핵심 키워드: 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko} · 가족 간 소통과 온기`
         },
@@ -1894,8 +1852,9 @@
           badge: `8. 대인·귀인운 · ${d.nobleHits.length > 0 ? d.nobleHits.join(', ') : yongMeta.name + ' 기운'}`,
           title: `${d.input.name}님에게 힘을 보태는 사람과 인연`,
           paragraphs: [
-            `대인관계에서는 ${domTg} 성향의 색깔이 분명하게 드러나며, 신뢰를 쌓은 사람과는 오래가는 인연을 맺는 편입니다. ${d.nobleHits.length > 0 ? `원국 내 ${d.nobleHits.join(', ')}에 귀인 기운이 닿아 있어 주변의 조력자가 나타날 때 큰 힘이 됩니다.` : `${yongMeta.name}(${yongMeta.hanja}) 기운을 지닌 조력자나 멘토와의 호흡이 좋은 흐름을 만들어 줍니다.`}`,
-            `관계의 폭을 넓히는 것보다 마음이 통하고 기본 예의를 지키는 소수와의 깊은 교류가 ${d.input.name}님의 에너지를 아끼고 실질적인 도움으로 이어집니다.`
+            `대인관계에서는 ${domTg} 기질의 뚜렷한 색깔이 드러나며, 한 번 신뢰와 정이 쌓인 사람과는 쉽게 흔들리지 않고 오래가는 인연을 맺는 편입니다. ${d.nobleHits.length > 0 ? `사주 원국 내 ${d.nobleHits.join(', ')}에 귀인(貴人) 기운이 자리하고 있어, 중요한 고비나 선택의 순간에 도움을 건네거나 길을 열어 주는 조력자의 인연이 따르기 쉽습니다.` : `원국의 균형을 돕는 ${yongMeta.name}(${yongMeta.hanja}) 기운을 지닌 조력자나 멘토, 동료와의 호흡이 맞을 때 일과 관계 모두 좋은 시너지를 만들어 냅니다.`}`,
+            `사람을 많이 사귀어 외연을 넓히는 것보다 마음이 통하고 약속과 예의를 지키는 소수와의 깊은 교류가 ${d.input.name}님의 에너지를 아끼고 실질적인 힘으로 이어집니다. 겉치레가 많은 자리보다 진심이 오가는 관계에서 더 큰 편안함을 느끼게 됩니다.`,
+            `인간관계에서 피로나 소모감이 느껴질 때는 모든 사람에게 다가가려 애쓰기보다 내 결이 맞는 인연과 건강한 경계를 지키는 것이 좋습니다. 좋은 사람을 알아보는 눈과 진실한 태도가 ${d.input.name}님의 대인운을 맑고 단단하게 지켜 줍니다.`
           ],
           keyword: `핵심 키워드: ${d.nobleHits.length > 0 ? '천을귀인 작용' : yongMeta.name + '(' + yongMeta.hanja + ') 귀인'} · 신뢰 기반 관계`
         },
@@ -1903,8 +1862,9 @@
           badge: `9. 대운·세운 · 현재 ${currentDaeun.ageRange} ${currentDaeun.stem.ko}${currentDaeun.branch.ko}대운`,
           title: `${currentDaeun.ageRange} 대운과 ${currentSeun.year}년 세운의 흐름`,
           paragraphs: [
-            `현재 구간에 해당하는 대운은 ${currentDaeun.ageRange} ${currentDaeun.stem.ko}${currentDaeun.branch.ko}(${currentDaeun.stem.hj}${currentDaeun.branch.hj}, ${currentDaeun.tenGod})이며, 올해 세운은 ${currentSeun.year}년 ${currentSeun.stem.ko}${currentSeun.branch.ko}(${currentSeun.stem.hj}${currentSeun.branch.hj}, ${currentSeun.tenGod})입니다. 대운의 큰 물결 위에 세운의 십성 기운이 겹치며 그 해의 체감 온도가 달라집니다.`,
-            `${currentDaeun.tenGod}·${currentSeun.tenGod}의 기운이 요구하는 역할에 맞춰 확장할 일과 정리할 일을 구분해 움직이면, 시간의 흐름을 내 편으로 만드는 데 큰 도움이 됩니다.`
+            `인생의 큰 계절을 뜻하는 10년 주기 대운 가운데 현재 구간은 ${currentDaeun.ageRange} ${currentDaeun.stem.ko}${currentDaeun.branch.ko}(${currentDaeun.stem.hj}${currentDaeun.branch.hj}, ${currentDaeun.tenGod})이며, 매년 찾아오는 세운 중 올해는 ${currentSeun.year}년 ${currentSeun.stem.ko}${currentSeun.branch.ko}(${currentSeun.stem.hj}${currentSeun.branch.hj}, ${currentSeun.tenGod})입니다. 10년 대운의 큰 물결 위에 그 해 세운의 십성 기운이 겹치면서 기회의 모양과 체감 속도가 달라집니다.`,
+            `${currentDaeun.tenGod} 대운과 ${currentSeun.tenGod} 세운이 건네는 기운의 성격을 잘 읽고, 힘을 실어 확장할 일과 정리·정돈할 일을 구분해 움직이면 시간의 흐름을 훨씬 유리하게 활용할 수 있습니다. 환경이 바뀌는 시기에는 새로운 배움이나 관계의 재편이 자연스럽게 따라오기도 합니다.`,
+            `변화의 바람이 불어올 때 조급해하거나 흔들리기보다 대운과 세운이 주는 과제를 차분히 받아들이고, 내 원국의 핵심인 용신 ${yongMeta.name}(${yongMeta.hanja}) 균형을 지키는 것이 중요합니다. 흐름을 읽고 때를 기다릴 줄 아는 지혜가 큰 성취의 발판이 됩니다.`
           ],
           keyword: `핵심 키워드: ${currentDaeun.stem.ko}${currentDaeun.branch.ko}대운(${currentDaeun.tenGod}) · ${currentSeun.year}년 ${currentSeun.tenGod}세운`
         },
@@ -1912,8 +1872,9 @@
           badge: `10. 인생총평 · ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} & ${yongMeta.name}(${yongMeta.hanja})`,
           title: `${d.input.name}님만의 색깔로 완성하는 인생 방향`,
           paragraphs: [
-            `${d.input.name}님의 사주는 ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}(${dayMeta.name}행) 일간을 중심으로 ${d.strengthLabel}(${d.strengthScore}점)의 힘과 ${domTg} 기질이 어우러진 고유한 명식입니다. 남의 기준에 맞추기보다 내 원국이 지닌 강점을 정확히 알고 쓰는 것이 가장 큰 경쟁력입니다.`,
-            `핵심 용신 ${yongMeta.name}(${yongMeta.hanja})의 균형 감각과 ${currentDaeun.ageRange} 대운의 흐름을 길잡이 삼아, ${d.input.name}님만의 속도로 단단하고 의미 있는 성취를 쌓아 가시길 바랍니다.`
+            `${d.input.name}님의 사주는 ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}(${dayMeta.name}행) 일간을 중심으로 ${d.strengthLabel}(${d.strengthScore}점)의 저력과 ${domTg} 기질이 어우러진 고유한 원국입니다. 남과 비교하거나 남의 속도에 맞추기보다, 내 사주가 지닌 강점과 쓰임새를 정확히 이해하고 활용하는 것이 가장 큰 힘입니다.`,
+            `가장 뚜렷한 ${strongMeta.name}(${strongMeta.hanja})의 추진력을 살리면서도 여린 ${weakMeta.name}(${weakMeta.hanja})의 결을 세심하게 돌보고, 핵심 용신 ${yongMeta.name}(${yongMeta.hanja})의 조화 감각을 길러 가면 일·재물·관계의 균형이 한층 안정됩니다.`,
+            `현재 ${currentDaeun.ageRange} 대운의 흐름을 길잡이 삼아 ${d.input.name}님만의 리듬과 기준으로 차분히 나아가시길 바랍니다. 스스로의 결을 믿고 꾸준히 쌓아 올린 시간들이 결국 가장 깊고 단단한 삶의 결실로 돌아올 것입니다.`
           ],
           keyword: `핵심 키워드: ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} 일간 · ${yongMeta.name}(${yongMeta.hanja}) 균형 · ${currentDaeun.ageRange} 대운`
         }
