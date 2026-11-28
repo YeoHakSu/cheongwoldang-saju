@@ -315,6 +315,16 @@
             </p>
           </button>
         </div>
+
+        <!-- 검색 화면 광고 슬롯 (나중에 애드센스 코드 교체 영역) -->
+        <div id="singleInputAdSlot" class="mt-6 pt-4 border-t border-hanji-200">
+          <div class="rounded-xl border border-dashed border-amber-400/70 bg-white/80 px-4 py-5 text-center">
+            <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 mb-1">
+              AD SLOT · SEARCH
+            </span>
+            <p class="text-xs text-stone-500">검색 화면 광고 영역 (추후 Google AdSense 코드 삽입 위치)</p>
+          </div>
+        </div>
       </div>
 
       <!-- 개인 사주 결과 전체 영역 -->
@@ -582,10 +592,19 @@
             </div>
             <div id="daeunList" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
             <div id="seunList" class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <!-- 광고 슬롯 영역 (개인 사주 결과 하단) -->
+        <div id="singleAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
+          <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
+          <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
+            <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
+            <span class="text-[11px] text-stone-400 mt-0.5">실제 배포 시 애드센스 반응형 광고 코드를 여기에 배치하세요.</span>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
     <!-- ===================================================================== -->
     <!-- 2. 사주 궁합 모드 -->
@@ -852,6 +871,15 @@
             </button>
 
             <div id="compatTabContentArea" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- 광고 슬롯 영역 (사주 궁합 결과 하단) -->
+        <div id="compatAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
+          <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
+          <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
+            <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
+            <span class="text-[11px] text-stone-400 mt-0.5">실제 배포 시 애드센스 반응형 광고 코드를 여기에 배치하세요.</span>
           </div>
         </div>
       </div>
@@ -1513,7 +1541,30 @@
       const weakMeta = ELEMENT_META[data.weakestEl];
       const balSummary = document.getElementById('elementBalanceSummary');
       if (balSummary) {
-        balSummary.innerHTML = `가장 두드러진 기운은 <strong>${strongMeta.name}(${strongMeta.hanja}, ${data.elementPercents[data.strongestEl]}%)</strong>이고, 상대적으로 보완이 필요한 기운은 <strong>${weakMeta.name}(${weakMeta.hanja}, ${data.elementPercents[data.weakestEl]}%)</strong>입니다. 일상의 리듬에 ${weakMeta.name}(${weakMeta.hanja}) 성향을 조금씩 더할수록 흐름이 매끄러워집니다.`;
+        const strongPct = data.elementPercents[data.strongestEl] || 0;
+        const weakPct = data.elementPercents[data.weakestEl] || 0;
+        if (strongPct >= 45) {
+          balSummary.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
+              타고난 무기 · ${strongMeta.name}(${strongMeta.hanja}) 집중력
+            </div>
+            <p class="leading-relaxed"><strong>${strongMeta.name}(${strongMeta.hanja})</strong> 기운이 강하게 살아 있어 한 분야를 파고드는 추진력과 자기 색깔이 선명합니다. 여기에 균형점인 <strong>${weakMeta.name}(${weakMeta.hanja})</strong>의 여유를 곁들이면 막힘이 훨씬 부드럽게 풀립니다.</p>
+          `;
+        } else if (weakPct === 0) {
+          balSummary.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">
+              핵심 강점 · ${strongMeta.name}(${strongMeta.hanja}) 주도형
+            </div>
+            <p class="leading-relaxed"><strong>${strongMeta.name}(${strongMeta.hanja})</strong> 기운이 중심을 탄탄히 잡아 주며, 원국에 비어 있는 <strong>${weakMeta.name}(${weakMeta.hanja})</strong> 성향만 일상 습관으로 채워 주면 운의 순환이 한층 매끄러워집니다.</p>
+          `;
+        } else {
+          balSummary.innerHTML = `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">
+              최상 조화 · 오행 균형 우수
+            </div>
+            <p class="leading-relaxed">다섯 기운이 큰 치우침 없이 고르게 순환하는 안정적인 구성입니다. 특히 <strong>${strongMeta.name}(${strongMeta.hanja})</strong>의 강점을 살리면서 <strong>${weakMeta.name}(${weakMeta.hanja})</strong> 기운을 함께 쓰면 어떤 환경에서도 유연하게 풀립니다.</p>
+          `;
+        }
       }
 
       const ssBox = document.getElementById('sangsaengSanggeukBox');
@@ -1591,13 +1642,44 @@
 
       const tgSummary = document.getElementById('tenGodSummary');
       if (tgSummary) {
-        const domText = data.dominantTenGods.length > 0 ? data.dominantTenGods.join(', ') : '고른 분포';
-        tgSummary.innerHTML = `가장 두드러진 십성은 <strong>${domText}</strong>(각 ${data.maxTenGodCount}개)입니다. 이 기운이 평소 대인 관계와 일 처리 방식의 주된 색깔을 만듭니다.`;
+        const domTg = data.dominantTenGods[0] || '비견';
+        const tenGodVerdictMap = {
+          비견: { badge: '핵심 강점 · 주체성과 자립심', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '비견 기운이 든든하게 자리해 스스로 길을 개척하는 힘이 뛰어납니다. 동료와 역할을 나눌 때 시너지가 커집니다.' },
+          겁재: { badge: '타고난 무기 · 승부욕과 추진력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '겁재의 역동적인 에너지가 강해 목표를 향해 돌파하는 힘이 돋보입니다. 지출·계약 기준만 분명히 세우면 큰 성과를 냅니다.' },
+          식신: { badge: '최상 길성 · 복록과 표현력', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '식신 기운이 살아 있어 먹을 복·일복이 따르고 꾸준한 결과물을 만들어 내는 복된 구성입니다.' },
+          상관: { badge: '타고난 무기 · 예리한 통찰과 기획력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '상관의 재치와 분석력이 뛰어나 남들이 못 보는 해법을 찾아냅니다. 말의 온도만 부드럽게 다듬으면 인복까지 함께 따릅니다.' },
+          편재: { badge: '핵심 강점 · 기회 포착과 확장력', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '편재 기운이 활발해 흐름을 읽고 판을 키우는 감각이 좋습니다. 현금 흐름 관리만 곁들이면 재물 스케일이 커집니다.' },
+          정재: { badge: '최상 길성 · 성실한 축적과 안정감', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정재 기운이 탄탄해 차곡차곡 자산을 모으고 신뢰를 쌓는 힘이 뛰어납니다.' },
+          편관: { badge: '타고난 무기 · 카리스마와 돌파력', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '편관의 책임감과 결단력이 강해 어려운 상황일수록 리더십이 빛납니다. 스스로를 다그치기보다 휴식을 챙기면 오래 갑니다.' },
+          정관: { badge: '최상 길성 · 품격과 사회적 신뢰', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정관 기운이 반듯하게 자리해 조직과 대인관계에서 믿음을 얻고 명예가 따르는 단정한 흐름입니다.' },
+          편인: { badge: '타고난 무기 · 직관력과 전문성', badgeCls: 'bg-amber-100 text-amber-900 border-amber-300', desc: '편인의 독창적인 사고와 직관이 뛰어나 전문·기획·연구 분야에서 남다른 깊이를 발휘합니다.' },
+          정인: { badge: '최상 길성 · 인덕과 학업·문서운', badgeCls: 'bg-emerald-100 text-emerald-900 border-emerald-300', desc: '정인 기운이 따뜻하게 받쳐 주어 주변의 도움과 배움·자격·문서운이 순조롭게 따릅니다.' }
+        };
+        const verdict = tenGodVerdictMap[domTg] || tenGodVerdictMap.비견;
+        tgSummary.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${verdict.badgeCls} mb-2">
+            ${verdict.badge}
+          </div>
+          <p class="leading-relaxed"><strong>${domTg}</strong>(${data.maxTenGodCount}개) ${verdict.desc}</p>
+        `;
       }
 
       const dailyBox = document.getElementById('dailyFortuneBox');
       if (dailyBox) {
         const tEl = ELEMENT_META[data.today.stem.element] || ELEMENT_META.earth;
+        const dailyVerdictMap = {
+          식신: { badge: '오늘의 길운 · 성취와 여유', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '아이디어가 잘 풀리고 대인관계에서도 기분 좋은 보람을 느끼기 좋은 날입니다.' },
+          정재: { badge: '오늘의 길운 · 실속과 안정', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '약속한 일과 금전·정산 흐름이 깔끔하게 맞아떨어지는 실속 있는 하루입니다.' },
+          정관: { badge: '오늘의 길운 · 신뢰와 순조로움', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '원칙대로 차분히 움직이면 윗사람이나 주변의 인정을 받기 좋은 날입니다.' },
+          정인: { badge: '오늘의 길운 · 귀인과 배움', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300', tip: '도움의 손길이 닿고 문서·계약·학습에서 든든한 진전이 생기는 날입니다.' },
+          비견: { badge: '오늘의 흐름 · 주체적 집중', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '내 페이스를 지키며 밀린 일을 정리하기 좋으며, 협업 시 의견 조율만 부드럽게 하면 무난합니다.' },
+          편재: { badge: '오늘의 흐름 · 활발한 확장', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '새로운 기회와 연락이 활발히 오가는 날이니, 충동 지출만 한 번 더 점검하면 좋습니다.' },
+          편인: { badge: '오늘의 흐름 · 통찰과 재충전', cls: 'bg-amber-100 text-amber-900 border-amber-300', tip: '직관이 예리해지는 날이니 혼자 정리하는 시간을 가지면 좋은 해답이 떠오릅니다.' },
+          겁재: { badge: '오늘의 팁 · 속도 조절', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '에너지가 강해지는 날이므로 경쟁심을 내려놓고 한 박자 여유를 두면 실속을 지킬 수 있습니다.' },
+          상관: { badge: '오늘의 팁 · 표현의 온도', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '판단력이 날카로워지는 날이니 솔직한 직언보다 부드러운 완충 표현을 쓰면 빛이 납니다.' },
+          편관: { badge: '오늘의 팁 · 컨디션 배분', cls: 'bg-sky-100 text-sky-900 border-sky-300', tip: '해야 할 일이 몰릴 수 있는 날이니 우선순위 두 가지만 먼저 끝내고 휴식을 챙겨 주세요.' }
+        };
+        const dVerdict = dailyVerdictMap[data.today.tenGod] || dailyVerdictMap.비견;
         dailyBox.innerHTML = `
           <div class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-hanji-200">
             <div>
@@ -1606,20 +1688,29 @@
             </div>
             <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${tEl.badgeClass}">${data.today.tenGod} · ${data.today.stage}</span>
           </div>
-          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
-            오늘은 내 일간 기준으로 <strong>${data.today.tenGod}</strong>의 기운과 <strong>${data.today.stage}</strong>의 호흡이 겹치는 날입니다. 서두르기보다 핵심 한 가지에 집중하고 컨디션을 챙기면 좋은 흐름을 만들 수 있습니다.
-          </p>
+          <div class="text-stone-700 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${dVerdict.cls} mb-2">
+              ${dVerdict.badge}
+            </div>
+            <p>${dVerdict.tip}</p>
+          </div>
         `;
       }
 
       const shinsalBox = document.getElementById('shinsalBox');
       if (shinsalBox) {
+        const nobleBadge = data.nobleHits.length > 0
+          ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 mb-2">최상 길성 · 천을귀인(天乙貴人) 보유</div>`
+          : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">인연 조력 · ${yongMeta.name}(${yongMeta.hanja}) 귀인형</div>`;
         const nobleText = data.nobleHits.length > 0
-          ? `천을귀인(天乙貴人) 기운이 <strong>${data.nobleHits.join(', ')}</strong>에 자리해 위기나 갈림길에서 도움을 주는 인연이 따릅니다.`
-          : `원국 내 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 성향의 사람과 협업할 때 귀인 역할을 해주는 흐름이 강합니다.`;
+          ? `<strong>${data.nobleHits.join(', ')}</strong>에 천을귀인이 자리해 결정적인 순간마다 도움을 주는 인연이 따릅니다.`
+          : `원국을 보완해 주는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운이 강한 사람과 함께할 때 귀인처럼 든든한 시너지가 납니다.`;
 
         shinsalBox.innerHTML = `
-          <p class="text-stone-700 bg-white p-3.5 rounded-xl border border-amber-200 leading-relaxed">${nobleText}</p>
+          <div class="text-stone-700 bg-white p-3.5 rounded-xl border border-amber-200 leading-relaxed">
+            ${nobleBadge}
+            <p>${nobleText}</p>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             ${data.shinsalList.map(item => `
               <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
