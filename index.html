@@ -57,6 +57,19 @@
     .hanja-font {
       font-family: 'Noto Serif KR', Georgia, serif;
     }
+    .section-heading-kicker {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #9A6F27;
+    }
+    .section-heading-title {
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: #1C1915;
+    }
     .card-shadow {
       box-shadow: 0 10px 30px -10px rgba(28, 25, 21, 0.08), 0 4px 12px -4px rgba(180, 138, 62, 0.06);
     }
@@ -68,28 +81,24 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 10;
-      width: 34px;
-      height: 44px;
+      width: 40px;
+      height: 52px;
       border-radius: 9999px;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       background: rgba(252, 251, 248, 0.92);
       border: 1px solid #DDD2BC;
       color: #161F30;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 700;
       box-shadow: 0 4px 12px rgba(28, 25, 21, 0.1);
       user-select: none;
       -webkit-user-select: none;
     }
-    .side-nav-arrow.prev { left: 8px; }
-    .side-nav-arrow.next { right: 8px; }
     @media (min-width: 640px) {
       .side-nav-arrow {
-        width: 40px;
-        height: 52px;
-        font-size: 18px;
+        display: flex;
         cursor: pointer;
         transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
       }
@@ -108,11 +117,15 @@
         transform: translateY(-50%) translateX(2px);
       }
     }
-    @media (max-width: 639px) {
-      .side-nav-arrow {
-        pointer-events: none;
-        opacity: 0.78;
-      }
+    @keyframes swipeHintSlide {
+      0%, 100% { transform: translateX(0); opacity: 0.7; }
+      50% { transform: translateX(6px); opacity: 1; }
+    }
+    .swipe-hint-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: swipeHintSlide 2s ease-in-out infinite;
     }
     @keyframes fadeSlideUp {
       from {
@@ -123,6 +136,39 @@
         opacity: 1;
         transform: translateY(0);
       }
+    }
+    @keyframes slideInFromRight {
+      from {
+        opacity: 0.25;
+        transform: translateX(48px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    @keyframes slideInFromLeft {
+      from {
+        opacity: 0.25;
+        transform: translateX(-48px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    .slide-anim-next {
+      animation: slideInFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-anim-prev {
+      animation: slideInFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #tabSwipeStage {
+      overflow-x: clip;
+    }
+    #tabContentArea {
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
     }
     .animate-reveal {
       animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -350,12 +396,15 @@
       <!-- 사주 원국표 & 오행 분포 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-              <span class="w-1.5 h-5 bg-royal-gold rounded-full"></span>
-              사주 원국표 (四柱原局)
-            </h3>
-            <span class="text-[11px] text-stone-400">시주 · 일주 · 월주 · 년주</span>
+          <div class="flex items-start justify-between gap-2 mb-4 pb-2.5 border-b border-hanji-200/80">
+            <div>
+              <span class="section-heading-kicker block">내 몸과 운명의 설계도</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-amber-500 to-amber-800"></span>
+                사주 원국표 <span class="text-sm font-semibold text-amber-900/75">(四柱原局)</span>
+              </h3>
+            </div>
+            <span class="text-[11px] text-stone-500 bg-white px-2.5 py-1 rounded-full border border-hanji-200 shrink-0">시·일·월·년주</span>
           </div>
 
           <div class="rounded-xl border border-hanji-300 bg-white overflow-hidden">
@@ -426,10 +475,16 @@
 
         <div class="lg:col-span-5 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col justify-between">
           <div>
-            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2 mb-4">
-              <span class="w-1.5 h-5 bg-royal-gold rounded-full"></span>
-              오행 분포 (五行分析)
-            </h3>
+            <div class="flex items-start justify-between gap-2 mb-4 pb-2.5 border-b border-hanji-200/80">
+              <div>
+                <span class="section-heading-kicker block">기운의 강약과 빈자리</span>
+                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-rose-500 via-amber-500 to-sky-600"></span>
+                  오행 분포 <span class="text-sm font-semibold text-amber-900/75">(五行分析)</span>
+                </h3>
+              </div>
+              <span class="text-[11px] text-stone-500 bg-white px-2.5 py-1 rounded-full border border-hanji-200 shrink-0">목·화·토·금·수</span>
+            </div>
             <div id="elementsChart" class="space-y-3.5"></div>
           </div>
           <div id="elementsBalanceSummary" class="mt-5 p-3.5 rounded-xl bg-white border border-hanji-300 text-xs text-stone-700 leading-relaxed"></div>
@@ -438,11 +493,14 @@
 
       <!-- 심층 해설 10탭 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="hanja-font text-lg sm:text-xl font-bold text-hanji-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 bg-royal-navy rounded-full"></span>
-            청월당 명리 심층 풀이 (10대 영역 상세 해설)
-          </h3>
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-3 border-b border-hanji-200/80">
+          <div>
+            <span class="section-heading-kicker block">10가지 시선으로 읽는 내 이야기</span>
+            <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+              <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+              청월당 명리 심층 풀이 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(10대 영역 상세 해설)</span>
+            </h3>
+          </div>
           <span class="text-xs text-stone-500">탭 선택 · PC 화살표 클릭 · 폰 좌우 스와이프</span>
         </div>
 
@@ -490,6 +548,13 @@
         </div>
 
         <div id="tabSwipeStage" class="relative bg-white border border-hanji-300 rounded-xl p-5 sm:px-16 sm:py-7 min-h-[320px] leading-relaxed text-stone-700 text-sm sm:text-base">
+          <div class="sm:hidden mb-3 pb-2.5 border-b border-hanji-100 flex items-center justify-between text-[11px] text-stone-500 select-none">
+            <span class="swipe-hint-track font-semibold text-amber-800">
+              <span>↔</span>
+              <span>좌우로 밀어 슬라이드</span>
+            </span>
+            <span id="mobileSlideIndicator" class="font-bold text-stone-600">1 / 10</span>
+          </div>
           <button type="button" id="prevTabArrow" aria-label="이전 심층 풀이"
             class="side-nav-arrow prev">‹</button>
           <div id="tabContentArea" class="space-y-4"></div>
@@ -501,24 +566,30 @@
       <!-- 오행 상생·상극 & 신강/신약 지수 + 용신 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-              <span class="w-1.5 h-5 bg-emerald-700 rounded-full"></span>
-              오행 상생·상극 &amp; 십성 매핑
-            </h3>
-            <span class="text-[11px] text-stone-500">생(生) 순환 · 극(剋) 제어</span>
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-hanji-200/80">
+            <div>
+              <span class="section-heading-kicker block">서로 밀고 당기는 기운의 역학</span>
+              <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-emerald-600 to-teal-800"></span>
+                오행 상생·상극 &amp; 십성 매핑
+              </h3>
+            </div>
+            <span class="text-[11px] text-stone-500 shrink-0">생(生) · 극(剋)</span>
           </div>
           <div id="wuxingRelationGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
           <p id="wuxingRelationSummary" class="text-xs text-stone-600 bg-white border border-hanji-300 rounded-xl p-3.5 leading-relaxed"></p>
         </div>
 
         <div class="lg:col-span-6 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-              <span class="w-1.5 h-5 bg-royal-navy rounded-full"></span>
-              신강/신약 지수 &amp; 용신(用神)
-            </h3>
-            <span id="strengthScoreBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"></span>
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2.5 border-b border-hanji-200/80">
+            <div class="w-full">
+              <span class="section-heading-kicker block">나의 에너지 체력과 균형 열쇠</span>
+              <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5 leading-snug">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-amber-700 shrink-0"></span>
+                <span>신강/신약 지수 &amp; 용신<span class="text-sm font-semibold text-amber-900/75 whitespace-nowrap">(用神)</span></span>
+              </h3>
+            </div>
+            <span id="strengthScoreBadge" class="self-start sm:self-auto text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0 whitespace-nowrap"></span>
           </div>
 
           <div id="deukFactorsBox" class="grid grid-cols-4 gap-2 text-center"></div>
@@ -529,11 +600,14 @@
 
       <!-- 십성 분포 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 bg-amber-700 rounded-full"></span>
-            십성(十星) 구성 분포 및 성향
-          </h3>
+        <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-hanji-200/80">
+          <div>
+            <span class="section-heading-kicker block">관계와 행동에서 드러나는 나의 성향</span>
+            <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5">
+              <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-amber-600 to-amber-800"></span>
+              십성<span class="text-xs font-semibold text-amber-900/75">(十星)</span> 구성 분포 및 성향
+            </h3>
+          </div>
           <span class="text-xs text-stone-500">비겁 · 식상 · 재성 · 관성 · 인성</span>
         </div>
         <div id="sipseongSummaryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
@@ -542,11 +616,14 @@
 
       <!-- 오늘의 일진 운세 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 bg-amber-600 rounded-full"></span>
-            오늘의 일진 운세 (今日運勢)
-          </h3>
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-2.5 border-b border-hanji-200/80">
+          <div>
+            <span class="section-heading-kicker block">오늘 하루 내 사주에 부는 바람</span>
+            <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5">
+              <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-amber-500 to-orange-700"></span>
+              오늘의 일진 운세 <span class="text-xs font-semibold text-amber-900/75">(今日運勢)</span>
+            </h3>
+          </div>
           <span id="todayPillarBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300"></span>
         </div>
         <div id="dailyFortuneBox" class="bg-white border border-hanji-300 rounded-xl p-5 space-y-2.5"></div>
@@ -554,11 +631,14 @@
 
       <!-- 주요 신살 및 귀인 분석 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 bg-rose-600 rounded-full"></span>
-            주요 신살 및 귀인 분석 (神殺·貴人)
-          </h3>
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-2.5 border-b border-hanji-200/80">
+          <div>
+            <span class="section-heading-kicker block">숨은 조력자와 특별한 기운 포착</span>
+            <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5">
+              <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-rose-500 to-rose-800"></span>
+              주요 신살 및 귀인 분석 <span class="text-xs font-semibold text-amber-900/75">(神殺·貴人)</span>
+            </h3>
+          </div>
           <span class="text-xs text-stone-500">사주 원국 내 특수 기운 판별</span>
         </div>
         <div id="shinsalCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
@@ -566,11 +646,14 @@
 
       <!-- 10년 주기 대운 & 연도별 세운 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
-            <span class="w-1.5 h-5 bg-indigo-900 rounded-full"></span>
-            10년 주기 대운 &amp; 연도별 세운 (大運·歲運)
-          </h3>
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-2.5 border-b border-hanji-200/80">
+          <div>
+            <span class="section-heading-kicker block">10년 큰 계절과 매년 바뀌는 흐름</span>
+            <h3 class="section-heading-title text-lg flex items-center gap-2 mt-0.5">
+              <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-indigo-800 to-slate-900"></span>
+              10년 주기 대운 &amp; 연도별 세운 <span class="text-xs font-semibold text-amber-900/75">(大運·歲運)</span>
+            </h3>
+          </div>
           <span id="daeunDirectionBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800"></span>
         </div>
 
@@ -1499,11 +1582,21 @@
       const idx = TAB_KEYS.indexOf(activeTabKey);
       const safeIdx = idx === -1 ? 0 : idx;
       const nextIdx = (safeIdx + delta + TAB_KEYS.length) % TAB_KEYS.length;
-      switchTab(TAB_KEYS[nextIdx]);
+      const dir = delta >= 0 ? 'next' : 'prev';
+      switchTab(TAB_KEYS[nextIdx], dir);
     }
 
-    function switchTab(key) {
+    function switchTab(key, slideDirection = null) {
+      const prevIdx = TAB_KEYS.indexOf(activeTabKey);
       activeTabKey = TAB_KEYS.includes(key) ? key : 'personality';
+      const nextIdx = TAB_KEYS.indexOf(activeTabKey);
+      const resolvedDir = slideDirection || (prevIdx !== -1 && nextIdx !== prevIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : null);
+
+      const indicator = document.getElementById('mobileSlideIndicator');
+      if (indicator) {
+        indicator.textContent = `${nextIdx + 1} / ${TAB_KEYS.length}`;
+      }
+
       const buttons = document.querySelectorAll('.tab-btn');
       buttons.forEach(btn => {
         const isTarget = btn.id === `tab-${activeTabKey}`;
@@ -1644,6 +1737,9 @@
       };
 
       const item = templates[activeTabKey] || templates.personality;
+      container.style.transform = '';
+      container.style.opacity = '';
+      container.classList.remove('slide-anim-next', 'slide-anim-prev');
       container.innerHTML = `
         <div class="space-y-4">
           <div class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
@@ -1661,116 +1757,10 @@
           </div>
         </div>
       `;
-    }
 
-    // =========================================================================
-    // 6. 궁합 계산 및 렌더링
-    // =========================================================================
-    function calculateCompatibility(aInput, bInput) {
-      const a = calculateSajuAnalysis(aInput);
-      const b = calculateSajuAnalysis(bInput);
-
-      let score = 74;
-      const highlights = [];
-
-      const aEl = a.dayPillar.stem.element;
-      const bEl = b.dayPillar.stem.element;
-      const idxA = ELEMENT_CYCLE.indexOf(aEl);
-      const idxB = ELEMENT_CYCLE.indexOf(bEl);
-
-      if ((idxA + 1) % 5 === idxB || (idxB + 1) % 5 === idxA) {
-        score += 9;
-        highlights.push('두 분의 일간 오행이 서로를 생(生)해주는 상생 구조라 함께할수록 기운이 살아납니다.');
-      } else if (aEl === bEl) {
-        score += 5;
-        highlights.push('두 분의 일간 오행이 같아 기본적인 가치관과 정서적 공감대를 빠르게 형성할 수 있습니다.');
-      } else if ((idxA + 2) % 5 === idxB || (idxB + 2) % 5 === idxA) {
-        score -= 3;
-        highlights.push('한쪽이 주도하거나 극(剋)하는 기운이 있어 서로의 역할을 존중하며 조율하는 지혜가 필요합니다.');
-      } else {
-        score += 3;
-        highlights.push('서로 다른 오행의 개성을 지니고 있어 보완적인 시너지를 낼 수 있는 조합입니다.');
-      }
-
-      if (a.dayPillar.branch.element === b.dayPillar.branch.element) {
-        score += 5;
-        highlights.push('일상과 내면 공간을 뜻하는 일지 오행이 비슷해 생활 리듬과 편안함이 닮아 있습니다.');
-      } else if (a.yongsinEl === bEl || b.yongsinEl === aEl) {
-        score += 6;
-        highlights.push('상대방의 주된 기운이 서로에게 용신·보완 작용을 해주는 고마운 인연의 결이 있습니다.');
-      }
-
-      score = Math.max(58, Math.min(96, score));
-
-      let gradeText = '조화로운 상생 인연';
-      if (score >= 86) gradeText = '천생에 가까운 깊은 합(合)';
-      else if (score >= 76) gradeText = '서로를 살리는 따뜻한 조화';
-
-      const nameA = aInput.name || '첫 번째 분(A)';
-      const nameB = bInput.name || '두 번째 분(B)';
-
-      return {
-        a,
-        b,
-        nameA,
-        nameB,
-        score,
-        gradeText,
-        highlights
-      };
-    }
-
-    function renderCompatResult(res) {
-      currentCompatData = res;
-      document.getElementById('compatTitleText').textContent = `${res.nameA} ♥ ${res.nameB} 사주 궁합`;
-      document.getElementById('compatSubtitleText').textContent =
-        `${res.nameA}(${res.a.dayPillar.stem.ko}${res.a.dayPillar.branch.ko}일주)와 ${res.nameB}(${res.b.dayPillar.stem.ko}${res.b.dayPillar.branch.ko}일주)의 기운 조화 분석`;
-      document.getElementById('compatGradeHeading').textContent = res.gradeText;
-      document.getElementById('compatScoreValue').textContent = `${res.score}점`;
-
-      const pillarsBox = document.getElementById('compatPillarsCompare');
-      if (pillarsBox) {
-        pillarsBox.innerHTML = [res.a, res.b].map((person, idx) => {
-          const pName = idx === 0 ? res.nameA : res.nameB;
-          const dStem = person.dayPillar.stem;
-          const dBranch = person.dayPillar.branch;
-          const yMeta = ELEMENT_META[person.yongsinEl] || ELEMENT_META.water;
-          return `
-            <div class="p-4 rounded-xl bg-white border border-hanji-300 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-stone-900">${pName}</span>
-                <span class="text-xs font-bold text-amber-800">${dStem.ko}${dBranch.ko}일주 (${dStem.hanja}${dBranch.hanja})</span>
-              </div>
-              <p class="text-xs text-stone-600">일간 성향: <strong>${dStem.elementKo}</strong> · ${dStem.trait}</p>
-              <p class="text-xs text-stone-600">보완 기운(용신): <strong class="${yMeta.text}">${yMeta.ko}</strong></p>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const cardsBox = document.getElementById('compatAnalysisCards');
-      if (cardsBox) {
-        const blocks = [
-          { title: '1. 마음과 대화의 합', text: res.highlights[0] || '서로의 생각과 감정을 차분히 나누는 대화가 관계의 핵심입니다.' },
-          { title: '2. 일상·생활 호흡', text: res.highlights[1] || '일상 속 생활 습관과 휴식 방식의 차이를 자연스럽게 조율해 갈 수 있습니다.' },
-          { title: '3. 장기적 인연 방향', text: '오랜 시간 함께할수록 상대의 장점을 인정하고 고마움을 표현하는 태도가 궁합 점수를 더욱 높여줍니다.' }
-        ];
-        cardsBox.innerHTML = blocks.map(b => `
-          <div class="p-4 rounded-xl bg-white border border-hanji-300 space-y-1.5">
-            <div class="hanja-font font-bold text-sm text-royal-navy">${b.title}</div>
-            <p class="text-xs text-stone-600 leading-relaxed">${b.text}</p>
-          </div>
-        `).join('');
-      }
-
-      const adviceBox = document.getElementById('compatAdviceBox');
-      if (adviceBox) {
-        adviceBox.innerHTML = `
-          <div class="font-bold text-stone-900">청월당 궁합 조언</div>
-          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
-            ${res.nameA}님과 ${res.nameB}님은 각자 다른 빛깔의 오행을 지니고 만났습니다. 갈등이 생길 때는 옳고 그름을 가리기보다 '지금 서로가 지쳐 있지는 않은지'를 먼저 살펴보세요. 따뜻한 한마디가 두 사람의 관계를 단단하게 지켜줍니다.
-          </p>
-        `;
+      if (resolvedDir === 'next' || resolvedDir === 'prev') {
+        void container.offsetWidth;
+        container.classList.add(resolvedDir === 'next' ? 'slide-anim-next' : 'slide-anim-prev');
       }
     }
 
@@ -1913,20 +1903,50 @@
       if (swipeStage) {
         let touchStartX = 0;
         let touchStartY = 0;
+        let isHorizontalDrag = false;
+        const tabContent = document.getElementById('tabContentArea');
+
         swipeStage.addEventListener('touchstart', e => {
           if (!e.touches || !e.touches.length) return;
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
+          isHorizontalDrag = false;
+          if (tabContent) {
+            tabContent.classList.remove('slide-anim-next', 'slide-anim-prev');
+            tabContent.style.transition = 'none';
+          }
+        }, { passive: true });
+
+        swipeStage.addEventListener('touchmove', e => {
+          if (!e.touches || !e.touches.length || !tabContent) return;
+          const dx = e.touches[0].clientX - touchStartX;
+          const dy = e.touches[0].clientY - touchStartY;
+          if (!isHorizontalDrag && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            isHorizontalDrag = true;
+          }
+          if (isHorizontalDrag) {
+            const clamped = Math.max(-90, Math.min(90, dx * 0.55));
+            tabContent.style.transform = `translateX(${clamped}px)`;
+            tabContent.style.opacity = `${Math.max(0.55, 1 - Math.abs(clamped) / 200)}`;
+          }
         }, { passive: true });
 
         swipeStage.addEventListener('touchend', e => {
           if (!e.changedTouches || !e.changedTouches.length) return;
           const dx = e.changedTouches[0].clientX - touchStartX;
           const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            if (dx < 0) stepTab(1);
-            else stepTab(-1);
+
+          if (tabContent) {
+            tabContent.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+            tabContent.style.transform = '';
+            tabContent.style.opacity = '';
           }
+
+          if (isHorizontalDrag || (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2)) {
+            if (dx < -45) stepTab(1);
+            else if (dx > 45) stepTab(-1);
+          }
+          isHorizontalDrag = false;
         }, { passive: true });
       }
 
