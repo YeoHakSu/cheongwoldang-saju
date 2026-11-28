@@ -305,36 +305,62 @@
             <table class="w-full text-center border-collapse">
               <thead>
                 <tr class="bg-hanji-100 border-b border-hanji-300 text-xs font-semibold text-stone-600">
-                  <th class="py-2.5 border-r border-hanji-200 w-1/4">시주 (時柱)</th>
-                  <th class="py-2.5 border-r border-hanji-200 w-1/4 bg-amber-50/80 text-amber-900">일주 (日柱)</th>
-                  <th class="py-2.5 border-r border-hanji-200 w-1/4">월주 (月柱)</th>
-                  <th class="py-2.5 w-1/4">년주 (年柱)</th>
+                  <th class="py-2.5 px-2 border-r border-hanji-200 bg-hanji-200/60 text-stone-700 w-[18%]">구분</th>
+                  <th class="py-2.5 border-r border-hanji-200 w-[20.5%]">시주 (時柱)</th>
+                  <th class="py-2.5 border-r border-hanji-200 w-[20.5%] bg-amber-50/80 text-amber-900">일주 (日柱)</th>
+                  <th class="py-2.5 border-r border-hanji-200 w-[20.5%]">월주 (月柱)</th>
+                  <th class="py-2.5 w-[20.5%]">년주 (年柱)</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-hanji-200">
                 <tr class="text-xs font-medium text-stone-600 bg-stone-50/50">
+                  <td class="py-2 px-1.5 border-r border-hanji-200 bg-hanji-100/80 font-bold text-stone-700">천간 십성</td>
                   <td id="hourStemTenGod" class="py-2 border-r border-hanji-200">-</td>
-                  <td class="py-2 border-r border-hanji-200 bg-amber-50/60 font-bold text-amber-800">일간 (나)</td>
+                  <td id="dayStemTenGod" class="py-2 border-r border-hanji-200 bg-amber-50/60 font-bold text-amber-800">비견</td>
                   <td id="monthStemTenGod" class="py-2 border-r border-hanji-200">-</td>
                   <td id="yearStemTenGod" class="py-2">-</td>
                 </tr>
                 <tr>
+                  <td class="p-2 border-r border-hanji-200 bg-hanji-100/80 text-xs font-bold text-stone-700 align-middle">천간</td>
                   <td id="hourStemCell" class="p-2.5 sm:p-3 border-r border-hanji-200"></td>
                   <td id="dayStemCell" class="p-2.5 sm:p-3 border-r border-hanji-200 bg-amber-50/40"></td>
                   <td id="monthStemCell" class="p-2.5 sm:p-3 border-r border-hanji-200"></td>
                   <td id="yearStemCell" class="p-2.5 sm:p-3"></td>
                 </tr>
                 <tr>
+                  <td class="p-2 border-r border-hanji-200 bg-hanji-100/80 text-xs font-bold text-stone-700 align-middle">지지</td>
                   <td id="hourBranchCell" class="p-2.5 sm:p-3 border-r border-hanji-200"></td>
                   <td id="dayBranchCell" class="p-2.5 sm:p-3 border-r border-hanji-200 bg-amber-50/40"></td>
                   <td id="monthBranchCell" class="p-2.5 sm:p-3 border-r border-hanji-200"></td>
                   <td id="yearBranchCell" class="p-2.5 sm:p-3"></td>
                 </tr>
                 <tr class="text-xs font-medium text-stone-600 bg-stone-50/50">
+                  <td class="py-2 px-1.5 border-r border-hanji-200 bg-hanji-100/80 font-bold text-stone-700">지지 십성</td>
                   <td id="hourBranchTenGod" class="py-2 border-r border-hanji-200">-</td>
                   <td id="dayBranchTenGod" class="py-2 border-r border-hanji-200 bg-amber-50/60">-</td>
                   <td id="monthBranchTenGod" class="py-2 border-r border-hanji-200">-</td>
                   <td id="yearBranchTenGod" class="py-2">-</td>
+                </tr>
+                <tr class="text-xs font-medium text-stone-700 bg-hanji-50/60">
+                  <td class="py-2 px-1.5 border-r border-hanji-200 bg-hanji-100/80 font-bold text-stone-700">지장간</td>
+                  <td id="hourHiddenStems" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="dayHiddenStems" class="py-2 border-r border-hanji-200 bg-amber-50/40">-</td>
+                  <td id="monthHiddenStems" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="yearHiddenStems" class="py-2">-</td>
+                </tr>
+                <tr class="text-xs font-medium text-stone-700 bg-white">
+                  <td class="py-2 px-1.5 border-r border-hanji-200 bg-hanji-100/80 font-bold text-stone-700">12운성</td>
+                  <td id="hourTwelveStage" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="dayTwelveStage" class="py-2 border-r border-hanji-200 bg-amber-50/40">-</td>
+                  <td id="monthTwelveStage" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="yearTwelveStage" class="py-2">-</td>
+                </tr>
+                <tr class="text-xs font-medium text-stone-700 bg-stone-50/50">
+                  <td class="py-2 px-1.5 border-r border-hanji-200 bg-hanji-100/80 font-bold text-stone-700">12신살</td>
+                  <td id="hourTwelveShinsal" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="dayTwelveShinsal" class="py-2 border-r border-hanji-200 bg-amber-50/40">-</td>
+                  <td id="monthTwelveShinsal" class="py-2 border-r border-hanji-200">-</td>
+                  <td id="yearTwelveShinsal" class="py-2">-</td>
                 </tr>
               </tbody>
             </table>
@@ -553,8 +579,67 @@
       { ko: '신', hanja: '申', element: 'metal', elKo: '금', elHanja: '金', yinYang: '+', animal: '원숭이' },
       { ko: '유', hanja: '酉', element: 'metal', elKo: '금', elHanja: '金', yinYang: '-', animal: '닭' },
       { ko: '술', hanja: '戌', element: 'earth', elKo: '토', elHanja: '土', yinYang: '+', animal: '개' },
-      { ko: '해', hanja: '亥', element: 'water', elKo: '수', elHanja: '水', yinYang: '-', animal: '돼지' }
+      { ko: '해', hanja: '亥', element: 'water', elKo: '수', elHanja: '水', yinYang: '+', animal: '돼지' }
     ];
+
+    const HIDDEN_STEMS_MAP = {
+      '자': '임계',
+      '축': '계신기',
+      '인': '무병갑',
+      '묘': '갑을',
+      '진': '을계무',
+      '사': '무경병',
+      '오': '병기정',
+      '미': '정을기',
+      '신': '무임경',
+      '유': '경신',
+      '술': '신정무',
+      '해': '무갑임'
+    };
+
+    const TWELVE_STAGES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+    const YANG_STEM_START_STAGE = {
+      '갑': 11, // 해(11)에서 장생(0)이 되도록 역산 -> ((11 + offset) % 12)
+      '병': 2,  // 인(2)
+      '무': 2,  // 인(2)
+      '경': 5,  // 사(5)
+      '임': 8   // 신(8)
+    };
+    const YIN_STEM_START_STAGE = {
+      '을': 6,  // 오(6)에서 역행
+      '정': 9,  // 유(9)에서 역행
+      '기': 9,  // 유(9)에서 역행
+      '신': 0,  // 자(0)에서 역행
+      '계': 3   // 묘(3)에서 역행
+    };
+
+    function getTwelveStage(dayStem, branch) {
+      const bIdx = BRANCHES.findIndex(b => b.ko === branch.ko);
+      if (bIdx < 0) return '-';
+      if (dayStem.yinYang === '+') {
+        const startIdx = YANG_STEM_START_STAGE[dayStem.ko] ?? 11;
+        return TWELVE_STAGES[(bIdx - startIdx + 12) % 12];
+      } else {
+        const startIdx = YIN_STEM_START_STAGE[dayStem.ko] ?? 6;
+        return TWELVE_STAGES[(startIdx - bIdx + 12) % 12];
+      }
+    }
+
+    const TWELVE_SHINSAL_ORDER = [
+      '지살', '년살', '월살', '망신살', '장성살', '반안살',
+      '역마살', '육해살', '화개살', '겁살', '재살', '천살'
+    ];
+    function getTwelveShinsal(dayBranch, targetBranch) {
+      const dIdx = BRANCHES.findIndex(b => b.ko === dayBranch.ko);
+      const tIdx = BRANCHES.findIndex(b => b.ko === targetBranch.ko);
+      if (dIdx < 0 || tIdx < 0) return '-';
+      // 삼합국 기준 지살(地殺) 위치: 인오술->인(2), 사유축->사(5), 신자진->신(8), 해묘미->해(11)
+      let jisalIdx = 2;
+      if (['사', '유', '축'].includes(dayBranch.ko)) jisalIdx = 5;
+      else if (['신', '자', '진'].includes(dayBranch.ko)) jisalIdx = 8;
+      else if (['해', '묘', '미'].includes(dayBranch.ko)) jisalIdx = 11;
+      return TWELVE_SHINSAL_ORDER[(tIdx - jisalIdx + 12) % 12];
+    }
 
     const ELEMENT_STYLES = {
       wood:  { bg: 'bg-emerald-600', text: 'text-emerald-700', bar: 'bg-emerald-600', label: '목(木)' },
@@ -795,11 +880,27 @@
 
       document.getElementById('yearStemTenGod').textContent = getTenGod(dayStem, pillars.year.stem);
       document.getElementById('monthStemTenGod').textContent = getTenGod(dayStem, pillars.month.stem);
+      document.getElementById('dayStemTenGod').textContent = getTenGod(dayStem, dayStem);
       document.getElementById('hourStemTenGod').textContent = pillars.hour ? getTenGod(dayStem, pillars.hour.stem) : '-';
       document.getElementById('yearBranchTenGod').textContent = getTenGod(dayStem, pillars.year.branch);
       document.getElementById('monthBranchTenGod').textContent = getTenGod(dayStem, pillars.month.branch);
       document.getElementById('dayBranchTenGod').textContent = getTenGod(dayStem, pillars.day.branch);
       document.getElementById('hourBranchTenGod').textContent = pillars.hour ? getTenGod(dayStem, pillars.hour.branch) : '-';
+
+      document.getElementById('yearHiddenStems').textContent = HIDDEN_STEMS_MAP[pillars.year.branch.ko] || '-';
+      document.getElementById('monthHiddenStems').textContent = HIDDEN_STEMS_MAP[pillars.month.branch.ko] || '-';
+      document.getElementById('dayHiddenStems').textContent = HIDDEN_STEMS_MAP[pillars.day.branch.ko] || '-';
+      document.getElementById('hourHiddenStems').textContent = pillars.hour ? (HIDDEN_STEMS_MAP[pillars.hour.branch.ko] || '-') : '-';
+
+      document.getElementById('yearTwelveStage').textContent = getTwelveStage(dayStem, pillars.year.branch);
+      document.getElementById('monthTwelveStage').textContent = getTwelveStage(dayStem, pillars.month.branch);
+      document.getElementById('dayTwelveStage').textContent = getTwelveStage(dayStem, pillars.day.branch);
+      document.getElementById('hourTwelveStage').textContent = pillars.hour ? getTwelveStage(dayStem, pillars.hour.branch) : '-';
+
+      document.getElementById('yearTwelveShinsal').textContent = getTwelveShinsal(pillars.day.branch, pillars.year.branch);
+      document.getElementById('monthTwelveShinsal').textContent = getTwelveShinsal(pillars.day.branch, pillars.month.branch);
+      document.getElementById('dayTwelveShinsal').textContent = getTwelveShinsal(pillars.day.branch, pillars.day.branch);
+      document.getElementById('hourTwelveShinsal').textContent = pillars.hour ? getTwelveShinsal(pillars.day.branch, pillars.hour.branch) : '-';
 
       document.getElementById('yearStemCell').innerHTML = createCharBadgeHTML(pillars.year.stem);
       document.getElementById('monthStemCell').innerHTML = createCharBadgeHTML(pillars.month.stem);
