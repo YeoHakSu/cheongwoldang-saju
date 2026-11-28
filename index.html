@@ -1943,10 +1943,6 @@
       };
 
       const bodyText = buildCompatTabBody(activeCompatTabKey, currentCompatData);
-      const formattedCompatBody = bodyText.replace(
-        /\[([^\]]+)\]/g,
-        (_, headingLabel) => `\n${formatOvalHeading(headingLabel, 'bg-hanji-100 text-royal-navy border-amber-400/80')}\n`
-      );
       area.classList.remove('slide-anim-next', 'slide-anim-prev');
       void area.offsetWidth;
       if (animDir === 'next') area.classList.add('slide-anim-next');
@@ -1959,7 +1955,7 @@
             궁합 ${currentCompatData.score}점
           </span>
         </div>
-        <div class="text-sm sm:text-[15px] text-stone-700 leading-8 whitespace-pre-line">${formattedCompatBody}</div>
+        <div class="space-y-3">${bodyText}</div>
       `;
     }
 
