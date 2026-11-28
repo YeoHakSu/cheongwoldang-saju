@@ -39,7 +39,6 @@
     }
   </script>
   <style>
-    /* 한지 배경 및 기본 시각 스타일 보장 */
     body {
       margin: 0;
       min-height: 100vh;
@@ -823,7 +822,6 @@
     // 3. 간지·십성·운성·신살 계산 엔진
     // =========================================================================
     function approximateLunarToSolarDate(year, month, day) {
-      // 간략 음양력 근사 보정(절기 기준 산출용)
       const base = new Date(year, month - 1, day);
       base.setDate(base.getDate() + 28);
       return base;
@@ -837,7 +835,7 @@
     }
 
     function getDayPillar(dateObj) {
-      const ref = new Date(1900, 0, 1); // 경자일 근사 기준점
+      const ref = new Date(1900, 0, 1);
       const utc1 = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
       const utc2 = Date.UTC(ref.getFullYear(), ref.getMonth(), ref.getDate());
       const diffDays = Math.floor((utc1 - utc2) / 86400000);
@@ -850,7 +848,6 @@
       let y = dateObj.getFullYear();
       const m = dateObj.getMonth() + 1;
       const d = dateObj.getDate();
-      // 입춘(대략 2월 4일) 이전 출생은 전년 간지 적용
       if (m < 2 || (m === 2 && d < 4)) {
         y -= 1;
       }
@@ -862,7 +859,6 @@
     function getMonthPillar(dateObj, yearStemIdx) {
       const m = dateObj.getMonth() + 1;
       const d = dateObj.getDate();
-      // 절기 근사 기준 월지(인월=1 ~ 축월=12) 매핑
       const solarTermDays = [6, 4, 6, 5, 6, 6, 7, 8, 8, 8, 7, 7];
       let termMonth = m;
       if (d < solarTermDays[m - 1]) {
@@ -873,7 +869,6 @@
         7: 8,  8: 9,  9: 10, 10: 11, 11: 0, 12: 1
       };
       const branchIdx = branchMap[termMonth];
-      // 연상법(갑기년 병인월 시작)
       const startStemMap = { 0: 2, 5: 2, 1: 4, 6: 4, 2: 6, 7: 6, 3: 8, 8: 8, 4: 0, 9: 0 };
       const tigerOffset = (branchIdx - 2 + 12) % 12;
       const stemIdx = (startStemMap[yearStemIdx] + tigerOffset) % 10;
@@ -886,7 +881,6 @@
       }
       const branchIdx = parseInt(hourSlot, 10);
       if (Number.isNaN(branchIdx) || branchIdx < 0 || branchIdx > 11) return null;
-      // 일상법(갑기일 갑자시 시작)
       const startStemMap = { 0: 0, 5: 0, 1: 2, 6: 2, 2: 4, 7: 4, 3: 6, 8: 6, 4: 8, 9: 8 };
       const stemIdx = (startStemMap[dayStemIdx] + branchIdx) % 10;
       return { stem: STEMS[stemIdx], branch: BRANCHES[branchIdx], stemIdx, branchIdx };
@@ -907,7 +901,6 @@
     }
 
     function getTwelveStage(dayStemIdx, branchIdx) {
-      // 양간 순행, 음간 역행 기준 근사 산출
       const yangStart = { 0: 11, 2: 2, 4: 2, 6: 5, 8: 8 };
       const yinStart  = { 1: 6,  3: 9, 5: 9, 7: 0, 9: 3 };
       if (dayStemIdx % 2 === 0) {
@@ -920,12 +913,11 @@
     }
 
     function getTwelveShinsal(yearBranchIdx, targetBranchIdx) {
-      // 삼합 기준 12신살 산출
-      let groupStart = 8; // 인오술 -> 신(8)에서 역마, 12신살 시작점 보정
-      if ([2, 6, 10].includes(yearBranchIdx)) groupStart = 2;       // 인오술 -> 인(2) 지살
-      else if ([8, 0, 4].includes(yearBranchIdx)) groupStart = 8;  // 신자진 -> 신(8) 지살
-      else if ([5, 9, 1].includes(yearBranchIdx)) groupStart = 5;  // 사유축 -> 사(5) 지살
-      else if ([11, 3, 7].includes(yearBranchIdx)) groupStart = 11; // 해묘미 -> 해(11) 지살
+      let groupStart = 8;
+      if ([2, 6, 10].includes(yearBranchIdx)) groupStart = 2;
+      else if ([8, 0, 4].includes(yearBranchIdx)) groupStart = 8;
+      else if ([5, 9, 1].includes(yearBranchIdx)) groupStart = 5;
+      else if ([11, 3, 7].includes(yearBranchIdx)) groupStart = 11;
 
       const offset = (targetBranchIdx - groupStart + 12) % 12;
       return TWELVE_SHINSAL[offset];
@@ -945,7 +937,6 @@
         { key: 'year',  label: '년주', data: yearPillar }
       ];
 
-      // 오행 점수 집계 (월지·일지에 가중치 부여)
       const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
       const weightedScores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
 
@@ -970,11 +961,10 @@
       const strongestEl = sortedEls[0];
       const weakestEl = sortedEls[sortedEls.length - 1];
 
-      // 신강/신약 지수 산출
       const dayEl = dayPillar.stem.element;
       const idxDay = ELEMENT_CYCLE.indexOf(dayEl);
-      const resourceEl = ELEMENT_CYCLE[(idxDay + 4) % 5]; // 인성(나를 생하는 기운)
-      const peerEl = dayEl;                                // 비겁(나와 같은 기운)
+      const resourceEl = ELEMENT_CYCLE[(idxDay + 4) % 5];
+      const peerEl = dayEl;
 
       const deukRyung = monthPillar.branch.element === dayEl || monthPillar.branch.element === resourceEl;
       const deukJi = dayPillar.branch.element === dayEl || dayPillar.branch.element === resourceEl;
@@ -989,22 +979,18 @@
       if (strengthScore >= 62) strengthLabel = '신강(身強) 성향';
       else if (strengthScore <= 40) strengthLabel = '신약(身弱) 성향';
 
-      // 용신·희신 산출
-      let yongsinEl = ELEMENT_CYCLE[(idxDay + 1) % 5]; // 기본 식상/재관 조절 후보
+      let yongsinEl = ELEMENT_CYCLE[(idxDay + 1) % 5];
       if (strengthScore >= 60) {
-        // 신강하면 설기(식상) 또는 극설(관성/재성)
         yongsinEl = weightedScores[ELEMENT_CYCLE[(idxDay + 1) % 5]] < weightedScores[ELEMENT_CYCLE[(idxDay + 3) % 5]]
           ? ELEMENT_CYCLE[(idxDay + 1) % 5]
           : ELEMENT_CYCLE[(idxDay + 3) % 5];
       } else if (strengthScore <= 42) {
-        // 신약하면 인성 또는 비겁 보완
         yongsinEl = weightedScores[resourceEl] <= weightedScores[peerEl] ? resourceEl : peerEl;
       } else {
         yongsinEl = weakestEl;
       }
       const huisinEl = ELEMENT_CYCLE[(ELEMENT_CYCLE.indexOf(yongsinEl) + 4) % 5];
 
-      // 십성 그룹 집계
       const sipseongGroups = {
         비겁: { count: 0, items: [], desc: '주체성·독립심·자존심·경쟁/동료 의식' },
         식상: { count: 0, items: [], desc: '표현력·창의성·기술·재능 발산·활동력' },
@@ -1035,7 +1021,6 @@
         sipseongGroups[bg].items.push(`${p.label}지지(${bGod})`);
       });
 
-      // 10년 주기 대운 산출 (양남음녀 순행, 음남양녀 역행)
       const isYangYear = yearPillar.stemIdx % 2 === 0;
       const isMale = input.gender === 'M';
       const isForward = (isYangYear && isMale) || (!isYangYear && !isMale);
@@ -1061,7 +1046,6 @@
         });
       }
 
-      // 연도별 세운 (2022~2031)
       const yeounList = [];
       for (let y = 2022; y <= 2031; y++) {
         const yStemIdx = (((y - 4) % 10) + 10) % 10;
@@ -1077,7 +1061,6 @@
         });
       }
 
-      // 오늘의 일진 비교
       const todayDate = new Date();
       const todayPillar = getDayPillar(todayDate);
       const todayGod = getTenGod(dayPillar.stem, todayPillar.stem);
@@ -1155,7 +1138,6 @@
       document.getElementById('compareHookText').textContent =
         `${displayName}님의 ${iljuFull}은(는) ${dayPillar.stem.keyword} 성향이 돋보입니다. 친구·연인과 생년월일을 맞춰보고 서로에게 어떤 기운을 주는지 확인해 보세요.`;
 
-      // 원국표 채우기
       const pillarMap = [
         { prefix: 'hour',  p: hourPillar,  isDay: false },
         { prefix: 'day',   p: dayPillar,   isDay: true },
@@ -1191,7 +1173,6 @@
         if (shinsalEl) shinsalEl.textContent = getTwelveShinsal(yearPillar.branchIdx, p.branchIdx);
       });
 
-      // 오행 차트
       const chartEl = document.getElementById('elementsChart');
       if (chartEl) {
         chartEl.innerHTML = ELEMENT_CYCLE.map(el => {
@@ -1222,7 +1203,6 @@
         `;
       }
 
-      // 오행 상생·상극 & 십성 매핑 (안전하게 idxDay 산출)
       const idxDay = Math.max(0, ELEMENT_CYCLE.indexOf(dayPillar.stem.element));
       const relGrid = document.getElementById('wuxingRelationGrid');
       if (relGrid) {
@@ -1259,7 +1239,6 @@
           `<strong class="${genMeta.text}">${genMeta.ko}</strong>을(를) 생조하며 에너지를 발산합니다. 과도한 극(剋)을 피하고 상생(相生)의 흐름을 살릴 때 본연의 역량이 안정적으로 발휘됩니다.`;
       }
 
-      // 신강/신약 지수 & 용신
       const badgeEl = document.getElementById('strengthScoreBadge');
       if (badgeEl) badgeEl.textContent = `${data.strengthScore}점 · ${data.strengthLabel}`;
 
@@ -1305,7 +1284,6 @@
         `;
       }
 
-      // 십성 분포
       const sipGrid = document.getElementById('sipseongSummaryGrid');
       if (sipGrid) {
         const order = ['비겁', '식상', '재성', '관성', '인성'];
@@ -1331,7 +1309,6 @@
           `${topGroup[1].desc}의 작용이 강하게 나타나므로, 이 에너지를 목적의식과 연결해 쓰면 일과 관계에서 뚜렷한 강점이 됩니다.`;
       }
 
-      // 오늘의 일진 운세
       const todayBadge = document.getElementById('todayPillarBadge');
       const todayBox = document.getElementById('dailyFortuneBox');
       const y = data.solarDate.getFullYear();
@@ -1354,7 +1331,6 @@
         `;
       }
 
-      // 주요 신살 및 귀인 분석
       const shinsalGrid = document.getElementById('shinsalCardsGrid');
       if (shinsalGrid) {
         const cheonEulMap = {
@@ -1404,7 +1380,6 @@
         `).join('');
       }
 
-      // 10년 주기 대운 & 연도별 세운
       const dirBadge = document.getElementById('daeunDirectionBadge');
       if (dirBadge) {
         dirBadge.textContent = `${data.isForward ? '순행(順行) 대운' : '역행(逆行) 대운'} · 대운수 ${data.startAge}세 시작`;
@@ -1637,7 +1612,6 @@
       const idxA = ELEMENT_CYCLE.indexOf(aEl);
       const idxB = ELEMENT_CYCLE.indexOf(bEl);
 
-      // 상생 여부 확인
       if ((idxA + 1) % 5 === idxB || (idxB + 1) % 5 === idxA) {
         score += 9;
         highlights.push('두 분의 일간 오행이 서로를 생(生)해주는 상생 구조라 함께할수록 기운이 살아납니다.');
@@ -1652,7 +1626,6 @@
         highlights.push('서로 다른 오행의 개성을 지니고 있어 보완적인 시너지를 낼 수 있는 조합입니다.');
       }
 
-      // 일지 조화 확인
       if (a.dayPillar.branch.element === b.dayPillar.branch.element) {
         score += 5;
         highlights.push('일상과 내면 공간을 뜻하는 일지 오행이 비슷해 생활 리듬과 편안함이 닮아 있습니다.');
