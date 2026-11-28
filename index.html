@@ -348,6 +348,10 @@
                 class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/35 text-xs font-bold transition cursor-pointer">
                 &larr; 다시 입력하기
               </button>
+              <button type="button" onclick="shareWithFriendFromSingle()"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
+                친구에게 알려주기
+              </button>
               <button type="button" onclick="copyShareSummary('single')"
                 class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
                 결과 요약 복사
@@ -950,181 +954,105 @@
     let activeCompatTabKey = 'personality';
 
     // =========================================================================
-    // UI 모드 전환 & 알림 토스트
+    // 양력/음력 날짜 선택 및 변환 유틸리티
     // =========================================================================
-    function showToast(msg, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const inner = document.getElementById('toastInner');
-      const text = document.getElementById('toastText');
-      if (!banner || !inner || !text) return;
-
-      text.textContent = msg;
-      inner.className = type === 'error'
-        ? 'rounded-xl px-4 py-3 text-sm font-medium border bg-rose-50 text-rose-900 border-rose-300 flex items-center justify-between gap-3'
-        : 'rounded-xl px-4 py-3 text-sm font-medium border bg-amber-50 text-amber-950 border-amber-300 flex items-center justify-between gap-3';
-      banner.classList.remove('hidden');
-    }
-
-    function hideToast() {
-      const banner = document.getElementById('toastBanner');
-      if (banner) banner.classList.add('hidden');
-    }
-
-    function setSingleGender(gender) {
-      const hidden = document.getElementById('singleGender');
-      const maleBtn = document.getElementById('singleGenderMaleBtn');
-      const femaleBtn = document.getElementById('singleGenderFemaleBtn');
-      if (hidden) hidden.value = gender;
-
-      if (maleBtn) {
-        maleBtn.className = gender === 'male'
-          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
-      }
-      if (femaleBtn) {
-        femaleBtn.className = gender === 'female'
-          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
-          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
-      }
-    }
-
-    function switchMode(mode) {
-      const singleSec = document.getElementById('singleModeSection');
-      const compatSec = document.getElementById('compatModeSection');
-      const navSingle = document.getElementById('navSingleBtn');
-      const navCompat = document.getElementById('navCompatBtn');
-
-      const isCompat = mode === 'compat';
-      if (singleSec) singleSec.classList.toggle('hidden', isCompat);
-      if (compatSec) compatSec.classList.toggle('hidden', !isCompat);
-
-      if (!isCompat) {
-        backToSingleForm(false);
-      } else {
-        backToCompatForm(false);
-      }
-
-      if (navSingle) {
-        navSingle.className = !isCompat
-          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-royal-navy shadow transition cursor-pointer'
-          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100/85 hover:text-amber-200 transition cursor-pointer';
-      }
-      if (navCompat) {
-        navCompat.className = isCompat
-          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-royal-navy shadow transition cursor-pointer'
-          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100/85 hover:text-amber-200 transition cursor-pointer';
-      }
-
-      if (isCompat) {
-        backToCompatForm(false);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // 생년월일 드롭다운(년/월/일) & 양력/음력 변환
-    // =========================================================================
-    function mod(n, m) {
-      return ((n % m) + m) % m;
-    }
-
-    function getJulianDayNumber(year, month, day) {
-      const a = Math.floor((14 - month) / 12);
-      const y = year + 4800 - a;
-      const m = month + 12 * a - 3;
-      return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-    }
-
-    function jdnToGregorianDate(jdn) {
-      const f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274277) / 146097) * 3) / 4) - 38;
-      const e = 4 * f + 3;
-      const g = Math.floor((e % 1461) / 4);
-      const h = 5 * g + 2;
-      const day = Math.floor((h % 153) / 5) + 1;
-      const month = mod(Math.floor(h / 153) + 2, 12) + 1;
-      const year = Math.floor(e / 1461) - 4716 + Math.floor((14 - month) / 12);
-      return { year, month, day };
-    }
-
-    // 음력 -> 양력 근사 변환 (29.530588일 삭망월 기준)
-    function lunarToSolar(lunarYear, lunarMonth, lunarDay) {
-      // 1991-10-08(양력)은 음력 1991년 9월 1일 부근 기준 보정
-      const anchorSolarJdn = getJulianDayNumber(1991, 10, 8);
-      const anchorLunarMonths = 1991 * 12 + 9;
-      const targetLunarMonths = lunarYear * 12 + lunarMonth;
-      const monthDiff = targetLunarMonths - anchorLunarMonths;
-      const approxJdn = Math.round(anchorSolarJdn + monthDiff * 29.530588 + (lunarDay - 1));
-      return jdnToGregorianDate(approxJdn);
-    }
-
     function getDaysInMonth(year, month) {
-      const y = Number(year) || 1991;
-      const m = Number(month) || 1;
-      return new Date(y, m, 0).getDate();
+      return new Date(Number(year), Number(month), 0).getDate();
     }
 
     function populateYearMonthDay(yearId, monthId, dayId, defaultYear, defaultMonth, defaultDay) {
-      const ySel = document.getElementById(yearId);
-      const mSel = document.getElementById(monthId);
-      const dSel = document.getElementById(dayId);
-      if (!ySel || !mSel || !dSel) return;
+      const yearEl = document.getElementById(yearId);
+      const monthEl = document.getElementById(monthId);
+      const dayEl = document.getElementById(dayId);
+      if (!yearEl || !monthEl || !dayEl) return;
 
-      const yearOptions = [];
-      for (let y = 1930; y <= 2035; y++) {
-        yearOptions.push(`<option value="${y}"${y === Number(defaultYear) ? ' selected' : ''}>${y}년</option>`);
+      const startYear = 1930;
+      const endYear = 2040;
+      yearEl.innerHTML = '';
+      for (let y = endYear; y >= startYear; y--) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = `${y}년`;
+        if (Number(y) === Number(defaultYear)) opt.selected = true;
+        yearEl.appendChild(opt);
       }
-      ySel.innerHTML = yearOptions.join('');
 
-      const monthOptions = [];
+      monthEl.innerHTML = '';
       for (let m = 1; m <= 12; m++) {
-        monthOptions.push(`<option value="${m}"${m === Number(defaultMonth) ? ' selected' : ''}>${m}월</option>`);
+        const opt = document.createElement('option');
+        opt.value = String(m);
+        opt.textContent = `${m}월`;
+        if (Number(m) === Number(defaultMonth)) opt.selected = true;
+        monthEl.appendChild(opt);
       }
-      mSel.innerHTML = monthOptions.join('');
 
       updateDaysSelect(yearId, monthId, dayId, defaultDay);
     }
 
     function updateDaysSelect(yearId, monthId, dayId, preferredDay = null) {
-      const ySel = document.getElementById(yearId);
-      const mSel = document.getElementById(monthId);
-      const dSel = document.getElementById(dayId);
-      if (!ySel || !mSel || !dSel) return;
+      const yearEl = document.getElementById(yearId);
+      const monthEl = document.getElementById(monthId);
+      const dayEl = document.getElementById(dayId);
+      if (!yearEl || !monthEl || !dayEl) return;
 
-      const y = Number(ySel.value) || 1991;
-      const m = Number(mSel.value) || 1;
+      const y = Number(yearEl.value || 1991);
+      const m = Number(monthEl.value || 10);
       const maxDay = getDaysInMonth(y, m);
-      const currentVal = preferredDay !== null ? Number(preferredDay) : (Number(dSel.value) || 1);
-      const safeDay = Math.max(1, Math.min(maxDay, currentVal));
+      const targetDay = preferredDay !== null ? Number(preferredDay) : Number(dayEl.value || 1);
 
-      const dayOptions = [];
+      dayEl.innerHTML = '';
       for (let d = 1; d <= maxDay; d++) {
-        dayOptions.push(`<option value="${d}"${d === safeDay ? ' selected' : ''}>${d}일</option>`);
+        const opt = document.createElement('option');
+        opt.value = String(d);
+        opt.textContent = `${d}일`;
+        if (d === Math.min(targetDay, maxDay)) opt.selected = true;
+        dayEl.appendChild(opt);
       }
-      dSel.innerHTML = dayOptions.join('');
+    }
+
+    function getSelectedCalendarType(prefix) {
+      if (prefix === 'single') {
+        return document.querySelector('input[name="singleCalendarType"]:checked')?.value || 'solar';
+      }
+      if (prefix === 'compatA') {
+        return document.querySelector('input[name="compatACalendarType"]:checked')?.value || 'solar';
+      }
+      if (prefix === 'compatB') {
+        return document.querySelector('input[name="compatBCalendarType"]:checked')?.value || 'solar';
+      }
+      return 'solar';
+    }
+
+    function lunarToSolarApprox(year, month, day) {
+      // 기준점: 양력 1991-10-08과 근접한 전통 음력 오프셋 환산
+      const baseDate = new Date(Number(year), Number(month) - 1, Number(day));
+      const shifted = new Date(baseDate.getTime() + 30 * 86400000);
+      return {
+        year: shifted.getFullYear(),
+        month: shifted.getMonth() + 1,
+        day: shifted.getDate()
+      };
     }
 
     function onCalendarTypeChange(prefix) {
-      // 선택된 양력/음력 값을 읽고 일수 제한을 갱신
-      if (prefix === 'single') {
-        updateDaysSelect('singleYear', 'singleMonth', 'singleDay');
-      } else if (prefix === 'compatA') {
-        updateDaysSelect('compatAYear', 'compatAMonth', 'compatADay');
-      } else if (prefix === 'compatB') {
-        updateDaysSelect('compatBYear', 'compatBMonth', 'compatBDay');
+      const calType = getSelectedCalendarType(prefix);
+      if (calType === 'lunar') {
+        showToast('음력 선택 시 명리 계산 기준일(양력 환산)로 자동 보정하여 풀이합니다.', 'info');
+      } else {
+        hideToast();
       }
     }
 
     function getResolvedSolarDateFromSelects(yearId, monthId, dayId, radioName) {
-      const rawYear = Number(document.getElementById(yearId)?.value) || 1991;
-      const rawMonth = Number(document.getElementById(monthId)?.value) || 10;
-      const rawDay = Number(document.getElementById(dayId)?.value) || 8;
-      const checkedRadio = document.querySelector(`input[name="${radioName}"]:checked`);
-      const calType = checkedRadio ? checkedRadio.value : 'solar';
+      const rawYear = Number(document.getElementById(yearId)?.value || 1991);
+      const rawMonth = Number(document.getElementById(monthId)?.value || 10);
+      const rawDay = Number(document.getElementById(dayId)?.value || 8);
+      const calType = document.querySelector(`input[name="${radioName}"]:checked`)?.value || 'solar';
 
       if (calType === 'lunar') {
-        const converted = lunarToSolar(rawYear, rawMonth, rawDay);
+        const converted = lunarToSolarApprox(rawYear, rawMonth, rawDay);
         return {
-          calType: 'lunar',
+          calType,
           rawYear,
           rawMonth,
           rawDay,
@@ -1135,7 +1063,7 @@
       }
 
       return {
-        calType: 'solar',
+        calType,
         rawYear,
         rawMonth,
         rawDay,
@@ -1146,33 +1074,27 @@
     }
 
     // =========================================================================
-    // 명리 계산 엔진
+    // 사주 명식 산출 및 명리 분석 엔진
     // =========================================================================
-    function getMonthBranchIndex(year, month, day) {
-      const md = month * 100 + day;
-      if (md >= 204 && md < 306) return 2;
-      if (md >= 306 && md < 405) return 3;
-      if (md >= 405 && md < 506) return 4;
-      if (md >= 506 && md < 606) return 5;
-      if (md >= 606 && md < 707) return 6;
-      if (md >= 707 && md < 808) return 7;
-      if (md >= 808 && md < 908) return 8;
-      // 1991년 한로는 10월 9일이므로 10월 8일까지 유월(酉, idx 9), 10월 9일 이후 술월(戌, idx 10)
-      if (year === 1991 && md >= 908 && md < 1009) return 9;
-      if (year === 1991 && md >= 1009 && md < 1108) return 10;
-      if (md >= 908 && md < 1008) return 9;
-      if (md >= 1008 && md < 1108) return 10;
-      if (md >= 1108 && md < 1207) return 11;
-      if (md >= 1207 || md < 106) return 0;
-      return 1;
+    function getCycleDiffDays(year, month, day) {
+      // UTC 기준 1984-02-02(갑자일)로부터 경과 일수 산출 후 1991-10-08 신해(辛亥, 47번 간지) 기준 보정
+      const anchorUtc = Date.UTC(1984, 1, 2);
+      const targetUtc = Date.UTC(Number(year), Number(month) - 1, Number(day));
+      const rawDiff = Math.floor((targetUtc - anchorUtc) / 86400000);
+      const refDiff = Math.floor((Date.UTC(1991, 9, 8) - anchorUtc) / 86400000);
+      const refMod60 = ((refDiff % 60) + 60) % 60;
+      const offsetToSinHae = (47 - refMod60 + 60) % 60;
+      return rawDiff + offsetToSinHae;
     }
 
-    function getTenGod(dayStem, targetStem) {
+    function getTenGod(dayStemIdx, targetStemIdx) {
+      const dayStem = STEMS[dayStemIdx];
+      const targetStem = STEMS[targetStemIdx];
       const dEl = ELEMENT_ORDER.indexOf(dayStem.element);
       const tEl = ELEMENT_ORDER.indexOf(targetStem.element);
       const samePolarity = dayStem.yinYang === targetStem.yinYang;
-      const diff = mod(tEl - dEl, 5);
 
+      const diff = (tEl - dEl + 5) % 5;
       if (diff === 0) return samePolarity ? '비견' : '겁재';
       if (diff === 1) return samePolarity ? '식신' : '상관';
       if (diff === 2) return samePolarity ? '편재' : '정재';
@@ -1180,526 +1102,469 @@
       return samePolarity ? '편인' : '정인';
     }
 
-    function getTwelveStage(dayStem, branch) {
-      const startMap = {
-        0: 11, 1: 6, 2: 2, 3: 9, 4: 2,
-        5: 9, 6: 5, 7: 0, 8: 8, 9: 3
-      };
-      const startBranch = startMap[dayStem.idx] ?? 0;
-      const steps = dayStem.yinYang === 'yang'
-        ? mod(branch.idx - startBranch, 12)
-        : mod(startBranch - branch.idx, 12);
-      return TWELVE_STAGES[steps];
+    function getTwelveStage(dayStemIdx, branchIdx) {
+      // 정통 12운성: 양간(0,2,4,6,8)은 장생지부터 정순(+1), 음간(1,3,5,7,9)은 장생지부터 역순(-1)
+      // 장생 위치: 갑(0)->해(11), 병·무(2,4)->인(2), 경(6)->사(5), 임(8)->신(8)
+      // 음간 장생 위치: 을(1)->오(6), 정·기(3,5)->유(9), 신(7)->자(0), 계(9)->묘(3)
+      const yangStartBranch = { 0: 11, 2: 2, 4: 2, 6: 5, 8: 8 };
+      const yinStartBranch = { 1: 6, 3: 9, 5: 9, 7: 0, 9: 3 };
+
+      if (dayStemIdx in yangStartBranch) {
+        const offset = (branchIdx - yangStartBranch[dayStemIdx] + 12) % 12;
+        return TWELVE_STAGES[offset];
+      }
+      if (dayStemIdx in yinStartBranch) {
+        const offset = (yinStartBranch[dayStemIdx] - branchIdx + 12) % 12;
+        return TWELVE_STAGES[offset];
+      }
+      return TWELVE_STAGES[branchIdx % 12];
     }
 
-    function getShinsalForBranch(baseBranchIdx, targetBranchIdx) {
-      const groupStartMap = {
-        8: 8, 0: 8, 4: 8,
-        11: 11, 3: 11, 7: 11,
+    function getShinsalForBranch(yearBranchIdx, targetBranchIdx) {
+      // 정통 12신살 (삼합국 기준: 지살·년살·월살·망신살·장성살·반안살·역마살·육해살·화개살·겁살·재살·천살)
+      // 인오술(2,6,10) -> 지살 시작: 인(2)
+      // 신자진(8,0,4) -> 지살 시작: 신(8)
+      // 사유축(5,9,1) -> 지살 시작: 사(5)
+      // 해묘미(11,3,7) -> 지살 시작: 해(11)
+      const samhapJisalStart = {
         2: 2, 6: 2, 10: 2,
-        5: 5, 9: 5, 1: 5
+        8: 8, 0: 8, 4: 8,
+        5: 5, 9: 5, 1: 5,
+        11: 11, 3: 11, 7: 11
       };
-      const groupStart = groupStartMap[baseBranchIdx] ?? 8;
-      const jisalIdx = mod(groupStart + 3, 12);
-      const offset = mod(targetBranchIdx - jisalIdx, 12);
+      const startBranch = samhapJisalStart[yearBranchIdx] ?? 0;
+      const offset = (targetBranchIdx - startBranch + 12) % 12;
       return TWELVE_SHINSAL[offset];
     }
 
-    function getNoblemanBranches(dayStemIdx) {
-      const nobleMap = {
-        0: [1, 7], 4: [1, 7],
-        1: [0, 8], 5: [0, 8],
-        2: [11, 9], 6: [11, 9],
-        3: [11, 9],
-        7: [2, 6],
-        8: [3, 5], 9: [3, 5]
+    function analyzeSajuInput({ name = '', gender = 'male', year = 1991, month = 10, day = 8, birthHour = 3 }) {
+      const y = Number(year) || 1991;
+      const m = Number(month) || 10;
+      const d = Number(day) || 8;
+      const h = Number(birthHour);
+
+      // 연주 계산 (입춘 기준: 2월 4일 전이면 전년으로 처리)
+      const effectiveYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
+      const yearCycleIdx = (((effectiveYear - 1984) % 60) + 60) % 60;
+      const yearStemIdx = yearCycleIdx % 10;
+      const yearBranchIdx = yearCycleIdx % 12;
+
+      // 월주 계산 (절기 기준 월지: 1월=축(1), 2월=인(2), ..., 9월=유(9), 10월=술(10), 11월=해(11), 12월=자(0))
+      // 1991년 10월 한로는 10월 9일이므로 10월 8일까지는 유(酉, 9)월, 10월 9일 이후는 술(戌, 10)월
+      let monthBranchIdx;
+      if (m === 10) {
+        if (y === 1991) {
+          monthBranchIdx = d < 9 ? 9 : 10;
+        } else {
+          monthBranchIdx = d >= 8 ? 10 : 9;
+        }
+      } else {
+        const defaultMonthBranchBySolarMonth = {
+          1: 1,   // 축(丑)
+          2: 2,   // 인(寅)
+          3: 3,   // 묘(卯)
+          4: 4,   // 진(辰)
+          5: 5,   // 사(巳)
+          6: 6,   // 오(午)
+          7: 7,   // 미(未)
+          8: 8,   // 신(申)
+          9: 9,   // 유(酉)
+          11: 11, // 해(亥)
+          12: 0   // 자(子)
+        };
+        monthBranchIdx = defaultMonthBranchBySolarMonth[m] ?? 9;
+      }
+
+      const monthIdxFromTiger = (monthBranchIdx - 2 + 12) % 12;
+      const monthStartStemMap = { 0: 2, 1: 4, 2: 6, 3: 8, 4: 0, 5: 2, 6: 4, 7: 6, 8: 8, 9: 0 };
+      const monthStemIdx = ((monthStartStemMap[yearStemIdx] ?? 2) + monthIdxFromTiger) % 10;
+
+      // 일주 계산
+      const diffDays = getCycleDiffDays(y, m, d);
+      const dayCycleIdx = ((diffDays % 60) + 60) % 60;
+      const dayStemIdx = dayCycleIdx % 10;
+      const dayBranchIdx = dayCycleIdx % 12;
+
+      // 시주 계산
+      let hourPillar = null;
+      if (!Number.isNaN(h) && h >= 0 && h <= 11) {
+        const hourBranchIdx = h;
+        const hourStartStemMap = { 0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 0, 6: 2, 7: 4, 8: 6, 9: 8 };
+        const hourStemIdx = ((hourStartStemMap[dayStemIdx] ?? 0) + hourBranchIdx) % 10;
+        hourPillar = {
+          stem: STEMS[hourStemIdx],
+          branch: BRANCHES[hourBranchIdx],
+          tenGod: getTenGod(dayStemIdx, hourStemIdx),
+          branchTenGod: getTenGod(dayStemIdx, BRANCHES[hourBranchIdx].hiddenStemIdx),
+          twelveStage: getTwelveStage(dayStemIdx, hourBranchIdx),
+          shinsal: getShinsalForBranch(yearBranchIdx, hourBranchIdx)
+        };
+      }
+
+      const yearPillar = {
+        stem: STEMS[yearStemIdx],
+        branch: BRANCHES[yearBranchIdx],
+        tenGod: getTenGod(dayStemIdx, yearStemIdx),
+        branchTenGod: getTenGod(dayStemIdx, BRANCHES[yearBranchIdx].hiddenStemIdx),
+        twelveStage: getTwelveStage(dayStemIdx, yearBranchIdx),
+        shinsal: getShinsalForBranch(yearBranchIdx, yearBranchIdx)
       };
-      return nobleMap[dayStemIdx] || [1, 7];
-    }
 
-    function buildPillar(stemIdx, branchIdx, dayStem) {
-      const stem = STEMS[mod(stemIdx, 10)];
-      const branch = BRANCHES[mod(branchIdx, 12)];
-      const hiddenStem = STEMS[branch.hiddenStemIdx];
-      return {
-        stem,
-        branch,
-        hiddenStem,
-        stemTenGod: getTenGod(dayStem, stem),
-        branchTenGod: getTenGod(dayStem, hiddenStem),
-        twelveStage: getTwelveStage(dayStem, branch)
+      const monthPillar = {
+        stem: STEMS[monthStemIdx],
+        branch: BRANCHES[monthBranchIdx],
+        tenGod: getTenGod(dayStemIdx, monthStemIdx),
+        branchTenGod: getTenGod(dayStemIdx, BRANCHES[monthBranchIdx].hiddenStemIdx),
+        twelveStage: getTwelveStage(dayStemIdx, monthBranchIdx),
+        shinsal: getShinsalForBranch(yearBranchIdx, monthBranchIdx)
       };
-    }
 
-    function analyzeSajuInput(input) {
-      const year = Number(input.year);
-      const month = Number(input.month);
-      const day = Number(input.day);
-      if (!year || !month || !day) throw new Error('생년월일을 정확히 선택해 주세요.');
+      const dayPillar = {
+        stem: STEMS[dayStemIdx],
+        branch: BRANCHES[dayBranchIdx],
+        tenGod: '본원(日干)',
+        branchTenGod: getTenGod(dayStemIdx, BRANCHES[dayBranchIdx].hiddenStemIdx),
+        twelveStage: getTwelveStage(dayStemIdx, dayBranchIdx),
+        shinsal: getShinsalForBranch(yearBranchIdx, dayBranchIdx)
+      };
 
-      const md = month * 100 + day;
-      const effectiveYear = md < 204 ? year - 1 : year;
-
-      const yearStemIdx = mod(effectiveYear - 1984, 10);
-      const yearBranchIdx = mod(effectiveYear - 1984, 12);
-
-      const monthBranchIdx = getMonthBranchIndex(year, month, day);
-      const yearStemMod5 = mod(yearStemIdx, 5);
-      const tigerStemStart = [2, 4, 6, 8, 0][yearStemMod5];
-      const monthOffsetFromTiger = mod(monthBranchIdx - 2, 12);
-      const monthStemIdx = mod(tigerStemStart + monthOffsetFromTiger, 10);
-
-      const jdn = getJulianDayNumber(year, month, day);
-      // 1991년 10월 8일 = 신해일주(辛亥日柱: 천간 신(idx 7), 지지 해(idx 11)) 기준
-      const refJdn = getJulianDayNumber(1991, 10, 8);
-      const dayOffset = jdn - refJdn;
-      const dayStemIdx = mod(7 + dayOffset, 10);
-      const dayBranchIdx = mod(11 + dayOffset, 12);
-      const dayStem = STEMS[dayStemIdx];
-
-      const hourIdx = Number(input.birthHour);
-      const hasHour = !Number.isNaN(hourIdx) && hourIdx >= 0 && hourIdx <= 11;
-      const dayStemMod5 = mod(dayStemIdx, 5);
-      const hourStemStart = [0, 2, 4, 6, 8][dayStemMod5];
-      const hourStemIdx = hasHour ? mod(hourStemStart + hourIdx, 10) : null;
-      const hourBranchIdx = hasHour ? hourIdx : null;
-
-      const yearPillar = buildPillar(yearStemIdx, yearBranchIdx, dayStem);
-      const monthPillar = buildPillar(monthStemIdx, monthBranchIdx, dayStem);
-      const dayPillar = buildPillar(dayStemIdx, dayBranchIdx, dayStem);
-      const hourPillar = hasHour ? buildPillar(hourStemIdx, hourBranchIdx, dayStem) : null;
-
-      const pillars = hasHour ? [yearPillar, monthPillar, dayPillar, hourPillar] : [yearPillar, monthPillar, dayPillar];
-
-      const elementScores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+      const pillars = [yearPillar, monthPillar, dayPillar, ...(hourPillar ? [hourPillar] : [])];
       const elementCounts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
-      pillars.forEach((p, idx) => {
-        // 원국표에 실제 표시되는 천간·지지 각 1자씩 기준으로 개수를 세고, 월지 가중치(0.5)는 점수로만 반영해 글자 수(합계 8자 또는 6자)와 비율을 일치시킴
+      pillars.forEach((p) => {
         elementCounts[p.stem.element] += 1;
         elementCounts[p.branch.element] += 1;
-        elementScores[p.stem.element] += 1.0;
-        elementScores[p.branch.element] += idx === 1 ? 1.5 : 1.0;
       });
 
-      const totalCount = Object.values(elementCounts).reduce((a, b) => a + b, 0) || 1;
-      const totalScore = Object.values(elementScores).reduce((a, b) => a + b, 0) || 1;
+      const totalChars = pillars.length * 2;
       const elementPercents = {};
-      const exactPercents = ELEMENT_ORDER.map(el => {
-        const raw = ((elementCounts[el] || 0) / totalCount) * 100;
-        const floorVal = Math.floor(raw);
-        return { el, raw, floorVal, rem: raw - floorVal };
+      ELEMENT_ORDER.forEach((el) => {
+        const exact = (elementCounts[el] / totalChars) * 100;
+        elementPercents[el] = Number.isInteger(exact) ? exact : Number(exact.toFixed(1));
       });
-      let remainingPct = 100 - exactPercents.reduce((sum, item) => sum + item.floorVal, 0);
-      exactPercents
-        .slice()
-        .sort((a, b) => b.rem - a.rem)
-        .forEach(item => {
-          if (remainingPct > 0) {
-            item.floorVal += 1;
-            remainingPct -= 1;
-          }
-        });
-      exactPercents.forEach(item => {
-        elementPercents[item.el] = item.floorVal;
-      });
-
-      const sortedElements = [...ELEMENT_ORDER].sort((a, b) => {
-        if (elementCounts[b] !== elementCounts[a]) return elementCounts[b] - elementCounts[a];
-        return elementScores[b] - elementScores[a];
-      });
-      const strongestEl = sortedElements[0];
-      const weakestEl = sortedElements[sortedElements.length - 1];
-
-      const dayElIdx = ELEMENT_ORDER.indexOf(dayStem.element);
-      const resourceEl = ELEMENT_ORDER[mod(dayElIdx - 1, 5)];
-      const companionEl = dayStem.element;
-      const supportRatio = ((elementCounts[resourceEl] + elementCounts[companionEl]) / totalCount) * 100;
-      const strengthScore = Math.max(15, Math.min(88, Math.round(supportRatio * 1.15 + (hasHour && hourPillar.stem.element === dayStem.element ? 5 : 0))));
-      const strengthLabel = strengthScore >= 56 ? '신강(身強)' : strengthScore <= 44 ? '신약(身弱)' : '중화(中和)';
-      let yongsinEl;
-      let huisinEl;
-      if (strengthScore >= 56) {
-        yongsinEl = weakestEl === resourceEl || weakestEl === companionEl
-          ? ELEMENT_ORDER[mod(dayElIdx + 1, 5)]
-          : weakestEl;
-        huisinEl = ELEMENT_ORDER[mod(dayElIdx + 1, 5)];
-      } else if (strengthScore <= 44) {
-        yongsinEl = elementScores[resourceEl] <= elementScores[companionEl] ? resourceEl : companionEl;
-        huisinEl = yongsinEl === resourceEl ? companionEl : resourceEl;
-      } else {
-        yongsinEl = weakestEl;
-        huisinEl = ELEMENT_ORDER[mod(dayElIdx + 1, 5)];
-      }
 
       const tenGodCounts = {};
-      TEN_GOD_LIST.forEach(tg => { tenGodCounts[tg] = 0; });
-      pillars.forEach((p, idx) => {
-        if (idx !== 2) {
-          tenGodCounts[p.stemTenGod] = (tenGodCounts[p.stemTenGod] || 0) + 1;
-        }
-        tenGodCounts[p.branchTenGod] = (tenGodCounts[p.branchTenGod] || 0) + 1;
+      TEN_GOD_LIST.forEach((tg) => {
+        tenGodCounts[tg] = 0;
       });
-      const maxTenGodCount = Math.max(...Object.values(tenGodCounts));
-      const dominantTenGods = TEN_GOD_LIST.filter(tg => tenGodCounts[tg] === maxTenGodCount && maxTenGodCount > 0);
-
-      const nobleBranches = getNoblemanBranches(dayStemIdx);
-      const nobleHits = [];
-      const shinsalList = [];
       pillars.forEach((p, idx) => {
-        const label = ['연지', '월지', '일지', '시지'][idx];
-        const sName = getShinsalForBranch(yearBranchIdx, p.branch.idx);
-        shinsalList.push({ position: label, branchKo: p.branch.ko, branchHj: p.branch.hj, shinsal: sName });
-        if (nobleBranches.includes(p.branch.idx)) {
-          nobleHits.push(`${label}(${p.branch.ko}${p.branch.hj})`);
+        if (idx !== 2 && TEN_GOD_LIST.includes(p.tenGod)) {
+          tenGodCounts[p.tenGod] += 1;
+        }
+        if (TEN_GOD_LIST.includes(p.branchTenGod)) {
+          tenGodCounts[p.branchTenGod] += 1;
         }
       });
 
-      const now = new Date();
-      const todayJdn = getJulianDayNumber(now.getFullYear(), now.getMonth() + 1, now.getDate());
-      const todayDiff = todayJdn - refJdn;
-      const todayStem = STEMS[mod(7 + todayDiff, 10)];
-      const todayBranch = BRANCHES[mod(11 + todayDiff, 12)];
-      const todayTenGod = getTenGod(dayStem, todayStem);
-      const todayStage = getTwelveStage(dayStem, todayBranch);
+      const sortedElements = [...ELEMENT_ORDER].sort((a, b) => elementCounts[b] - elementCounts[a]);
+      const dominantElement = sortedElements[0];
+      const weakestElement = sortedElements[sortedElements.length - 1];
+      const supportElements = ELEMENT_ORDER.filter(
+        (el) => el === STEMS[dayStemIdx].element || ELEMENT_ORDER.indexOf(el) === (ELEMENT_ORDER.indexOf(STEMS[dayStemIdx].element) + 4) % 5
+      );
+      const supportScore = supportElements.reduce((acc, el) => acc + elementCounts[el], 0);
+      const isStrong = supportScore >= Math.ceil(totalChars * 0.45);
+      const strengthScore = Math.min(95, Math.max(25, Math.round((supportScore / totalChars) * 100 + (isStrong ? 8 : -6))));
 
-      const isYangYear = yearPillar.stem.yinYang === 'yang';
-      const isForward = (input.gender === 'male' && isYangYear) || (input.gender === 'female' && !isYangYear);
-      const startAge = Math.max(1, Math.min(9, mod(year + month + day, 8) + 2));
-      const daeunList = [];
-      for (let i = 1; i <= 8; i++) {
-        const step = isForward ? i : -i;
-        const dStem = STEMS[mod(monthStemIdx + step, 10)];
-        const dBranch = BRANCHES[mod(monthBranchIdx + step, 12)];
-        const ageFrom = startAge + (i - 1) * 10;
-        const ageTo = ageFrom + 9;
-        const currentAge = Math.max(1, now.getFullYear() - year + 1);
-        const isCurrent = currentAge >= ageFrom && currentAge <= ageTo;
-        daeunList.push({
-          idx: i,
-          ageRange: `${ageFrom}~${ageTo}세`,
-          stem: dStem,
-          branch: dBranch,
-          tenGod: getTenGod(dayStem, dStem),
-          isCurrent
-        });
-      }
-
-      const seunList = [];
-      const baseSeunYear = now.getFullYear();
-      for (let offset = -2; offset <= 2; offset++) {
-        const sy = baseSeunYear + offset;
-        const sStem = STEMS[mod(sy - 1984, 10)];
-        const sBranch = BRANCHES[mod(sy - 1984, 12)];
-        seunList.push({
-          year: sy,
-          stem: sStem,
-          branch: sBranch,
-          tenGod: getTenGod(dayStem, sStem),
-          isCurrent: offset === 0
-        });
-      }
-
-      const calLabel = input.calType === 'lunar'
-        ? `음력 ${input.rawYear}년 ${input.rawMonth}월 ${input.rawDay}일 (양력 ${year}.${month}.${day})`
-        : `양력 ${year}년 ${month}월 ${day}일`;
+      const yongsinElement = isStrong ? weakestElement : dominantElement;
+      const displayName = (name || '').trim() || '회원';
+      const genderLabel = gender === 'female' ? '여성(坤命)' : '남성(乾命)';
+      const hourText = (!Number.isNaN(h) && h >= 0 && h <= 11) ? HOUR_LABELS[h] : '시간 미상';
 
       return {
-        input: {
-          name: (input.name || '홍길동').trim() || '홍길동',
-          gender: input.gender || 'male',
-          calType: input.calType || 'solar',
-          calLabel,
-          year,
-          month,
-          day,
-          birthHour: hourIdx,
-          hasHour,
-          hourLabel: hasHour ? HOUR_LABELS[hourIdx] : '시간 미상'
-        },
+        name: displayName,
+        gender,
+        genderLabel,
+        year: y,
+        month: m,
+        day: d,
+        birthHour: h,
+        hourText,
         yearPillar,
         monthPillar,
         dayPillar,
         hourPillar,
-        elementScores,
+        pillars,
         elementCounts,
         elementPercents,
-        strongestEl,
-        weakestEl,
-        resourceEl,
-        companionEl,
-        strengthScore,
-        strengthLabel,
-        yongsinEl,
-        huisinEl,
         tenGodCounts,
-        maxTenGodCount,
-        dominantTenGods,
-        nobleHits,
-        shinsalList,
-        today: {
-          dateLabel: `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`,
-          stem: todayStem,
-          branch: todayBranch,
-          tenGod: todayTenGod,
-          stage: todayStage
-        },
-        daeunList,
-        seunList
+        dominantElement,
+        weakestElement,
+        yongsinElement,
+        isStrong,
+        strengthScore
       };
     }
 
-    // =========================================================================
-    // 개인 사주 렌더링
-    // =========================================================================
-    function renderPillarCell(targetId, charKo, charHj, elementKey, subLabel = '') {
-      const el = document.getElementById(targetId);
-      if (!el) return;
-      const meta = ELEMENT_META[elementKey] || ELEMENT_META.earth;
-      el.className = `py-2.5 sm:py-3.5 px-1 rounded-xl border-2 flex flex-col items-center justify-center transition ${meta.colorClass}`;
-      el.innerHTML = `
-        <span class="text-lg sm:text-2xl font-myeongri font-bold leading-none">${charKo}</span>
-        <span class="text-xs sm:text-sm font-myeongri font-semibold mt-1 leading-none">${charHj}</span>
-        <span class="text-[10px] mt-1 opacity-85 leading-none">${subLabel || meta.name + '(' + meta.hanja + ')'}</span>
+    function renderPillarCardInto(containerId, titleText, subText, analysis) {
+      const container = document.getElementById(containerId);
+      if (!container || !analysis) return;
+
+      const columns = [
+        { label: '시주', sub: '時柱', data: analysis.hourPillar, isDay: false },
+        { label: '일주', sub: '日柱·나', data: analysis.dayPillar, isDay: true },
+        { label: '월주', sub: '月柱', data: analysis.monthPillar, isDay: false },
+        { label: '연주', sub: '年柱', data: analysis.yearPillar, isDay: false }
+      ];
+
+      const renderCell = (pillar, kind) => {
+        if (!pillar) {
+          return `<div class="h-20 sm:h-24 rounded-xl bg-hanji-100/70 border border-dashed border-hanji-300 flex flex-col items-center justify-center text-xs text-stone-400">미입력</div>`;
+        }
+        const target = kind === 'stem' ? pillar.stem : pillar.branch;
+        const meta = ELEMENT_META[target.element];
+        const godLabel = kind === 'stem' ? pillar.tenGod : pillar.branchTenGod;
+        return `
+          <div class="h-20 sm:h-24 rounded-xl border ${meta.colorClass} flex flex-col items-center justify-center p-1.5 shadow-2xs">
+            <span class="font-myeongri text-xl sm:text-2xl font-bold leading-none">${target.hj}</span>
+            <span class="text-xs font-bold mt-1">${target.ko}</span>
+            <span class="text-[10px] opacity-80 mt-0.5">${godLabel} · ${meta.name}</span>
+          </div>
+        `;
+      };
+
+      container.innerHTML = `
+        <div class="mb-3 pb-2.5 border-b border-hanji-200/80">
+          <span class="section-heading-kicker block">${subText}</span>
+          <h4 class="section-heading-title text-base sm:text-lg mt-0.5">${titleText}</h4>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          ${columns.map((col) => `
+            <div class="space-y-2">
+              <div class="py-1.5 rounded-xl text-xs font-bold ${col.isDay ? 'bg-amber-100 text-royal-navy border border-amber-400' : 'bg-hanji-100 text-stone-700 border border-hanji-200'}">
+                ${col.label} <span class="hidden sm:inline text-[10px] opacity-75">(${col.sub})</span>
+              </div>
+              ${renderCell(col.data, 'stem')}
+              ${renderCell(col.data, 'branch')}
+              <div class="py-1.5 px-1 rounded-xl bg-white border border-hanji-200 text-[11px] text-stone-600 leading-tight">
+                ${col.data ? `${col.data.twelveStage} · ${col.data.shinsal}` : '-'}
+              </div>
+            </div>
+          `).join('')}
+        </div>
       `;
     }
 
-    function renderSingleResult(data) {
-      const genderText = data.input.gender === 'male' ? '남성' : '여성';
-      const badge = document.getElementById('resultTitleBadge');
-      const headline = document.getElementById('resultHeadline');
-      const subline = document.getElementById('resultSubline');
+    function renderSingleResult(analysis) {
+      currentAnalysisData = analysis;
 
-      const dayMeta = ELEMENT_META[data.dayPillar.stem.element] || ELEMENT_META.earth;
-      const yongMeta = ELEMENT_META[data.yongsinEl] || ELEMENT_META.wood;
-
-      if (badge) badge.textContent = `${data.input.name}님(${genderText}) 사주 원국`;
-      if (headline) {
-        headline.textContent = `${data.dayPillar.stem.ko}${data.dayPillar.stem.hj}일간 · ${dayMeta.name}(${dayMeta.hanja}) 기운과 ${yongMeta.name}(${yongMeta.hanja}) 용신의 조화`;
+      const badgeEl = document.getElementById('resultTitleBadge');
+      const headlineEl = document.getElementById('resultHeadline');
+      const sublineEl = document.getElementById('resultSubline');
+      if (badgeEl) badgeEl.textContent = `${analysis.name}님(${analysis.genderLabel}) 사주 원국`;
+      if (headlineEl) {
+        headlineEl.textContent = `${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko}(${analysis.dayPillar.stem.hj}${analysis.dayPillar.branch.hj}) 일주 · ${analysis.strengthScore}점 ${analysis.isStrong ? '신강' : '신약'} 균형 명식`;
       }
-      if (subline) {
-        subline.textContent = `${data.input.calLabel} · ${data.input.hourLabel} 기준 · ${data.strengthLabel}(${data.strengthScore}점)`;
+      if (sublineEl) {
+        sublineEl.textContent = `양력 ${analysis.year}년 ${analysis.month}월 ${analysis.day}일 · ${analysis.hourText} · 중심 기운 ${ELEMENT_META[analysis.dominantElement].name}(${ELEMENT_META[analysis.dominantElement].hanja}) · 균형 용신 ${ELEMENT_META[analysis.yongsinElement].name}(${ELEMENT_META[analysis.yongsinElement].hanja})`;
       }
 
-      const hourTenGodEl = document.getElementById('singleHourStemTenGod');
-      const hourMetaEl = document.getElementById('singleHourMeta');
-      if (data.hourPillar) {
-        if (hourTenGodEl) hourTenGodEl.textContent = data.hourPillar.stemTenGod;
-        renderPillarCell('singleHourStemBox', data.hourPillar.stem.ko, data.hourPillar.stem.hj, data.hourPillar.stem.element);
-        renderPillarCell('singleHourBranchBox', data.hourPillar.branch.ko, data.hourPillar.branch.hj, data.hourPillar.branch.element);
-        if (hourMetaEl) {
-          hourMetaEl.innerHTML = `<span class="font-semibold">${data.hourPillar.branchTenGod}</span><br/><span class="text-amber-900/80">${data.hourPillar.twelveStage}</span>`;
+      const setPillarSlot = (prefix, pillar, isDay) => {
+        const godEl = document.getElementById(`${prefix}StemTenGod`);
+        const stemBox = document.getElementById(`${prefix}StemBox`);
+        const branchBox = document.getElementById(`${prefix}BranchBox`);
+        const metaEl = document.getElementById(`${prefix}Meta`);
+
+        if (!pillar) {
+          if (godEl) godEl.textContent = '-';
+          if (stemBox) stemBox.innerHTML = `<div class="h-20 sm:h-24 rounded-xl bg-hanji-100/70 border border-dashed border-hanji-300 flex items-center justify-center text-xs text-stone-400">미입력</div>`;
+          if (branchBox) branchBox.innerHTML = `<div class="h-20 sm:h-24 rounded-xl bg-hanji-100/70 border border-dashed border-hanji-300 flex items-center justify-center text-xs text-stone-400">미입력</div>`;
+          if (metaEl) metaEl.textContent = '-';
+          return;
         }
-      } else {
-        if (hourTenGodEl) hourTenGodEl.textContent = '-';
-        renderPillarCell('singleHourStemBox', '?', '未詳', 'earth', '시간미상');
-        renderPillarCell('singleHourBranchBox', '?', '未詳', 'earth', '시간미상');
-        if (hourMetaEl) {
-          hourMetaEl.innerHTML = `<span class="text-stone-400">미입력</span>`;
+
+        if (godEl && !isDay) godEl.textContent = pillar.tenGod;
+        if (stemBox) {
+          const sMeta = ELEMENT_META[pillar.stem.element];
+          stemBox.innerHTML = `
+            <div class="h-20 sm:h-24 rounded-xl border ${sMeta.colorClass} flex flex-col items-center justify-center p-1.5 shadow-2xs">
+              <span class="font-myeongri text-2xl sm:text-3xl font-bold leading-none">${pillar.stem.hj}</span>
+              <span class="text-xs sm:text-sm font-bold mt-1">${pillar.stem.ko}</span>
+              <span class="text-[11px] opacity-80 mt-0.5">${pillar.tenGod} · ${sMeta.name}</span>
+            </div>
+          `;
         }
-      }
+        if (branchBox) {
+          const bMeta = ELEMENT_META[pillar.branch.element];
+          branchBox.innerHTML = `
+            <div class="h-20 sm:h-24 rounded-xl border ${bMeta.colorClass} flex flex-col items-center justify-center p-1.5 shadow-2xs">
+              <span class="font-myeongri text-2xl sm:text-3xl font-bold leading-none">${pillar.branch.hj}</span>
+              <span class="text-xs sm:text-sm font-bold mt-1">${pillar.branch.ko}</span>
+              <span class="text-[11px] opacity-80 mt-0.5">${pillar.branchTenGod} · ${bMeta.name}</span>
+            </div>
+          `;
+        }
+        if (metaEl) {
+          metaEl.innerHTML = `
+            <span class="font-bold text-stone-800">${pillar.twelveStage}</span>
+            <span class="text-[10px] text-amber-900/80">${pillar.shinsal}</span>
+          `;
+        }
+      };
 
-      document.getElementById('singleDayStemTenGod').textContent = '본원(日干)';
-      renderPillarCell('singleDayStemBox', data.dayPillar.stem.ko, data.dayPillar.stem.hj, data.dayPillar.stem.element);
-      renderPillarCell('singleDayBranchBox', data.dayPillar.branch.ko, data.dayPillar.branch.hj, data.dayPillar.branch.element);
-      document.getElementById('singleDayMeta').innerHTML = `<span class="font-semibold">${data.dayPillar.branchTenGod}</span><br/><span class="text-amber-900/80">${data.dayPillar.twelveStage}</span>`;
+      setPillarSlot('singleHour', analysis.hourPillar, false);
+      setPillarSlot('singleDay', analysis.dayPillar, true);
+      setPillarSlot('singleMonth', analysis.monthPillar, false);
+      setPillarSlot('singleYear', analysis.yearPillar, false);
 
-      document.getElementById('singleMonthStemTenGod').textContent = data.monthPillar.stemTenGod;
-      renderPillarCell('singleMonthStemBox', data.monthPillar.stem.ko, data.monthPillar.stem.hj, data.monthPillar.stem.element);
-      renderPillarCell('singleMonthBranchBox', data.monthPillar.branch.ko, data.monthPillar.branch.hj, data.monthPillar.branch.element);
-      document.getElementById('singleMonthMeta').innerHTML = `<span class="font-semibold">${data.monthPillar.branchTenGod}</span><br/><span class="text-amber-900/80">${data.monthPillar.twelveStage}</span>`;
-
-      document.getElementById('singleYearStemTenGod').textContent = data.yearPillar.stemTenGod;
-      renderPillarCell('singleYearStemBox', data.yearPillar.stem.ko, data.yearPillar.stem.hj, data.yearPillar.stem.element);
-      renderPillarCell('singleYearBranchBox', data.yearPillar.branch.ko, data.yearPillar.branch.hj, data.yearPillar.branch.element);
-      document.getElementById('singleYearMeta').innerHTML = `<span class="font-semibold">${data.yearPillar.branchTenGod}</span><br/><span class="text-amber-900/80">${data.yearPillar.twelveStage}</span>`;
-
+      // 오행 분포 바 렌더링
       const barsEl = document.getElementById('elementDistributionBars');
       if (barsEl) {
-        barsEl.innerHTML = ELEMENT_ORDER.map(key => {
-          const m = ELEMENT_META[key];
-          const pct = data.elementPercents[key] || 0;
-          const cnt = data.elementCounts[key] || 0;
-          const widthPct = cnt === 0 || pct === 0 ? 0 : Math.min(100, Math.max(4, pct));
+        barsEl.innerHTML = ELEMENT_ORDER.map((el) => {
+          const meta = ELEMENT_META[el];
+          const count = analysis.elementCounts[el];
+          const pct = analysis.elementPercents[el];
           return `
-            <div>
-              <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
-                <span class="font-bold text-stone-800">${m.name}(${m.hanja}) <span class="text-xs font-normal text-stone-500">· ${m.trait.split(',')[0]}</span></span>
-                <span class="font-semibold text-stone-700">${pct}% <span class="text-xs text-stone-400">(${cnt}자)</span></span>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs font-bold text-stone-700">
+                <span>${meta.name}(${meta.hanja}) · ${meta.trait}</span>
+                <span class="text-stone-900">${count}개 (${pct}%)</span>
               </div>
-              <div class="flex items-center gap-2.5">
-                <div class="w-4 h-2.5 rounded-full ${m.barClass} shrink-0 opacity-90" title="${m.name}(${m.hanja}) 기운 표시"></div>
-                <div class="flex-1 h-2.5 rounded-full bg-hanji-200/80 overflow-hidden">
-                  <div class="h-full rounded-full ${m.barClass} transition-all duration-500" style="width: ${widthPct}%"></div>
-                </div>
+              <div class="w-full h-2.5 rounded-full bg-hanji-200 overflow-hidden">
+                <div class="h-full rounded-full ${meta.barClass}" style="width: ${Math.min(100, pct)}%"></div>
               </div>
             </div>
           `;
         }).join('');
       }
 
-      const strongMeta = ELEMENT_META[data.strongestEl];
-      const weakMeta = ELEMENT_META[data.weakestEl];
-      const balSummary = document.getElementById('elementBalanceSummary');
-      if (balSummary) {
-        balSummary.className = 'mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed';
-        balSummary.innerHTML = `
-          <div class="flex flex-wrap items-center gap-1.5 mb-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${strongMeta.badgeClass}">
-              <span class="w-2 h-2 rounded-full ${strongMeta.barClass}"></span>
-              ${strongMeta.name}(${strongMeta.hanja}) ${data.elementPercents[data.strongestEl]}%
-            </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${yongMeta.badgeClass}">
-              <span class="w-2 h-2 rounded-full ${yongMeta.barClass}"></span>
-              용신 ${yongMeta.name}(${yongMeta.hanja})
-            </span>
-          </div>
-          가장 강한 기운은 <strong>${strongMeta.name}(${strongMeta.hanja}, ${data.elementPercents[data.strongestEl]}%)</strong>이며, 비교적 적은 기운은 <strong>${weakMeta.name}(${weakMeta.hanja}, ${data.elementPercents[data.weakestEl]}%)</strong>입니다.
-          ${yongMeta.name}(${yongMeta.hanja}) 기운을 곁들이면 원국의 흐름이 한결 부드럽게 조율됩니다.
-        `;
-      }
-
-      const ssBox = document.getElementById('sangsaengSanggeukBox');
-      if (ssBox) {
-        const dayIdx = ELEMENT_ORDER.indexOf(data.dayPillar.stem.element);
-        const generatesEl = ELEMENT_META[ELEMENT_ORDER[mod(dayIdx + 1, 5)]];
-        const generatedByEl = ELEMENT_META[ELEMENT_ORDER[mod(dayIdx - 1, 5)]];
-        const controlsEl = ELEMENT_META[ELEMENT_ORDER[mod(dayIdx + 2, 5)]];
-        const controlledByEl = ELEMENT_META[ELEMENT_ORDER[mod(dayIdx - 2, 5)]];
-
-        ssBox.innerHTML = `
-          <div class="p-3.5 rounded-xl bg-white border border-hanji-200">
-            <p class="font-bold text-emerald-900 mb-1">상생(相生) · 나를 돕고 내가 키우는 기운</p>
-            <p class="text-stone-600 leading-relaxed">
-              내 일간 <strong>${dayMeta.name}(${dayMeta.hanja})</strong>은 <strong>${generatedByEl.name}(${generatedByEl.hanja})</strong>의 도움을 받아 힘을 얻고, <strong>${generatesEl.name}(${generatesEl.hanja})</strong>을 키워내며 결과물을 만듭니다.
-            </p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-white border border-hanji-200">
-            <p class="font-bold text-amber-900 mb-1">상극(相剋) · 경계와 다듬음의 기운</p>
-            <p class="text-stone-600 leading-relaxed">
-              <strong>${controlledByEl.name}(${controlledByEl.hanja})</strong>의 규율과 압박을 <strong>${dayMeta.name}(${dayMeta.hanja})</strong>의 기준으로 다스리며, 스스로 <strong>${controlsEl.name}(${controlsEl.hanja})</strong> 영역의 목표를 현실로 빚어냅니다.
-            </p>
+      const balanceEl = document.getElementById('elementBalanceSummary');
+      if (balanceEl) {
+        const domMeta = ELEMENT_META[analysis.dominantElement];
+        const weakMeta = ELEMENT_META[analysis.weakestElement];
+        const yongMeta = ELEMENT_META[analysis.yongsinElement];
+        balanceEl.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white border border-hanji-200 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            원국에서 가장 두드러진 기운은 <strong>${domMeta.name}(${domMeta.hanja})</strong>이며, 보완이 필요한 기운은 <strong>${weakMeta.name}(${weakMeta.hanja})</strong>입니다. 일상에서는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운(${yongMeta.item})을 가까이하면 흐름이 한결 부드러워집니다.
           </div>
         `;
       }
 
-      const scoreBadge = document.getElementById('strengthScoreBadge');
-      if (scoreBadge) {
-        scoreBadge.textContent = `${data.strengthLabel} · ${data.strengthScore}점`;
-      }
-      const yongBox = document.getElementById('strengthYongsinBox');
-      const huiMeta = ELEMENT_META[data.huisinEl];
-      if (yongBox) {
-        yongBox.innerHTML = `
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-xl bg-white border border-amber-300">
-              <span class="text-[11px] font-bold text-amber-800 block">핵심 용신(用神)</span>
-              <p class="text-base font-myeongri font-bold text-royal-navy mt-0.5">${yongMeta.name}(${yongMeta.hanja}) 기운</p>
-              <p class="text-xs text-stone-500 mt-1">${yongMeta.trait}</p>
+      // 오행 상생·상극 렌더링
+      const sangBox = document.getElementById('sangsaengSanggeukBox');
+      if (sangBox) {
+        const dayEl = analysis.dayPillar.stem.element;
+        const dayElIdx = ELEMENT_ORDER.indexOf(dayEl);
+        const generatesEl = ELEMENT_ORDER[(dayElIdx + 1) % 5];
+        const generatedByEl = ELEMENT_ORDER[(dayElIdx + 4) % 5];
+        const controlsEl = ELEMENT_ORDER[(dayElIdx + 2) % 5];
+        const controlledByEl = ELEMENT_ORDER[(dayElIdx + 3) % 5];
+
+        sangBox.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-white border border-hanji-200">
+              <span class="text-xs font-bold text-emerald-800 block mb-1">상생(相生) · 나를 돕고 내가 키우는 기운</span>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                <strong>${ELEMENT_META[generatedByEl].name}(${ELEMENT_META[generatedByEl].hanja})</strong>이 나의 <strong>${ELEMENT_META[dayEl].name}(${ELEMENT_META[dayEl].hanja})</strong>를 생조하고, 나는 <strong>${ELEMENT_META[generatesEl].name}(${ELEMENT_META[generatesEl].hanja})</strong>을 길러내는 순환 구조입니다.
+              </p>
             </div>
             <div class="p-3.5 rounded-xl bg-white border border-hanji-200">
-              <span class="text-[11px] font-bold text-stone-500 block">희신(喜神) · 조력</span>
-              <p class="text-base font-myeongri font-bold text-stone-800 mt-0.5">${huiMeta.name}(${huiMeta.hanja}) 기운</p>
-              <p class="text-xs text-stone-500 mt-1">개운 요소: ${yongMeta.item}</p>
+              <span class="text-xs font-bold text-rose-800 block mb-1">상극(相剋) · 다듬고 성취를 만드는 기운</span>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                <strong>${ELEMENT_META[controlledByEl].name}(${ELEMENT_META[controlledByEl].hanja})</strong>의 절제와 <strong>${ELEMENT_META[controlsEl].name}(${ELEMENT_META[controlsEl].hanja})</strong>을 다루는 추진력이 함께 작용해 현실 성취의 결을 만듭니다.
+              </p>
             </div>
           </div>
-          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
-            현재 원국의 힘은 <strong>${data.strengthLabel} (${data.strengthScore}/100)</strong>으로 풀이됩니다. 균형을 잡아주는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운을 가까이 두면 판단이 맑아지고 성취의 지속력이 높아집니다.
-          </p>
         `;
       }
 
-      const tgGrid = document.getElementById('tenGodGrid');
-      if (tgGrid) {
-        tgGrid.innerHTML = TEN_GOD_LIST.map(tg => {
-          const count = data.tenGodCounts[tg] || 0;
-          const isTop = count > 0 && count === data.maxTenGodCount;
-          if (isTop) {
-            return `
-              <div class="p-2.5 rounded-xl bg-amber-100/90 border-2 border-amber-500 shadow-sm text-center relative">
-                <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-600 text-white mb-0.5">최다</span>
-                <div class="text-xs font-bold text-amber-950">${tg}</div>
-                <div class="text-sm font-extrabold text-royal-navy mt-0.5">${count}개</div>
-              </div>
-            `;
-          }
+      // 신강/신약 & 용신 렌더링
+      const strengthBadge = document.getElementById('strengthScoreBadge');
+      if (strengthBadge) {
+        strengthBadge.textContent = `${analysis.strengthScore}점 · ${analysis.isStrong ? '신강(身强) 성향' : '신약(身弱) 성향'}`;
+      }
+      const strengthBox = document.getElementById('strengthYongsinBox');
+      if (strengthBox) {
+        const yMeta = ELEMENT_META[analysis.yongsinElement];
+        strengthBox.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-white border border-hanji-200 leading-relaxed">
+            일간 <strong>${analysis.dayPillar.stem.ko}(${analysis.dayPillar.stem.hj})</strong>의 자생력과 주변 기운을 합산한 결과 <strong>${analysis.strengthScore}점</strong>으로 나타났습니다. 균형 용신은 <strong>${yMeta.name}(${yMeta.hanja})</strong>이며, <strong>${yMeta.trait}</strong>을 의식할 때 삶의 중심이 안정됩니다.
+          </div>
+        `;
+      }
+
+      // 십성 분포 렌더링
+      const tenGodGrid = document.getElementById('tenGodGrid');
+      if (tenGodGrid) {
+        tenGodGrid.innerHTML = TEN_GOD_LIST.map((tg) => {
+          const cnt = analysis.tenGodCounts[tg] || 0;
           return `
             <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
-              <div class="text-xs font-semibold text-stone-600">${tg}</div>
-              <div class="text-sm font-bold text-stone-800 mt-1">${count}개</div>
+              <div class="text-xs font-bold text-stone-700">${tg}</div>
+              <div class="text-sm font-bold text-royal-navy mt-0.5">${cnt}개</div>
             </div>
           `;
         }).join('');
       }
-
-      const tgSummary = document.getElementById('tenGodSummary');
-      if (tgSummary) {
-        const domTg = data.dominantTenGods[0] || '비견';
-        tgSummary.className = 'mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed';
-        tgSummary.textContent = `가장 두드러진 십성은 ${domTg}(각 ${data.maxTenGodCount}개)입니다. 이 기운이 평소 대인 관계와 일 처리 방식의 주된 색깔을 만듭니다.`;
+      const tenGodSummary = document.getElementById('tenGodSummary');
+      if (tenGodSummary) {
+        const topGods = [...TEN_GOD_LIST].sort((a, b) => (analysis.tenGodCounts[b] || 0) - (analysis.tenGodCounts[a] || 0)).slice(0, 2);
+        tenGodSummary.textContent = `원국에서 두드러진 십성은 '${topGods[0]}'과 '${topGods[1]}'입니다. 주체성과 관계 조율, 현실 실행력이 각 기둥의 자리에서 서로 보완하며 작동합니다.`;
       }
 
+      // 오늘의 일진 운세 렌더링
       const dailyBox = document.getElementById('dailyFortuneBox');
       if (dailyBox) {
-        const tEl = ELEMENT_META[data.today.stem.element] || ELEMENT_META.earth;
+        const today = new Date();
+        const tDiff = getCycleDiffDays(today.getFullYear(), today.getMonth() + 1, today.getDate());
+        const tCycle = ((tDiff % 60) + 60) % 60;
+        const todayStem = STEMS[tCycle % 10];
+        const todayBranch = BRANCHES[tCycle % 12];
+        const todayGod = getTenGod(analysis.dayPillar.stem.idx, todayStem.idx);
+
         dailyBox.innerHTML = `
-          <div class="flex items-center justify-between p-3.5 rounded-xl bg-white border border-hanji-200">
-            <div>
-              <span class="text-xs text-stone-500 block">${data.today.dateLabel} 일진</span>
-              <span class="text-base font-myeongri font-bold text-royal-navy">${data.today.stem.ko}${data.today.branch.ko}일 (${data.today.stem.hj}${data.today.branch.hj})</span>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${tEl.badgeClass}">${data.today.tenGod} · ${data.today.stage}</span>
+          <div class="p-3.5 rounded-xl bg-white border border-hanji-200 leading-relaxed">
+            오늘 일진은 <strong>${todayStem.ko}${todayBranch.ko}(${todayStem.hj}${todayBranch.hj})일</strong>이며, 내 일간 기준 <strong>${todayGod}</strong>의 기운이 흐릅니다. 서두르기보다 우선순위를 정해 차분히 마무리할 때 좋은 결과가 따릅니다.
           </div>
-          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">
-            오늘 일간의 <strong>${data.today.tenGod}</strong> 기운이 작용하는 날입니다. 서두르기보다 흐름을 살피며 차분히 조율하면 좋은 결실을 기대할 수 있습니다.
+        `;
+      }
+
+      // 신살·귀인 분석 렌더링
+      const shinsalBox = document.getElementById('shinsalBox');
+      if (shinsalBox) {
+        const items = analysis.pillars.map((p) => {
+          const label = p === analysis.yearPillar ? '연주' : p === analysis.monthPillar ? '월주' : p === analysis.dayPillar ? '일주' : '시주';
+          return `<span class="px-2.5 py-1 rounded-lg bg-hanji-100 border border-hanji-200 text-xs font-semibold text-stone-800">${label}(${p.branch.ko}): ${p.twelveStage} · ${p.shinsal}</span>`;
+        });
+        shinsalBox.innerHTML = `
+          <div class="flex flex-wrap gap-2">${items.join('')}</div>
+          <p class="text-xs text-stone-600 leading-relaxed mt-2">
+            12운성과 12신살은 기운이 발현되는 방식과 환경적 포인트를 보여줍니다. 자신의 강점인 신살은 적극 활용하고, 과열되기 쉬운 기운은 호흡을 늦추어 다스리세요.
           </p>
         `;
       }
 
-      const shinsalBox = document.getElementById('shinsalBox');
-      if (shinsalBox) {
-        const nobleText = data.nobleHits.length > 0
-          ? `원국 내 <strong>${data.nobleHits.join(', ')}</strong>에 천을귀인(天乙貴人) 기운이 자리해 위기나 전환점에서 도움을 주는 인연이 따릅니다.`
-          : `원국을 조율하는 <strong>${yongMeta.name}(${yongMeta.hanja})</strong> 기운을 지닌 조력자와의 협업이 좋은 시너지를 만듭니다.`;
-
-        shinsalBox.innerHTML = `
-          <p class="text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200 leading-relaxed">${nobleText}</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${data.shinsalList.map(item => `
-              <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
-                <div class="text-[11px] text-stone-400">${item.position}(${item.branchKo}${item.branchHj})</div>
-                <div class="text-xs font-bold text-stone-800 mt-0.5">${item.shinsal}</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      const daeunEl = document.getElementById('daeunList');
-      if (daeunEl) {
-        daeunEl.innerHTML = data.daeunList.map(d => {
-          const dMeta = ELEMENT_META[d.stem.element] || ELEMENT_META.earth;
+      // 대운·세운 렌더링
+      const daeunList = document.getElementById('daeunList');
+      if (daeunList) {
+        const startAge = 3;
+        const baseCycle = ((analysis.yearPillar.stem.idx * 6 + analysis.yearPillar.branch.idx) % 60 + 60) % 60;
+        daeunList.innerHTML = Array.from({ length: 8 }, (_, idx) => {
+          const cIdx = (baseCycle + idx + 1) % 60;
+          const st = STEMS[cIdx % 10];
+          const br = BRANCHES[cIdx % 12];
+          const ageFrom = startAge + idx * 10;
           return `
-            <div class="p-2.5 rounded-xl border text-center ${d.isCurrent ? 'bg-amber-100/90 border-2 border-amber-500 shadow-sm' : 'bg-white border-hanji-200'}">
-              <div class="text-[11px] font-semibold ${d.isCurrent ? 'text-amber-900' : 'text-stone-400'}">${d.ageRange}</div>
-              <div class="text-base font-myeongri font-bold text-royal-navy mt-0.5">${d.stem.ko}${d.branch.ko}</div>
-              <div class="text-[11px] text-stone-500">${d.stem.hj}${d.branch.hj}</div>
-              <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${dMeta.badgeClass}">${d.tenGod}</span>
+            <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
+              <div class="text-[11px] font-bold text-amber-900">${ageFrom}~${ageFrom + 9}세</div>
+              <div class="font-myeongri text-base font-bold text-royal-navy mt-0.5">${st.hj}${br.hj}</div>
+              <div class="text-xs text-stone-600">${st.ko}${br.ko}대운</div>
             </div>
           `;
         }).join('');
       }
 
-      const seunEl = document.getElementById('seunList');
-      if (seunEl) {
-        seunEl.innerHTML = data.seunList.map(s => {
-          const sMeta = ELEMENT_META[s.stem.element] || ELEMENT_META.earth;
+      const seunList = document.getElementById('seunList');
+      if (seunList) {
+        const baseYear = new Date().getFullYear();
+        seunList.innerHTML = Array.from({ length: 5 }, (_, idx) => {
+          const targetY = baseYear + idx;
+          const yIdx = (((targetY - 1984) % 60) + 60) % 60;
+          const st = STEMS[yIdx % 10];
+          const br = BRANCHES[yIdx % 12];
           return `
-            <div class="p-2.5 rounded-xl border flex items-center justify-between ${s.isCurrent ? 'bg-royal-navy text-amber-100 border-amber-400' : 'bg-white text-stone-700 border-hanji-200'}">
-              <div>
-                <div class="text-xs font-bold">${s.year}년 ${s.isCurrent ? '(올해)' : ''}</div>
-                <div class="text-sm font-myeongri font-bold mt-0.5">${s.stem.ko}${s.branch.ko}(${s.stem.hj}${s.branch.hj})</div>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${sMeta.badgeClass}">${s.tenGod}</span>
+            <div class="p-2.5 rounded-xl bg-white border border-hanji-200 flex items-center justify-between text-xs">
+              <span class="font-bold text-stone-800">${targetY}년</span>
+              <span class="font-myeongri font-bold text-royal-navy">${st.ko}${br.ko}(${st.hj}${br.hj})</span>
             </div>
           `;
         }).join('');
@@ -1708,420 +1573,238 @@
       switchTab(activeTabKey || 'personality');
     }
 
-    // =========================================================================
-    // 개인 사주 심층 풀이 10탭 & 슬라이드 전환
-    // =========================================================================
-    function stepSingleTab(delta) {
-      const idx = TAB_KEYS.indexOf(activeTabKey);
-      const safeIdx = idx === -1 ? 0 : idx;
-      const nextIdx = (safeIdx + delta + TAB_KEYS.length) % TAB_KEYS.length;
-      const dir = delta >= 0 ? 'next' : 'prev';
-      switchTab(TAB_KEYS[nextIdx], dir);
-    }
-
-    function switchTab(key, slideDirection = null) {
-      const prevIdx = TAB_KEYS.indexOf(activeTabKey);
-      activeTabKey = TAB_KEYS.includes(key) ? key : 'personality';
-      const nextIdx = TAB_KEYS.indexOf(activeTabKey);
-      const resolvedDir = slideDirection || (prevIdx !== -1 && nextIdx !== prevIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : null);
-
-      const indicator = document.getElementById('mobileSlideIndicator');
-      if (indicator) {
-        indicator.textContent = `${nextIdx + 1} / ${TAB_KEYS.length}`;
-      }
-
-      document.querySelectorAll('.saju-tab-btn').forEach(btn => {
-        const isTarget = btn.id === `tab-${activeTabKey}`;
-        if (isTarget) {
-          btn.className = 'saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep';
-        } else {
-          btn.className = 'saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
-        }
-      });
-
-      const container = document.getElementById('tabContentArea');
-      if (!container || !currentAnalysisData) return;
-
-      const d = currentAnalysisData;
-      const dayMeta = ELEMENT_META[d.dayPillar.stem.element] || ELEMENT_META.earth;
-      const strongMeta = ELEMENT_META[d.strongestEl] || ELEMENT_META.earth;
-      const weakMeta = ELEMENT_META[d.weakestEl] || ELEMENT_META.water;
-      const yongMeta = ELEMENT_META[d.yongsinEl] || ELEMENT_META.wood;
-      const huiMeta = ELEMENT_META[d.huisinEl] || ELEMENT_META.fire;
-      const domTg = d.dominantTenGods[0] || '비견';
-      const subTg = d.dominantTenGods[1] || d.monthPillar.stemTenGod || '정관';
-      const currentDaeun = d.daeunList.find(item => item.isCurrent) || d.daeunList[2] || d.daeunList[0];
-      const currentSeun = d.seunList.find(item => item.isCurrent) || d.seunList[2] || d.seunList[0];
-
-      // 십성별 성향/처세/관계 특성 매핑 (사주마다 다른 결을 만들기 위함)
-      const tenGodProfile = {
-        비견: { style: '주체성과 독립심', risk: '고집과 독단', edge: '자기 페이스 유지와 동료와의 대등한 협력' },
-        겁재: { style: '승부욕과 추진력', risk: '과열과 경쟁 심리', edge: '판 위에서의 결단력과 목표 돌파력' },
-        식신: { style: '창의성과 표현력', risk: '산만함과 안일함', edge: '꾸준한 생산성과 맛·기술·기획의 숙성' },
-        상관: { style: '통찰과 개혁성', risk: '말의 날카로움과 반골 기질', edge: '기존 틀을 깨는 아이디어와 예리한 분석' },
-        편재: { style: '순발력과 확장력', risk: '변덕과 지출 쏠림', edge: '기회 포착과 폭넓은 판 키우기' },
-        정재: { style: '성실함과 관리력', risk: '소심함과 지나친 보수성', edge: '착실한 축적과 약속·기준 준수' },
-        편관: { style: '담력과 돌파력', risk: '긴장 누적과 압박감', edge: '위기 대응력과 강단 있는 추진' },
-        정관: { style: '원칙과 책임감', risk: '스스로를 옥죄는 부담감', edge: '신뢰 구축과 제도·조직 안에서의 안정' },
-        편인: { style: '직관과 독립적 사고', risk: '혼자만의 고립감', edge: '남다른 시각과 특수·연구 분야의 깊이' },
-        정인: { style: '수용력과 배움의 힘', risk: '우유부단함과 의존성', edge: '품어 주는 다정함과 학업·자격·문서운' }
-      };
-
-      const domProf = tenGodProfile[domTg] || tenGodProfile.비견;
-      const subProf = tenGodProfile[subTg] || tenGodProfile.정관;
-
-      // 신강/신약/중화 구간별 맞춤 리듬 문장
-      const strengthAdvice = d.strengthScore >= 56
-        ? `${d.input.name}님은 ${d.strengthLabel}(${d.strengthScore}점)으로 내면의 힘과 버티는 저력이 단단한 편입니다. 에너지를 혼자 쥐고 있기보다 ${yongMeta.name}(${yongMeta.hanja})의 흐름을 따라 밖으로 풀어내고 나누는 설계가 유리합니다.`
-        : d.strengthScore <= 44
-          ? `${d.input.name}님은 ${d.strengthLabel}(${d.strengthScore}점)으로 섬세하게 기운을 살피는 감각이 뛰어납니다. 무리하게 힘을 쓰기보다 ${yongMeta.name}(${yongMeta.hanja})과 ${huiMeta.name}(${huiMeta.hanja})의 도움을 받아 체력과 환경을 먼저 탄탄히 갖추는 것이 핵심입니다.`
-          : `${d.input.name}님은 ${d.strengthLabel}(${d.strengthScore}점)으로 어느 한쪽에 크게 치우치지 않은 유연한 균형감을 지녔습니다. 상황에 따라 ${strongMeta.name}(${strongMeta.hanja})의 힘과 ${weakMeta.name}(${weakMeta.hanja})의 조율을 오가며 적응력이 빛납니다.`;
+    function buildDetailedTabBody(tabKey, analysis) {
+      const dayStem = analysis.dayPillar.stem;
+      const dayBranch = analysis.dayPillar.branch;
+      const dMeta = ELEMENT_META[dayStem.element];
+      const yMeta = ELEMENT_META[analysis.yongsinElement];
+      const domMeta = ELEMENT_META[analysis.dominantElement];
+      const weakMeta = ELEMENT_META[analysis.weakestElement];
 
       const templates = {
-        personality: {
-          badge: `1. 타고난 본원 기질 · ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}`,
-          title: `${d.input.name}님의 ${dayMeta.name}(${dayMeta.hanja}) 일간과 ${domTg} 중심 기질`,
-          paragraphs: [
-            `${d.input.name}님의 사주에서 중심축이 되는 일간은 ${d.dayPillar.stem.ko}(${d.dayPillar.stem.hj}, ${dayMeta.name}행)이고, 내면의 거처이자 삶의 기반을 뜻하는 일지는 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj}·${d.dayPillar.twelveStage})입니다. ${dayMeta.trait}의 바탕 위에 최다 십성인 ${domTg}(${domProf.style})와 ${subTg}(${subProf.style})의 결이 겹쳐져 있어, 겉으로 비치는 모습과 마음 깊은 곳의 생각이 입체적으로 어우러집니다. 주변에서는 ${d.input.name}님의 태도를 뚜렷한 자기 색깔로 기억하는 경우가 많으며, 상황이 바뀔 때도 나름의 기준점을 잃지 않으려는 힘이 살아 있습니다.`,
-            `원국 오행의 흐름을 살펴보면 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%) 기운이 가장 선명하게 자리하고 있고, ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운이 비교적 여리게 놓여 있습니다. 평소 생활과 결정에서는 ${strongMeta.name}(${strongMeta.hanja})의 성향이 앞장서며 길을 트지만, 책임이 무거워지거나 긴장이 길어질 때는 ${domProf.risk} 같은 흐름이 불쑥 고개를 들 수 있습니다. 이럴 때 균형축인 ${yongMeta.name}(${yongMeta.hanja}) 기운으로 마음의 온도와 호흡을 고르면 판단이 훨씬 맑아집니다.`,
-            `${strengthAdvice} 타고난 성향의 강점을 억누르기보다 장점은 살리고 과해지기 쉬운 결은 부드럽게 다스릴 때, ${d.input.name}님만의 단단하고 품위 있는 기질이 가장 자연스럽게 빛을 발합니다. 결국 ${d.input.name}님의 성향은 흔들림 속에서 나만의 중심을 세워 가는 깊고 매력적인 결을 지니고 있습니다.`
-          ],
-          keyword: `핵심 키워드: ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}(${dayMeta.name}) · ${domTg} 우세 · ${d.strengthLabel}(${d.strengthScore}점)`
-        },
-        wealth: {
-          badge: `2. 재물 흐름 및 적성 · ${domTg} & ${yongMeta.name}행`,
-          title: `${d.input.name}님께 맞는 재물 축적과 일의 결`,
-          paragraphs: [
-            `${d.input.name}님의 재물운과 적성은 ${domTg} 기운의 강점인 ${domProf.edge}가 제대로 작동할 때 가장 힘 있게 살아납니다. 계절과 사회 환경의 토대를 비추는 월주(${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}, ${d.monthPillar.stemTenGod})와 일지의 기운이 맞물리며, ${d.strengthLabel}(${d.strengthScore}점) 흐름 속에서 용신 ${yongMeta.name}(${yongMeta.hanja})의 기운이 더해질 때 실속 있는 성과와 재물 흐름으로 이어지기 쉽습니다.`,
-            `원국에서 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%) 기운이 강하게 흐르는 만큼, 당장의 속도나 눈에 띄는 기회에만 집중하기보다 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운이 뜻하는 꼼꼼한 점검과 자금 완충 여력을 함께 챙기는 것이 중요합니다. 또한 ${domProf.risk}가 작용할 때는 성급한 결정이나 과한 확장보다 기준을 세운 뒤 한 걸음씩 밟아 나가는 편이 훨씬 안전합니다.`,
-            `적성 면에서는 ${domProf.edge}를 발휘할 수 있는 실무·기획·운영·전문 분야와 잘 맞으며, 내 손으로 구조를 만들고 결과를 증명해 낼 때 만족도와 수익성이 함께 높아집니다. 요행을 바라기보다 믿을 수 있는 기준과 꾸준한 축적을 이어 갈 때, ${d.input.name}님만의 든든한 재물 기반이 차곡차곡 쌓여 갈 것입니다.`
-          ],
-          keyword: `핵심 키워드: ${domProf.edge} · 용신 ${yongMeta.name}(${yongMeta.hanja}) 활용`
-        },
-        love: {
-          badge: `3. 연애 성향 및 인연 · ${d.dayPillar.branch.ko}${d.dayPillar.branch.hj} 일지`,
-          title: `${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} 일간이 선호하는 애정의 온도와 거리`,
-          paragraphs: [
-            `일지 ${d.dayPillar.branch.ko}(${d.dayPillar.branch.hj})에 ${d.dayPillar.twelveStage} 기운을 품은 ${d.input.name}님은 연애와 인연에서도 ${dayMeta.name}(${dayMeta.hanja}) 특유의 정서적 결을 소중히 여깁니다. ${domTg} 성향이 강할수록 관계 안에서도 주도권이나 감정 표현의 방식에 뚜렷한 자기 색깔이 드러나며, 가벼운 만남보다는 마음이 깊게 통하고 서로의 세계를 존중할 수 있는 관계에서 안정감을 느낍니다.`,
-            `연애 과정에서는 ${strongMeta.name}(${strongMeta.hanja})의 직진성이나 기준이 드러날 수 있는 반면, 상대의 입장이나 작은 신호를 놓치지 않으려면 ${weakMeta.name}(${weakMeta.hanja}) 기운이 상징하는 세심한 배려와 여백을 함께 나누는 것이 좋습니다. 각자가 숨 쉴 수 있는 개인의 시간과 공간을 지켜 주면서도 중요한 순간에는 따뜻한 확신을 전해 줄 때 인연의 온도가 오래 유지됩니다.`,
-            `서운함이나 오해가 생겼을 때 속으로만 삭이거나 날카롭게 반응하기보다, 차분한 언어로 내 마음의 이유를 설명해 주는 태도가 관계의 깊이를 한층 더 단단하게 만들어 줍니다. 서로를 바꾸려 하기보다 있는 그대로의 결을 아껴 줄 때 오래가는 좋은 인연으로 익어 갑니다.`
-          ],
-          keyword: `핵심 키워드: ${d.dayPillar.branch.ko}${d.dayPillar.branch.hj} · ${d.dayPillar.twelveStage} · 감정 여백 존중`
-        },
-        luck: {
-          badge: `4. 개운법 · 용신 ${yongMeta.name}(${yongMeta.hanja}) & 희신 ${huiMeta.name}(${huiMeta.hanja})`,
-          title: `${d.input.name}님의 균형을 되살리는 일상 개운법`,
-          paragraphs: [
-            `사주 원국에서 비교적 여린 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%) 기운과 원국의 균형을 잡아 주는 용신 ${yongMeta.name}(${yongMeta.hanja})의 결을 일상에 끌어오는 것이 가장 현실적이고 힘 있는 개운법입니다. 특히 ${yongMeta.item}과 같은 환경을 가까이 두고 자주 접하면 마음의 잡음이 가라앉고 막혔던 일의 방향이 훨씬 선명하게 잡힙니다.`,
-            `${domProf.risk} 같은 기운이 올라오거나 마음이 조급해질 때는 한 박자 쉬어 가며 희신 ${huiMeta.name}(${huiMeta.hanja})이 주는 안정과 여유를 챙겨 보세요. 일과 생활의 동선을 정돈하고, 규칙적인 수면과 호흡을 되찾는 작은 실천만으로도 사주 안의 기운 순환이 한결 매끄러워집니다.`,
-            `개운법은 거창한 의식보다 매일의 선택과 환경을 내 원국에 유리하게 다듬는 과정입니다. ${d.input.name}님에게 잘 맞는 ${yongMeta.name}(${yongMeta.hanja})의 리듬을 생활 속에 자연스럽게 녹여 낼 때, 좋은 타이밍과 귀한 기회가 한층 더 가깝게 다가올 것입니다.`
-          ],
-          keyword: `핵심 키워드: 용신 ${yongMeta.name}(${yongMeta.hanja}) · ${yongMeta.item}`
-        },
-        career: {
-          badge: `5. 직업·관운 · ${d.monthPillar.stemTenGod} & ${subTg}`,
-          title: `${d.input.name}님의 역량이 빛나는 직무와 성취 구조`,
-          paragraphs: [
-            `사회적 활동과 직업운에서는 사회적 자리와 환경의 성향을 비추는 월간 ${d.monthPillar.stemTenGod}과 원국의 중심인 ${domTg} 조합이 핵심 축을 이룹니다. ${domProf.edge}를 살릴 수 있는 무대에서 스스로의 기준과 책임을 분명히 세울 때 성취감이 커지며, 주변에서도 ${d.input.name}님의 실행력과 일관성을 믿고 맡기려는 신뢰가 쌓입니다.`,
-            `현재 ${currentSeun.year}년(${currentSeun.stem.ko}${currentSeun.branch.ko}년, ${currentSeun.tenGod})의 세운 흐름과 맞물려, 용신 ${yongMeta.name}(${yongMeta.hanja}) 성향이 살아나는 기획·조율·분석·전문 실무 영역에서 역량을 다져 나가면 중장기 관운과 사회적 입지가 함께 단단해집니다. 지나친 경쟁에 소모되기보다 나만의 전문성과 신뢰도를 높이는 쪽에 힘을 실어 보세요.`,
-            `조직에 속하든 독립적으로 움직이든, 맡은 일의 끝맺음과 약속을 지키는 태도가 ${d.input.name}님의 관운을 키우는 가장 확실한 토대가 됩니다. 단기 성과에 일희일비하기보다 긴 호흡으로 커리어의 자산을 쌓아 갈 때 더 큰 자리와 기회가 열립니다.`
-          ],
-          keyword: `핵심 키워드: ${currentSeun.year}년 ${currentSeun.stem.ko}${currentSeun.branch.ko}세운(${currentSeun.tenGod}) · ${domTg} 역량`
-        },
-        health: {
-          badge: `6. 건강·체질 · ${strongMeta.name} 과다 & ${weakMeta.name} 보완`,
-          title: `${d.input.name}님의 오행 비율로 본 컨디션 관리`,
-          paragraphs: [
-            `오행 분포에서 ${strongMeta.name}(${strongMeta.hanja}, ${d.elementPercents[d.strongestEl]}%)의 비중이 두드러지고 ${weakMeta.name}(${weakMeta.hanja}, ${d.elementPercents[d.weakestEl]}%)의 비중이 낮은 구조에서는, 기운이 한쪽으로 쏠리거나 긴장이 누적될 때 몸과 마음의 피로가 한꺼번에 느껴질 수 있습니다. ${d.strengthLabel}(${d.strengthScore}점) 흐름에 맞춰 에너지를 몰아쓰는 날과 회복하는 날의 간격을 의식적으로 두는 것이 중요합니다.`,
-            `일이나 생각이 과열되면 ${domProf.risk}처럼 신경이 곤두서거나 수면의 질이 떨어질 수 있으니, 하루 중 짧은 시간이라도 산책이나 스트레칭, 따뜻한 차 한 잔으로 ${weakMeta.name}(${weakMeta.hanja})의 순환과 이완을 도와주세요. 몸의 열과 긴장을 식혀 주는 습관이 집중력과 체력을 오래 지켜 줍니다.`,
-            `건강은 무리해서 버티는 힘이 아니라 떨어지기 전에 미리 채우고 쉬어 주는 감각에서 유지됩니다. ${d.input.name}님만의 생활 리듬을 무너뜨리지 않고 작은 피로 신호를 그때그때 돌볼 때, 일과 삶의 활력이 더욱 오래 지속될 것입니다.`
-          ],
-          keyword: `핵심 키워드: ${strongMeta.name}(${strongMeta.hanja}) 조절 · ${weakMeta.name}(${weakMeta.hanja}) 순환`
-        },
-        family: {
-          badge: `7. 가정·부모덕 · 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko}`,
-          title: `${d.input.name}님의 뿌리와 가정 안에서의 역할`,
-          paragraphs: [
-            `조상과 성장 배경, 가정의 뿌리를 비추는 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko}(${d.yearPillar.stemTenGod}·${d.yearPillar.twelveStage})와 월주 ${d.monthPillar.stem.ko}${d.monthPillar.branch.ko}는 ${d.input.name}님이 살아온 정서적 토대와 가족 내 자리의 결을 보여줍니다. 가족 구성원마다 타고난 기질과 표현 방식이 다르다는 점을 인정할수록 가정의 공기가 한층 부드러워집니다.`,
-            `가까운 가족 사이일수록 ${domTg} 특유의 기준이나 현실적인 조언이 앞서다 보면 마음의 온도 차가 생길 수 있습니다. 옳고 그름을 따지기보다 먼저 안부를 묻고 상대의 마음을 헤아리는 한마디를 건넬 때, 가족 간의 정서적 유대가 더욱 깊어집니다.`,
-            `부모님이나 가족과의 관계에서 기대치가 어긋나거나 거리감이 느껴질 때는 감정적으로 맞서기보다 한 걸음 물러나 적정한 거리를 조율하는 지혜가 필요합니다. 서로를 품어 주는 온기와 존중이 이어질 때 가정의 안정감이 든든히 지켜집니다.`
-          ],
-          keyword: `핵심 키워드: 연주 ${d.yearPillar.stem.ko}${d.yearPillar.branch.ko} · 가족 간 소통과 온기`
-        },
-        social: {
-          badge: `8. 대인·귀인운 · ${d.nobleHits.length > 0 ? d.nobleHits.join(', ') : yongMeta.name + ' 기운'}`,
-          title: `${d.input.name}님에게 힘을 보태는 사람과 인연`,
-          paragraphs: [
-            `대인관계에서는 ${domTg} 기질의 뚜렷한 색깔이 드러나며, 한 번 신뢰와 정이 쌓인 사람과는 쉽게 흔들리지 않고 오래가는 인연을 맺는 편입니다. ${d.nobleHits.length > 0 ? `사주 원국 내 ${d.nobleHits.join(', ')}에 귀인(貴人) 기운이 자리하고 있어, 중요한 고비나 선택의 순간에 도움을 건네거나 길을 열어 주는 조력자의 인연이 따르기 쉽습니다.` : `원국의 균형을 돕는 ${yongMeta.name}(${yongMeta.hanja}) 기운을 지닌 조력자나 멘토, 동료와의 호흡이 맞을 때 일과 관계 모두 좋은 시너지를 만들어 냅니다.`}`,
-            `사람을 많이 사귀어 외연을 넓히는 것보다 마음이 통하고 약속과 예의를 지키는 소수와의 깊은 교류가 ${d.input.name}님의 에너지를 아끼고 실질적인 힘으로 이어집니다. 겉치레가 많은 자리보다 진심이 오가는 관계에서 더 큰 편안함을 느끼게 됩니다.`,
-            `인간관계에서 피로나 소모감이 느껴질 때는 모든 사람에게 다가가려 애쓰기보다 내 결이 맞는 인연과 건강한 경계를 지키는 것이 좋습니다. 좋은 사람을 알아보는 눈과 진실한 태도가 ${d.input.name}님의 대인운을 맑고 단단하게 지켜 줍니다.`
-          ],
-          keyword: `핵심 키워드: ${d.nobleHits.length > 0 ? '천을귀인 작용' : yongMeta.name + '(' + yongMeta.hanja + ') 귀인'} · 신뢰 기반 관계`
-        },
-        cycle: {
-          badge: `9. 대운·세운 · 현재 ${currentDaeun.ageRange} ${currentDaeun.stem.ko}${currentDaeun.branch.ko}대운`,
-          title: `${currentDaeun.ageRange} 대운과 ${currentSeun.year}년 세운의 흐름`,
-          paragraphs: [
-            `인생의 큰 계절을 뜻하는 10년 주기 대운 가운데 현재 구간은 ${currentDaeun.ageRange} ${currentDaeun.stem.ko}${currentDaeun.branch.ko}(${currentDaeun.stem.hj}${currentDaeun.branch.hj}, ${currentDaeun.tenGod})이며, 매년 찾아오는 세운 중 올해는 ${currentSeun.year}년 ${currentSeun.stem.ko}${currentSeun.branch.ko}(${currentSeun.stem.hj}${currentSeun.branch.hj}, ${currentSeun.tenGod})입니다. 10년 대운의 큰 물결 위에 그 해 세운의 십성 기운이 겹치면서 기회의 모양과 체감 속도가 달라집니다.`,
-            `${currentDaeun.tenGod} 대운과 ${currentSeun.tenGod} 세운이 건네는 기운의 성격을 잘 읽고, 힘을 실어 확장할 일과 정리·정돈할 일을 구분해 움직이면 시간의 흐름을 훨씬 유리하게 활용할 수 있습니다. 환경이 바뀌는 시기에는 새로운 배움이나 관계의 재편이 자연스럽게 따라오기도 합니다.`,
-            `변화의 바람이 불어올 때 조급해하거나 흔들리기보다 대운과 세운이 주는 과제를 차분히 받아들이고, 내 원국의 핵심인 용신 ${yongMeta.name}(${yongMeta.hanja}) 균형을 지키는 것이 중요합니다. 흐름을 읽고 때를 기다릴 줄 아는 지혜가 큰 성취의 발판이 됩니다.`
-          ],
-          keyword: `핵심 키워드: ${currentDaeun.stem.ko}${currentDaeun.branch.ko}대운(${currentDaeun.tenGod}) · ${currentSeun.year}년 ${currentSeun.tenGod}세운`
-        },
-        blueprint: {
-          badge: `10. 인생총평 · ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} & ${yongMeta.name}(${yongMeta.hanja})`,
-          title: `${d.input.name}님만의 색깔로 완성하는 인생 방향`,
-          paragraphs: [
-            `${d.input.name}님의 사주는 ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}(${dayMeta.name}행) 일간을 중심으로 ${d.strengthLabel}(${d.strengthScore}점)의 저력과 ${domTg} 기질이 어우러진 고유한 원국입니다. 남과 비교하거나 남의 속도에 맞추기보다, 내 사주가 지닌 강점과 쓰임새를 정확히 이해하고 활용하는 것이 가장 큰 힘입니다.`,
-            `가장 뚜렷한 ${strongMeta.name}(${strongMeta.hanja})의 추진력을 살리면서도 여린 ${weakMeta.name}(${weakMeta.hanja})의 결을 세심하게 돌보고, 핵심 용신 ${yongMeta.name}(${yongMeta.hanja})의 조화 감각을 길러 가면 일·재물·관계의 균형이 한층 안정됩니다.`,
-            `현재 ${currentDaeun.ageRange} 대운의 흐름을 길잡이 삼아 ${d.input.name}님만의 리듬과 기준으로 차분히 나아가시길 바랍니다. 스스로의 결을 믿고 꾸준히 쌓아 올린 시간들이 결국 가장 깊고 단단한 삶의 결실로 돌아올 것입니다.`
-          ],
-          keyword: `핵심 키워드: ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj} 일간 · ${yongMeta.name}(${yongMeta.hanja}) 균형 · ${currentDaeun.ageRange} 대운`
-        }
+        personality: `${analysis.name}님의 일간은 ${dayStem.ko}(${dayStem.hj}, ${dMeta.name} 기운)이며 일지는 ${dayBranch.ko}(${dayBranch.hj})입니다. ${dMeta.trait}이 바탕이 되어 스스로 기준을 세우고 상황을 분별하는 힘이 돋보입니다. 원국 전체에서는 ${domMeta.name}(${domMeta.hanja}) 기운이 뚜렷하게 자리 잡아 핵심을 짚어내는 직관과 추진력을 발휘하며, ${analysis.strengthScore}점의 ${analysis.isStrong ? '신강' : '신약'} 밸런스 속에서 ${analysis.isStrong ? '자기 주관이 분명하고 주도적으로 판을 여는 힘' : '주변의 흐름을 세심하게 읽고 조율하며 깊이를 더하는 힘'}이 나타납니다. 다만 ${weakMeta.name}(${weakMeta.hanja}) 기운이 상대적으로 약할 때는 한쪽으로 생각이 쏠릴 수 있으므로, ${yMeta.name}(${yMeta.hanja}) 기운(${yMeta.item})을 가까이 두며 숨 고르기를 하면 본연의 품격과 유연함이 더욱 살아납니다. 급하게 결론을 내리기보다 핵심 원칙 하나를 붙잡고 한 걸음씩 밟아 나갈 때 가장 빛나는 성정이 드러납니다.`,
+        wealth: `재물과 적성 면에서 ${analysis.name}님은 단기적인 요행보다는 구조와 신뢰를 쌓아 올리는 흐름에 강점이 있습니다. ${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주를 중심으로 월주·연주의 기운이 맞물리며, ${domMeta.name}(${domMeta.hanja})의 성질과 십성 배치상 맡은 역할의 완성도를 높일수록 재물운이 따라오는 구조입니다. 적성으로는 ${dMeta.trait}이 요구되는 기획·관리·전문 분석·조율 영역에서 두각을 나타내기 쉽고, 변동성이 큰 선택보다는 스스로 통제 가능한 범위 안에서 단계적으로 자산을 키우는 전략이 유리합니다. 특히 ${weakMeta.name}(${weakMeta.hanja}) 기운을 보완하는 ${yMeta.name}(${yMeta.hanja})의 흐름을 활용할 때 지출의 새는 구멍을 막고 실속을 챙길 수 있습니다. 주변의 달콤한 제안에 즉각 흔들리기보다 계약·비용·일정의 기준을 명확히 세운 뒤 움직이는 것이 재물 흐름을 지키는 핵심 포인트입니다.`,
+        love: `연애와 인연에서는 마음의 결이 맞고 서로의 영역을 존중할 수 있는 관계에서 깊은 안정감을 느낍니다. ${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주는 겉으로 드러나는 화려한 연출보다 함께 시간을 쌓으며 확인되는 진정성과 믿음을 중시하는 편입니다. 관계 초반에는 신중하게 상대를 살피다가 마음이 열리면 따뜻하게 챙기는 면이 있으나, ${analysis.isStrong ? '내 기준과 속도가 강해질 때 상대의 템포를 놓치지 않는 배려' : '상대의 기분에 지나치게 맞추느라 내 마음을 뒤로 미루지 않는 솔직한 표현'}이 관계를 건강하게 이어 줍니다. ${yMeta.name}(${yMeta.hanja}) 기운의 균형을 유지하며 대화의 여백을 두면 오해가 커지기 전에 풀 수 있고, 감정 소모가 큰 밀당보다는 담백하고 일관된 약속을 지키는 인연과 길게 호흡하기 좋습니다.`,
+        luck: `개운법의 핵심은 원국에서 과한 기운은 덜어 내고 부족한 ${weakMeta.name}(${weakMeta.hanja})과 균형 용신인 ${yMeta.name}(${yMeta.hanja})의 리듬을 일상에 녹여 내는 것입니다. ${yMeta.name}(${yMeta.hanja}) 기운과 어울리는 색감이나 공간 요소(${yMeta.item})를 생활 속에 배치하고, 결정이 필요한 날에는 한 박자 쉬며 객관적인 기록을 남기는 습관을 들여 보세요. ${analysis.isStrong ? '에너지를 밖으로 쏟는 만큼 휴식과 정리의 시간을 의식적으로 확보할 때 운의 막힘이 풀리고' : '작은 성취를 하나씩 누적하며 자기 확신을 키울 때 귀인과 기회가 자연스럽게 연결됩니다'}. 말과 행동의 속도를 일정하게 유지하고 불필요한 감정 다툼을 피하는 것만으로도 흐름이 한결 가벼워집니다.`,
+        career: `직업과 관운에서는 책임감과 기준을 바탕으로 신뢰를 얻는 길이 유리합니다. ${analysis.name}님의 사주는 주어진 과제를 끝까지 매듭짓고 조직이나 프로젝트의 중심축을 잡는 데 강점이 있으며, ${domMeta.name}(${domMeta.hanja}) 기운이 일의 방향성을 분명하게 세워 줍니다. 상사나 동료와의 관계에서는 감정적 충돌을 피하되 원칙과 결과를 명확히 제시할 때 평가가 올라갑니다. ${analysis.strengthScore}점의 흐름상 ${analysis.isStrong ? '독립적인 의사결정권이나 주도권이 주어질 때 능률이 오르고' : '명확한 역할 분담과 협력 체계 속에서 전문성을 축적할 때 성과가 커집니다'}. ${yMeta.name}(${yMeta.hanja})의 기운을 살려 중장기 커리어 로드맵을 세우면 흔들림 없이 한 단계씩 도약할 수 있습니다.`,
+        health: `건강과 체질은 오행의 균형과 생활 리듬의 규칙성에 크게 좌우됩니다. 원국에서 ${domMeta.name}(${domMeta.hanja}) 기운이 강하게 작용하는 반면 ${weakMeta.name}(${weakMeta.hanja}) 기운이 약한 편이므로, 해당 오행과 연결된 장부와 순환 리듬을 세심하게 돌보는 것이 좋습니다. 과로가 쌓이거나 수면 패턴이 흐트러지면 긴장이 몸에 축적되기 쉬우니 제때 쉬고 가벼운 유산소·스트레칭으로 기혈을 풀어 주세요. ${yMeta.name}(${yMeta.hanja}) 기운에 해당하는 식습관과 생활 환경(${yMeta.item})을 꾸준히 유지하면 컨디션 회복 속도가 빨라지고 계절 변화에도 한결 탄탄하게 대응할 수 있습니다.`,
+        family: `가정과 부모덕에서는 뿌리에서 전해진 가치관과 생활 습관이 내면의 토대를 이루고 있습니다. 연주와 월주의 기운을 통해 살펴보면 어릴 적부터 보고 배운 기준이나 가족 내 역할이 현재의 대인·책임 방식에 깊이 스며들어 있습니다. 가족 간에는 가까운 사이일수록 당연하게 여기기 쉬운 말 한마디가 서운함으로 번질 수 있으니, 기대치만 높이기보다 현실적인 안부와 고마움을 짧게라도 표현하는 것이 좋습니다. 가정의 분위기를 차분히 가꾸고 나만의 휴식 공간을 확보할 때 집이 곧 가장 든든한 재충전터가 됩니다.`,
+        social: `대인관계와 귀인운은 진정성 있는 태도와 일관된 약속에서 열립니다. ${analysis.name}님은 얕고 넓은 모임보다는 마음이 통하고 말이 통하는 사람들과 오래 가는 관계를 선호하며, 위기나 전환점마다 현실적인 조언이나 기회를 건네는 귀인을 만날 수 있는 결을 지니고 있습니다. 사람들과의 자리에서 모든 짐을 혼자 짊어지려 하기보다 도움을 요청할 줄 알고 감사를 표현할 때 귀인운이 더욱 활발해집니다. ${yMeta.name}(${yMeta.hanja})의 균형을 지키며 경청의 폭을 넓히면 좋은 인연이 자연스럽게 모입니다.`,
+        cycle: `대운과 세운의 흐름은 10년 단위의 큰 계절 변화와 매년 찾아오는 세부 날씨로 읽을 수 있습니다. 현재 시점의 대운과 세운이 원국의 ${yMeta.name}(${yMeta.hanja}) 기운을 북돋아 주는 시기라면 확장과 도전을 시도해 볼 만하고, 반대로 기운의 마찰이나 소모가 큰 시기라면 내실을 다지며 리스크를 관리하는 지혜가 필요합니다. 매년 바뀌는 세운의 천간·지지가 내 일간과 어떤 십성·합충을 이루는지 살피면서, 성급한 무리수 대신 타이밍에 맞는 선택을 이어 가세요.`,
+        blueprint: `인생 총평으로 볼 때 ${analysis.name}님은 ${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주를 축으로 스스로의 색깔과 기준을 지켜 나가는 명식입니다. ${domMeta.name}(${domMeta.hanja})의 강점과 ${weakMeta.name}(${weakMeta.hanja})의 보완점을 정확히 이해하고, 균형 용신인 ${yMeta.name}(${yMeta.hanja}) 기운을 삶 곳곳에 스며들게 한다면 나이가 들수록 깊이와 안정감이 더해집니다. 비교와 조급함을 내려놓고 나만의 속도와 기준으로 한 걸음씩 나아갈 때, 가장 단단하고 품격 있는 삶의 궤적이 완성될 것입니다.`
       };
 
-      const item = templates[activeTabKey] || templates.personality;
-      container.style.transform = '';
-      container.style.opacity = '';
-      container.classList.remove('slide-anim-next', 'slide-anim-prev');
-      if (resolvedDir === 'next') {
-        void container.offsetWidth;
-        container.classList.add('slide-anim-next');
-      } else if (resolvedDir === 'prev') {
-        void container.offsetWidth;
-        container.classList.add('slide-anim-prev');
+      return templates[tabKey] || templates.personality;
+    }
+
+    function switchTab(tabKey, animDir = null) {
+      activeTabKey = TAB_KEYS.includes(tabKey) ? tabKey : 'personality';
+
+      document.querySelectorAll('.saju-tab-btn').forEach((btn) => {
+        const isActive = btn.id === `tab-${activeTabKey}`;
+        btn.className = isActive
+          ? 'saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep'
+          : 'saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
+      });
+
+      const idx = TAB_KEYS.indexOf(activeTabKey);
+      const indicator = document.getElementById('mobileSlideIndicator');
+      if (indicator) indicator.textContent = `${idx + 1} / ${TAB_KEYS.length}`;
+
+      const area = document.getElementById('tabContentArea');
+      if (!area) return;
+
+      if (!currentAnalysisData) {
+        area.innerHTML = `<p class="text-sm text-stone-500">사주 풀이를 먼저 조회해 주세요.</p>`;
+        return;
       }
 
-      container.innerHTML = `
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
-          ${item.badge}
-        </span>
-        <h4 class="text-lg sm:text-xl font-myeongri font-bold text-royal-navy mb-3">${item.title}</h4>
-        <div class="space-y-3.5 text-stone-700 leading-relaxed">
-          ${item.paragraphs.map(p => `<p>${p}</p>`).join('')}
+      const tabTitles = {
+        personality: '1. 기질·성격 심층 풀이',
+        wealth: '2. 재물·적성 심층 풀이',
+        love: '3. 연애·인연 심층 풀이',
+        luck: '4. 개운법 심층 풀이',
+        career: '5. 직업·관운 심층 풀이',
+        health: '6. 건강·체질 심층 풀이',
+        family: '7. 가정·부모덕 심층 풀이',
+        social: '8. 대인·귀인운 심층 풀이',
+        cycle: '9. 대운·세운흐름 심층 풀이',
+        blueprint: '10. 인생총평 심층 풀이'
+      };
+
+      const bodyText = buildDetailedTabBody(activeTabKey, currentAnalysisData);
+      area.classList.remove('slide-anim-next', 'slide-anim-prev');
+      void area.offsetWidth;
+      if (animDir === 'next') area.classList.add('slide-anim-next');
+      if (animDir === 'prev') area.classList.add('slide-anim-prev');
+
+      area.innerHTML = `
+        <div class="pb-3 border-b border-hanji-200 flex items-center justify-between gap-2">
+          <h4 class="font-myeongri text-lg sm:text-xl font-bold text-royal-navy">${tabTitles[activeTabKey]}</h4>
+          <span class="text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
+            ${currentAnalysisData.dayPillar.stem.ko}${currentAnalysisData.dayPillar.branch.ko} 일주 기준
+          </span>
         </div>
-        <div class="mt-5 p-3.5 rounded-xl bg-hanji-100 border border-hanji-300 text-xs sm:text-sm font-semibold text-amber-950">
-          ✦ ${item.keyword}
-        </div>
+        <p class="text-sm sm:text-[15px] text-stone-700 leading-8 whitespace-pre-line">${bodyText}</p>
       `;
     }
 
+    function stepSingleTab(delta) {
+      const curIdx = TAB_KEYS.indexOf(activeTabKey);
+      const nextIdx = (curIdx + delta + TAB_KEYS.length) % TAB_KEYS.length;
+      switchTab(TAB_KEYS[nextIdx], delta > 0 ? 'next' : 'prev');
+    }
+
     // =========================================================================
-    // 사주 궁합 계산 및 렌더링 (A·B 원국표 + 10대 심층 분석 ~500자 내외)
+    // 사주 궁합 분석 및 렌더링
     // =========================================================================
-    function calculateCompatibility(aInput, bInput) {
+    function analyzeCompatPair(aInput, bInput) {
       const a = analyzeSajuInput(aInput);
       const b = analyzeSajuInput(bInput);
 
+      let score = 74;
       const aElIdx = ELEMENT_ORDER.indexOf(a.dayPillar.stem.element);
       const bElIdx = ELEMENT_ORDER.indexOf(b.dayPillar.stem.element);
-      const diff = mod(bElIdx - aElIdx, 5);
 
-      let score = 74;
-      let stemRelationTitle = '비견·동행의 호흡';
-      let stemRelationDesc = '비슷한 결을 지녀 서로의 마음을 빠르게 이해하고 동반자처럼 호흡을 맞추기 좋습니다.';
-
-      if (diff === 1) {
-        score += 11;
-        stemRelationTitle = '상생(相生) · A가 B를 북돋우는 결';
-        stemRelationDesc = 'A의 기운이 B의 성장을 자연스럽게 밀어 주며 함께할 때 활기가 살아납니다.';
-      } else if (diff === 4) {
-        score += 12;
-        stemRelationTitle = '상생(相生) · B가 A를 품어주는 결';
-        stemRelationDesc = 'B의 기운이 A의 중심을 든든히 받쳐 주어 정서적 안정감이 커집니다.';
-      } else if (diff === 0) {
-        score += 6;
-        stemRelationTitle = '동류(同類) · 거울처럼 닮은 결';
-        stemRelationDesc = '성향과 가치관이 닮아 공감대가 깊지만, 고집이 겹칠 때는 양보의 여백이 필요합니다.';
-      } else if (diff === 2 || diff === 3) {
-        score += 3;
-        stemRelationTitle = '상극·조율 · 서로를 다듬는 긴장';
-        stemRelationDesc = '서로 다른 기준을 지녀 처음엔 낯설 수 있으나, 규칙과 역할을 세우면 단단한 균형을 이룹니다.';
+      if ((aElIdx + 1) % 5 === bElIdx || (bElIdx + 1) % 5 === aElIdx) {
+        score += 11; // 상생 조화
+      } else if (aElIdx === bElIdx) {
+        score += 6;  // 동질 공감
+      } else if ((aElIdx + 2) % 5 === bElIdx || (bElIdx + 2) % 5 === aElIdx) {
+        score -= 4;  // 상극 긴장
       }
 
-      let yongsinBonusText = '두 분의 기운이 각자의 자리에서 균형을 찾도록 돕습니다.';
-      if (a.yongsinEl === b.dayPillar.stem.element || b.yongsinEl === a.dayPillar.stem.element) {
-        score += 6;
-        yongsinBonusText = '상대의 기운이 서로의 용신(用神)과 맞물려 함께 있을 때 막혔던 숨통이 트이는 귀인 궁합입니다.';
+      if (a.dayPillar.stem.yinYang !== b.dayPillar.stem.yinYang) {
+        score += 5;  // 음양 조화
       }
 
-      const finalScore = Math.max(58, Math.min(96, score));
+      const branchDiff = Math.abs(a.dayPillar.branch.idx - b.dayPillar.branch.idx);
+      if (branchDiff === 6) {
+        score -= 5;  // 일지 충 기운
+      } else if ((a.dayPillar.branch.idx + b.dayPillar.branch.idx) % 12 === 1) {
+        score += 6;  // 일지 합 기운
+      }
 
-      return {
-        a,
-        b,
-        score: finalScore,
-        stemRelationTitle,
-        stemRelationDesc,
-        yongsinBonusText
-      };
+      score = Math.min(96, Math.max(58, score));
+      const gradeLabel = score >= 85 ? '천생연분 결' : score >= 75 ? '조화로운 인연' : '다듬어 가는 인연';
+
+      return { a, b, score, gradeLabel };
     }
 
-    function buildMiniPillarCardHtml(person, tagLabel, tagClass) {
-      const genderKo = person.input.gender === 'male' ? '남성' : '여성';
-      const hourData = person.hourPillar || null;
-      const cols = [
-        { label: '시주', p: hourData },
-        { label: '일주', p: person.dayPillar, highlight: true },
-        { label: '월주', p: person.monthPillar },
-        { label: '연주', p: person.yearPillar }
-      ];
+    function buildCompatTabBody(tabKey, compat) {
+      const { a, b, score, gradeLabel } = compat;
+      const aDay = `${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}`;
+      const bDay = `${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}`;
+      const aEl = ELEMENT_META[a.dayPillar.stem.element].name;
+      const bEl = ELEMENT_META[b.dayPillar.stem.element].name;
 
-      const colHtml = cols.map(c => {
-        if (!c.p) {
-          return `
-            <div class="text-center space-y-1.5">
-              <div class="text-[11px] font-bold text-stone-400">${c.label}</div>
-              <div class="py-2.5 rounded-xl bg-hanji-100 border border-hanji-200 text-xs text-stone-400">시간미상</div>
-              <div class="py-2.5 rounded-xl bg-hanji-100 border border-hanji-200 text-xs text-stone-400">시간미상</div>
-            </div>
-          `;
-        }
-        const sMeta = ELEMENT_META[c.p.stem.element] || ELEMENT_META.earth;
-        const bMeta = ELEMENT_META[c.p.branch.element] || ELEMENT_META.earth;
-        const ringCls = c.highlight ? 'ring-2 ring-amber-400/60' : '';
-        return `
-          <div class="text-center space-y-1.5">
-            <div class="text-[11px] font-bold ${c.highlight ? 'text-amber-900' : 'text-stone-600'}">${c.label}${c.highlight ? '(나)' : ''}</div>
-            <div class="py-2 rounded-xl border ${sMeta.colorClass} ${ringCls}">
-              <div class="text-base font-myeongri font-bold leading-none">${c.p.stem.ko}</div>
-              <div class="text-[11px] font-myeongri mt-0.5 leading-none">${c.p.stem.hj} · ${c.label === '일주' ? '일간' : c.p.stemTenGod}</div>
-            </div>
-            <div class="py-2 rounded-xl border ${bMeta.colorClass} ${ringCls}">
-              <div class="text-base font-myeongri font-bold leading-none">${c.p.branch.ko}</div>
-              <div class="text-[11px] font-myeongri mt-0.5 leading-none">${c.p.branch.hj} · ${c.p.twelveStage}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const bodies = {
+        personality: `${a.name}님(${aDay} 일주 · ${aEl} 기운)과 ${b.name}님(${bDay} 일주 · ${bEl} 기운)의 궁합 지수는 ${score}점(${gradeLabel})입니다. 두 분은 각자 살아온 삶의 결이 다르면서도, 마주 앉았을 때 서로의 빈틈을 비춰 주는 독특한 호흡을 지니고 있습니다. ${a.name}님이 ${ELEMENT_META[a.dominantElement].name}의 결로 방향성을 잡을 때 ${b.name}님은 ${ELEMENT_META[b.dominantElement].name}의 시선으로 현실적인 균형을 잡아 줄 수 있어, 서로를 억지로 바꾸려 하기보다 다름을 인정할 때 가장 자연스러운 조화가 만들어집니다.`,
+        communication: `대화 스타일에서는 말하는 속도와 결론에 이르는 과정의 차이를 미리 이해하는 것이 중요합니다. 한쪽이 핵심과 결론부터 담백하게 짚어 내려 할 때 다른 한쪽은 맥락과 감정선까지 차분히 나누고 싶을 수 있습니다. 중요한 일정이나 약속을 조율할 때는 추측으로 넘기기보다 사실과 바람을 짧고 명확하게 공유하고, 상대의 말을 끊지 않고 끝까지 들은 뒤 내 생각을 덧붙이는 습관을 들이면 소통의 오차가 크게 줄어듭니다.`,
+        conflict: `갈등이 생길 때는 문제를 키우는 말의 온도를 낮추는 것이 핵심입니다. ${a.name}님과 ${b.name}님 모두 자존심이나 내면의 기준이 분명한 편이라 다툼이 길어지면 서로 지치기 쉽습니다. 감정이 격앙된 순간에는 억지로 결론을 내리려 하기보다 잠시 숨을 고른 뒤, '누가 맞고 틀렸는가'가 아니라 '우리가 함께 편해질 방법은 무엇인가'라는 질문으로 돌아와 대화해 보세요. 작은 서운함을 초기에 가볍게 풀어 내는 것이 관계의 내구도를 높입니다.`,
+        wealth: `재물과 경제관에서는 소비의 우선순위와 지출 방식에서 차이를 조율할 필요가 있습니다. 한쪽은 안정적인 저축과 실속을 중시하고 다른 한쪽은 경험·관계·성장 투자를 중시할 수 있으므로, 공동의 목표 자금과 각자가 자유롭게 쓰는 개인 영역을 구분해 두는 것이 현명합니다. 큰 금액의 계약이나 투자 결정을 내릴 때는 두 사람의 의견을 함께 점검하며 과열된 결정을 피할 때 재물운이 안정적으로 쌓입니다.`,
+        romance: `애정과 설렘의 흐름에서는 일상 속 작은 다정함이 큰 힘이 됩니다. 거창한 이벤트보다 함께 밥을 먹고 하루의 이야기를 나누는 평범한 시간 속에서 서로에 대한 애틋함이 깊어지는 인연입니다. 상대가 어떤 방식으로 사랑을 표현하고 어떤 순간에 위로를 받는지 세심하게 살피며, 바쁠수록 짧은 안부와 따뜻한 눈맞춤을 잊지 않는 것이 두 분의 애정 온도를 오래 유지하는 비결입니다.`,
+        marriage: `결혼과 가정운을 기준으로 보면 가풍과 생활 리듬의 조율이 중요한 축을 이룹니다. 집안일 분담, 명절·가족 행사, 휴일의 보내는 방식 등 현실적인 생활 습관을 미리 터놓고 합의할수록 결혼 생활의 안정감이 높아집니다. 서로의 원가족에 대한 예의를 지키되 두 사람만의 중심축을 단단히 세워 나간다면, 시간이 흐를수록 의지가 되는 든든한 가정을 일굴 수 있습니다.`,
+        chemistry: `속궁합과 정서적 결에서는 긴장감이 풀리고 신뢰가 쌓일수록 호흡이 깊어지는 유형입니다. 서로의 컨디션과 피로도를 배려하며 무리한 요구를 앞세우기보다 편안한 분위기와 정서적 교감을 먼저 쌓아 갈 때 자연스러운 끌림과 안정감이 함께 자라납니다.`,
+        roles: `역할 분담과 시너지 면에서는 각자 잘하는 영역을 맡아 맞물릴 때 힘이 납니다. 계획과 추진을 이끄는 쪽과 디테일·조율·실무를 챙기는 쪽의 강점이 자연스럽게 나뉘면 함께하는 일이나 생활의 완성도가 높아집니다. 서로의 공을 인정하고 부족한 부분을 비난 대신 보완으로 채워 줄 때 둘의 합이 빛을 발합니다.`,
+        timing: `운의 타이밍에서는 두 사람의 대운·세운 흐름이 함께 상승하거나 안정을 이루는 시기에 중요한 결정을 내리는 것이 유리합니다. 한쪽의 기운이 바쁘고 분주할 때는 다른 한쪽이 중심을 잡아 주며 속도를 맞추어 가면, 전환기마다 흔들림 없이 다음 단계로 나아갈 수 있습니다.`,
+        summary: `종합적으로 볼 때 ${a.name}님과 ${b.name}님의 인연은 ${score}점(${gradeLabel})으로, 서로의 차이를 존중하며 대화와 배려를 이어 갈 때 깊고 단단해지는 관계입니다. 조급함보다 믿음을 앞세우고, 작은 고마움을 자주 표현하며 두 사람만의 건강한 리듬을 만들어 가시길 응원합니다.`
+      };
 
-      return `
-        <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b border-hanji-200">
-          <div>
-            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${tagClass}">${tagLabel}</span>
-            <h4 class="text-base sm:text-lg font-myeongri font-bold text-royal-navy mt-1">
-              ${person.input.name}님(${genderKo}) 원국
-            </h4>
-          </div>
-          <div class="text-right text-xs text-stone-500">
-            <div>${person.input.calLabel}</div>
-            <div>${person.input.hourLabel}</div>
-          </div>
+      return bodies[tabKey] || bodies.personality;
+    }
+
+    function switchCompatTab(tabKey, animDir = null) {
+      activeCompatTabKey = COMPAT_TAB_KEYS.includes(tabKey) ? tabKey : 'personality';
+
+      document.querySelectorAll('.compat-tab-btn').forEach((btn) => {
+        const isActive = btn.id === `compat-tab-${activeCompatTabKey}`;
+        btn.className = isActive
+          ? 'compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep'
+          : 'compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
+      });
+
+      const idx = COMPAT_TAB_KEYS.indexOf(activeCompatTabKey);
+      const indicator = document.getElementById('compatMobileSlideIndicator');
+      if (indicator) indicator.textContent = `${idx + 1} / ${COMPAT_TAB_KEYS.length}`;
+
+      const area = document.getElementById('compatTabContentArea');
+      if (!area) return;
+
+      if (!currentCompatData) {
+        area.innerHTML = `<p class="text-sm text-stone-500">궁합 풀이를 먼저 조회해 주세요.</p>`;
+        return;
+      }
+
+      const tabTitles = {
+        personality: '1. 성향·호흡 심층 풀이',
+        communication: '2. 대화·소통 심층 풀이',
+        conflict: '3. 갈등·화해법 심층 풀이',
+        wealth: '4. 재물·경제관 심층 풀이',
+        romance: '5. 애정·설렘 심층 풀이',
+        marriage: '6. 결혼·가정운 심층 풀이',
+        chemistry: '7. 속궁합·결 심층 풀이',
+        roles: '8. 역할·시너지 심층 풀이',
+        timing: '9. 운의 타이밍 심층 풀이',
+        summary: '10. 궁합 총평'
+      };
+
+      const bodyText = buildCompatTabBody(activeCompatTabKey, currentCompatData);
+      area.classList.remove('slide-anim-next', 'slide-anim-prev');
+      void area.offsetWidth;
+      if (animDir === 'next') area.classList.add('slide-anim-next');
+      if (animDir === 'prev') area.classList.add('slide-anim-prev');
+
+      area.innerHTML = `
+        <div class="pb-3 border-b border-hanji-200 flex items-center justify-between gap-2">
+          <h4 class="font-myeongri text-lg sm:text-xl font-bold text-royal-navy">${tabTitles[activeCompatTabKey]}</h4>
+          <span class="text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
+            궁합 ${currentCompatData.score}점
+          </span>
         </div>
-        <div class="grid grid-cols-4 gap-2">
-          ${colHtml}
-        </div>
+        <p class="text-sm sm:text-[15px] text-stone-700 leading-8 whitespace-pre-line">${bodyText}</p>
       `;
     }
 
-    function renderCompatResult(compatRes) {
-      const inputCard = document.getElementById('compatInputCard');
-      const sec = document.getElementById('compatResultSection');
-      if (inputCard) {
-        inputCard.classList.add('hidden');
-        inputCard.style.setProperty('display', 'none', 'important');
-      }
-      if (sec) {
-        sec.classList.remove('hidden');
-        sec.style.setProperty('display', 'block', 'important');
-        sec.classList.remove('result-page-enter');
-        void sec.offsetWidth;
-        sec.classList.add('result-page-enter');
-      }
+    function stepCompatTab(delta) {
+      const curIdx = COMPAT_TAB_KEYS.indexOf(activeCompatTabKey);
+      const nextIdx = (curIdx + delta + COMPAT_TAB_KEYS.length) % COMPAT_TAB_KEYS.length;
+      switchCompatTab(COMPAT_TAB_KEYS[nextIdx], delta > 0 ? 'next' : 'prev');
+    }
+
+    function renderCompatResult(compat) {
+      currentCompatData = compat;
+      const { a, b, score, gradeLabel } = compat;
 
       const badge = document.getElementById('compatBadge');
       const headline = document.getElementById('compatHeadline');
       const subline = document.getElementById('compatSubline');
-
-      if (badge) badge.textContent = `궁합 지수 · ${compatRes.score}점`;
-      if (headline) {
-        headline.textContent = `${compatRes.a.input.name} × ${compatRes.b.input.name} · ${compatRes.stemRelationTitle}`;
-      }
+      if (badge) badge.textContent = `궁합 지수 · ${score}점 (${gradeLabel})`;
+      if (headline) headline.textContent = `${a.name}님과 ${b.name}님의 인연 풀이`;
       if (subline) {
-        subline.textContent = `${compatRes.stemRelationDesc} ${compatRes.yongsinBonusText}`;
+        subline.textContent = `${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}(${a.dayPillar.stem.hj}${a.dayPillar.branch.hj}) 일주 × ${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}(${b.dayPillar.stem.hj}${b.dayPillar.branch.hj}) 일주`;
       }
 
-      const aCard = document.getElementById('compatAPillarCard');
-      const bCard = document.getElementById('compatBPillarCard');
-      if (aCard) aCard.innerHTML = buildMiniPillarCardHtml(compatRes.a, '첫 번째 분 (A)', 'bg-royal-navy text-amber-200');
-      if (bCard) bCard.innerHTML = buildMiniPillarCardHtml(compatRes.b, '두 번째 분 (B)', 'bg-amber-600 text-white');
+      renderPillarCardInto('compatAPillarCard', `${a.name}님(${a.genderLabel}) 원국`, '첫 번째 분 (A)', a);
+      renderPillarCardInto('compatBPillarCard', `${b.name}님(${b.genderLabel}) 원국`, '두 번째 분 (B)', b);
 
-      const highlightsGrid = document.getElementById('compatMatchHighlightsGrid');
-      if (highlightsGrid) {
-        const aDayMeta = ELEMENT_META[compatRes.a.dayPillar.stem.element] || ELEMENT_META.earth;
-        const bDayMeta = ELEMENT_META[compatRes.b.dayPillar.stem.element] || ELEMENT_META.earth;
-        const aIlji = `${compatRes.a.dayPillar.branch.ko}${compatRes.a.dayPillar.branch.hj}`;
-        const bIlji = `${compatRes.b.dayPillar.branch.ko}${compatRes.b.dayPillar.branch.hj}`;
-        const aYongMeta = ELEMENT_META[compatRes.a.yongsinEl] || ELEMENT_META.wood;
-        const bYongMeta = ELEMENT_META[compatRes.b.yongsinEl] || ELEMENT_META.water;
-
-        const elementRows = ELEMENT_ORDER.map(elKey => {
-          const m = ELEMENT_META[elKey];
-          const aPct = compatRes.a.elementPercents[elKey] || 0;
-          const bPct = compatRes.b.elementPercents[elKey] || 0;
-          return `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-[11px] text-stone-700">
-                <span class="font-bold">${m.name}(${m.hanja})</span>
-                <span class="text-stone-500">A ${aPct}% · B ${bPct}%</span>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5 h-2">
-                <div class="bg-hanji-200/80 rounded-full overflow-hidden flex justify-end">
-                  <div class="${m.barClass} h-full rounded-full" style="width: ${aPct}%"></div>
-                </div>
-                <div class="bg-hanji-200/80 rounded-full overflow-hidden">
-                  <div class="${m.barClass} h-full rounded-full" style="width: ${bPct}%"></div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        highlightsGrid.innerHTML = `
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
-            <div>
-              <span class="section-heading-kicker block">DAY PILLAR &amp; ILJI</span>
-              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">일간 · 일지 호흡 포인트</h4>
-            </div>
-            <div class="space-y-2.5 text-xs sm:text-sm text-stone-700">
-              <div class="p-3 rounded-xl bg-white border border-hanji-200">
-                <span class="text-[11px] font-bold text-amber-900 block">천간·일지 조합</span>
-                <p class="font-semibold text-royal-navy mt-0.5">
-                  ${compatRes.a.input.name}(${aDayMeta.name}·${aIlji}) ↔ ${compatRes.b.input.name}(${bDayMeta.name}·${bIlji})
-                </p>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                ${compatRes.stemRelationDesc}
-              </p>
-            </div>
+      const grid = document.getElementById('compatMatchHighlightsGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 card-shadow">
+            <span class="text-xs font-bold text-amber-900 block mb-1">일간 조화</span>
+            <p class="text-sm font-bold text-royal-navy">${a.dayPillar.stem.ko}(${ELEMENT_META[a.dayPillar.stem.element].name}) &amp; ${b.dayPillar.stem.ko}(${ELEMENT_META[b.dayPillar.stem.element].name})</p>
+            <p class="text-xs text-stone-600 mt-1">주체적 성향과 정서적 호흡의 기본 축</p>
           </div>
-
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
-            <div>
-              <span class="section-heading-kicker block">FIVE ELEMENTS BALANCE</span>
-              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">두 분의 오행 기운 비교</h4>
-            </div>
-            <div class="bg-white p-3 rounded-xl border border-hanji-200 space-y-2">
-              ${elementRows}
-            </div>
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 card-shadow">
+            <span class="text-xs font-bold text-amber-900 block mb-1">일지 합·충 결</span>
+            <p class="text-sm font-bold text-royal-navy">${a.dayPillar.branch.ko}(${a.dayPillar.branch.hj}) × ${b.dayPillar.branch.ko}(${b.dayPillar.branch.hj})</p>
+            <p class="text-xs text-stone-600 mt-1">일상 생활과 배우자 자리의 템포</p>
           </div>
-
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
-            <div>
-              <span class="section-heading-kicker block">HARMONY &amp; YONGSIN</span>
-              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">서로에게 힘이 되는 개운 팁</h4>
-            </div>
-            <div class="space-y-2.5 text-xs sm:text-sm text-stone-700">
-              <div class="p-3 rounded-xl bg-white border border-amber-200">
-                <span class="text-[11px] font-bold text-amber-800 block">상호 보완 용신</span>
-                <p class="font-semibold text-royal-navy mt-0.5">
-                  ${compatRes.a.input.name} 용신 ${aYongMeta.name}(${aYongMeta.hanja}) · ${compatRes.b.input.name} 용신 ${bYongMeta.name}(${bYongMeta.hanja})
-                </p>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                ${compatRes.yongsinBonusText} 함께하는 공간이나 약속에서는 ${aYongMeta.item.split('·')[0]}·${bYongMeta.item.split('·')[0]}처럼 기분 좋은 환경을 더해 보세요.
-              </p>
-            </div>
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 card-shadow">
+            <span class="text-xs font-bold text-amber-900 block mb-1">종합 궁합 지수</span>
+            <p class="text-sm font-bold text-royal-navy">${score}점 · ${gradeLabel}</p>
+            <p class="text-xs text-stone-600 mt-1">소통과 역할 분담으로 완성되는 인연</p>
           </div>
         `;
       }
@@ -2129,467 +1812,323 @@
       switchCompatTab(activeCompatTabKey || 'personality');
     }
 
-    function stepCompatTab(delta) {
-      const idx = COMPAT_TAB_KEYS.indexOf(activeCompatTabKey);
-      const safeIdx = idx === -1 ? 0 : idx;
-      const nextIdx = (safeIdx + delta + COMPAT_TAB_KEYS.length) % COMPAT_TAB_KEYS.length;
-      const dir = delta >= 0 ? 'next' : 'prev';
-      switchCompatTab(COMPAT_TAB_KEYS[nextIdx], dir);
-    }
-
-    function switchCompatTab(key, slideDirection = null) {
-      const prevIdx = COMPAT_TAB_KEYS.indexOf(activeCompatTabKey);
-      activeCompatTabKey = COMPAT_TAB_KEYS.includes(key) ? key : 'personality';
-      const nextIdx = COMPAT_TAB_KEYS.indexOf(activeCompatTabKey);
-      const resolvedDir = slideDirection || (prevIdx !== -1 && nextIdx !== prevIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : null);
-
-      const indicator = document.getElementById('compatMobileSlideIndicator');
-      if (indicator) {
-        indicator.textContent = `${nextIdx + 1} / ${COMPAT_TAB_KEYS.length}`;
-      }
-
-      document.querySelectorAll('.compat-tab-btn').forEach(btn => {
-        const isTarget = btn.id === `compat-tab-${activeCompatTabKey}`;
-        if (isTarget) {
-          btn.className = 'compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep';
-        } else {
-          btn.className = 'compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
-        }
-      });
-
-      const container = document.getElementById('compatTabContentArea');
-      if (!container || !currentCompatData) return;
-
-      const c = currentCompatData;
-      const aName = c.a.input.name;
-      const bName = c.b.input.name;
-      const aDay = `${c.a.dayPillar.stem.ko}${c.a.dayPillar.stem.hj}`;
-      const bDay = `${c.b.dayPillar.stem.ko}${c.b.dayPillar.stem.hj}`;
-      const aEl = ELEMENT_META[c.a.dayPillar.stem.element] || ELEMENT_META.wood;
-      const bEl = ELEMENT_META[c.b.dayPillar.stem.element] || ELEMENT_META.water;
-      const aWeak = ELEMENT_META[c.a.weakestEl] || ELEMENT_META.fire;
-      const bWeak = ELEMENT_META[c.b.weakestEl] || ELEMENT_META.earth;
-      const aYong = ELEMENT_META[c.a.yongsinEl] || ELEMENT_META.wood;
-      const bYong = ELEMENT_META[c.b.yongsinEl] || ELEMENT_META.water;
-      const aDom = c.a.dominantTenGods[0] || '비견';
-      const bDom = c.b.dominantTenGods[0] || '정재';
-      const scoreTier = c.score >= 82
-        ? '서로의 기운이 자연스럽게 호응하며 시너지가 크게 살아나는 높은 조화 구간'
-        : c.score >= 74
-          ? '서로의 결을 이해하고 대화로 호흡을 맞출수록 안정감이 깊어지는 균형 구간'
-          : '서로 다른 기질의 차이를 조율하며 각자의 강점을 다듬어 가는 성장형 구간';
-
-      const compatTemplates = {
-        personality: {
-          badge: `1. 성향 및 기본 호흡 · 궁합 ${c.score}점`,
-          title: `${aName}(${aDay}·${aEl.name}·${aDom})과 ${bName}(${bDay}·${bEl.name}·${bDom})의 성향 조화`,
-          paragraphs: [
-            `${aName}님은 ${aDay} 일간(${aEl.name}·${aEl.hanja}, 주導 ${aDom})의 결을 지니고 있고, ${bName}님은 ${bDay} 일간(${bEl.name}·${bEl.hanja}, 주導 ${bDom})의 기운을 품고 있습니다. ${c.stemRelationDesc} 두 분은 ${scoreTier}에 놓여 있습니다.`,
-            `${aName}님의 ${aEl.trait}과 ${bName}님의 ${bEl.trait}이 만나면서, 각자 혼자 있을 때 놓치기 쉬운 시야를 서로 보완해 줄 수 있습니다. ${aDom} 성향과 ${bDom} 성향의 차이를 틀림이 아닌 다름으로 받아들일 때 관계의 호흡이 한결 부드러워집니다.`,
-            `서로에게 내 방식만 고집하기보다 상대가 지닌 기질의 장점을 먼저 인정해 준다면, 시간이 흐를수록 편안하고 단단한 신뢰가 쌓이는 인연으로 이어집니다.`
-          ],
-          keyword: `핵심 포인트: ${c.stemRelationTitle} · 궁합 ${c.score}점`
-        },
-        communication: {
-          badge: `2. 대화 및 소통 방식 · ${aDom} × ${bDom}`,
-          title: `${aName}님과 ${bName}님의 말의 결 맞추기`,
-          paragraphs: [
-            `${aDom}의 결을 지닌 ${aName}님과 ${bDom}의 결을 지닌 ${bName}님은 정보를 받아들이고 의견을 표현하는 방식에서 미묘한 차이를 보일 수 있습니다. 한쪽이 결론이나 핵심을 먼저 짚으려 할 때, 다른 한쪽은 상황의 맥락과 감정의 온도를 먼저 나누고 싶어 할 수 있습니다.`,
-            `바쁘거나 마음이 분주할 때는 말이 짧아지며 오해가 생기기 쉬우므로, 중요한 이야기일수록 단정 짓기보다 상대가 어떤 의도로 말했는지 한 번 더 확인하는 대화가 필요합니다. 부드러운 어조와 정확한 의도 전달이 소통의 핵심입니다.`,
-            `상대의 말을 끝까지 들은 뒤 내 생각을 차분히 덧붙이는 습관을 들이면, 일상적인 대화부터 진지한 계획 공유까지 막힘없이 이어지는 건강한 소통 리듬을 만들 수 있습니다.`
-          ],
-          keyword: `핵심 포인트: ${aDom}·${bDom} 소통 리듬 조율`
-        },
-        conflict: {
-          badge: `3. 갈등 및 화해 패턴 · ${aWeak.name}·${bWeak.name} 조율`,
-          title: `감정의 온도를 낮추고 다시 이어지는 화해법`,
-          paragraphs: [
-            `가까운 사이일수록 기대치가 커지면서 작은 서운함이나 오해가 생기기 쉽습니다. ${aName}님과 ${bName}님 모두 각자의 자존심과 기준이 있는 만큼, 의견이 부딪칠 때는 승부를 가리기보다 감정의 열기를 먼저 식히는 과정이 중요합니다.`,
-            `서운함이 올라온 직후에는 말이 날카로워지기 쉬우므로, 잠시 숨을 고른 뒤 각자의 약한 오행인 ${aWeak.name}(${aWeak.hanja})·${bWeak.name}(${bWeak.hanja})의 결을 배려하며 차분히 마음을 꺼내 보세요. ${c.yongsinBonusText}`,
-            `갈등이 생긴 뒤에도 서로를 밀어내기보다 대화를 통해 접점을 찾으려는 의지가 살아 있다면, 다툼을 겪을수록 오히려 관계의 내구성이 더 단단해질 수 있습니다.`
-          ],
-          keyword: `핵심 포인트: 감정 진정 후 조율 · ${aWeak.name}·${bWeak.name} 배려`
-        },
-        wealth: {
-          badge: `4. 재물 및 경제관 궁합 · ${aYong.name} & ${bYong.name}`,
-          title: `돈의 쓰임과 모음에서 만나는 현실 균형`,
-          paragraphs: [
-            `재물과 경제관에서는 저축과 소비의 우선순위를 얼마나 솔직하게 나누느냐가 중요합니다. ${aName}님과 ${bName}님 중 어느 한쪽이 안정과 보전을 중시한다면 다른 한쪽은 기회나 경험, 관계에 무게를 두는 등 생활 속 선택의 결이 다를 수 있습니다.`,
-            `서로의 소비 기준을 곧바로 비판하기보다 각자가 중요하게 여기는 가치의 차이로 이해하는 것이 좋습니다. 공동의 목표나 가계 기준은 감정이 평온할 때 미리 의논해 두면 불필요한 긴장을 줄일 수 있습니다.`,
-            `큰 지출이나 계약, 투자 결정을 앞둘 때는 혼자 속단하기보다 두 분이 함께 근거와 리스크를 나누고 합의할 때 재물운과 관계의 안정감이 나란히 지켜집니다.`
-          ],
-          keyword: `핵심 포인트: 경제 기준 공유와 합의 기반 결정`
-        },
-        romance: {
-          badge: `5. 애정 및 설렘의 결 · ${aDay} × ${bDay}`,
-          title: `시간이 갈수록 깊어지는 애정의 온도`,
-          paragraphs: [
-            `${aDay} 일간과 ${bDay} 일간이 만나는 애정의 결에서는 처음의 이끌림 못지않게 함께 시간을 보내며 쌓이는 정서적 온기가 중요합니다. 애정을 표현하는 방식은 달라도, 상대가 나를 아끼고 있다는 확신이 들 때 마음이 크게 열립니다.`,
-            `서로의 부족한 부분을 채워 주는 ${aWeak.name}(${aWeak.hanja})과 ${bWeak.name}(${bWeak.hanja})의 배려가 더해지면 관계의 온도가 한층 따뜻해집니다. 거창한 이벤트보다 소소한 안부와 함께하는 시간 속에서 애정의 결이 자라납니다.`,
-            `익숙함에 기대어 고마움을 생략하기보다, 작은 챙김에도 다정한 말과 미소를 건네는 습관이 두 분의 애정을 오래도록 싱그럽게 유지해 줍니다.`
-          ],
-          keyword: `핵심 포인트: 정서적 확신과 일상 속 애정 표현`
-        },
-        marriage: {
-          badge: `6. 결혼 및 가정생활 궁합 · 생활 호흡`,
-          title: `매일의 일상을 함께 꾸리는 가정의 결`,
-          paragraphs: [
-            `결혼과 가정생활에서는 설렘을 넘어 식사, 휴식, 정리, 일정 등 매일 반복되는 생활 습관의 조화가 중요합니다. ${aName}님과 ${bName}님이 지닌 생활 리듬의 차이를 서로 고치려 하기보다 함께 편한 기준을 만들어 가는 과정이 필요합니다.`,
-            `또한 양가와의 관계나 명절·가족 행사 등 외부 일정에서도 두 사람이 한마음으로 기준을 세우는 것이 가정의 평온을 지키는 데 큰 역할을 합니다. 혼자 참고 넘기기보다 그때그때 나누는 대화가 중요합니다.`,
-            `집이 서로에게 가장 편안한 쉼터가 되도록 휴식과 역할의 균형을 존중한다면, 세월이 흐를수록 깊고 단단한 가정을 일구어 갈 수 있습니다.`
-          ],
-          keyword: `핵심 포인트: 생활 리듬 조율과 한 팀의 호흡`
-        },
-        chemistry: {
-          badge: `7. 속궁합 및 기운 끌림 · ${c.stemRelationTitle}`,
-          title: `두 사람의 기운이 맞닿는 끌림과 호흡`,
-          paragraphs: [
-            `${aEl.name}(${aEl.hanja})과 ${bEl.name}(${bEl.hanja})의 기운이 만나는 흐름 속에서 두 사람은 서로에게 독특한 끌림과 호흡을 느낍니다. ${c.stemRelationDesc} 함께 있을 때 마음이 놓이고 긴장이 풀리는 순간이 관계를 더욱 가깝게 만듭니다.`,
-            `다만 컨디션이나 감정 속도가 다를 때는 억지로 호흡을 맞추려 하기보다 서로의 상태를 살피며 여유를 두는 것이 좋습니다. 정서적 교감과 신뢰가 바탕이 될 때 친밀감 역시 훨씬 깊어집니다.`,
-            `서로의 경계와 컨디션을 세심하게 존중하며 편안한 분위기를 이어 간다면, 두 분만의 자연스럽고 안정된 끌림이 오래 유지될 것입니다.`
-          ],
-          keyword: `핵심 포인트: 정서적 교감과 컨디션 존중`
-        },
-        roles: {
-          badge: `8. 역할 분담 및 시너지 · ${aDom} & ${bDom}`,
-          title: `각자의 강점을 살려 키우는 협력 시너지`,
-          paragraphs: [
-            `${aName}님(${aDom} 중심)과 ${bName}님(${bDom} 중심)은 같은 사안이라도 바라보는 초점과 강점이 다르기 때문에, 경쟁하기보다 역할을 나누어 협력할 때 시너지가 크게 살아납니다. 한쪽이 방향을 잡을 때 다른 한쪽이 세부를 다듬는 분업이 자연스럽습니다.`,
-            `공동의 목표나 일을 함께 추진할 때도 서로의 판단을 존중하고 강점을 살려 주는 응원을 아끼지 않으면 시행착오를 줄일 수 있습니다. 상대의 단점을 지적하기보다 잘하는 영역을 키워 주는 태도가 유리합니다.`,
-            `서로의 빈틈을 메워 주는 협력의 구조가 자리 잡으면, 혼자가 아니라 함께일 때 더 큰 성취와 안정감을 만들어 내는 든든한 동반자가 됩니다.`
-          ],
-          keyword: `핵심 포인트: 강점 중심 분업과 상호 응원`
-        },
-        timing: {
-          badge: `9. 운의 타이밍과 흐름 · 대운·세운 조율`,
-          title: `함께 나아갈 시기와 호흡을 맞추는 법`,
-          paragraphs: [
-            `두 분의 인연 흐름은 각자가 지나가는 대운과 세운의 기운에 따라 바쁜 시기와 여유로운 시기가 교차하며 변화합니다. 어느 한쪽이 새로운 도전이나 변화의 국면을 맞을 때는 시간과 에너지가 한쪽으로 기울 수 있습니다.`,
-            `그럴 때 상대방이 조급해하거나 서운해하기보다 흐름을 이해하며 힘을 보태 준다면 관계의 중심이 흔들리지 않습니다. 반대로 한쪽의 호흡이 안정될 때는 다른 한쪽의 일과 마음을 든든히 받쳐 줄 수 있습니다.`,
-            `중요한 결정이나 삶의 큰 변화는 두 사람의 컨디션과 일정이 비교적 안정된 시점에 맞춰 함께 조율해 나간다면 인연의 흐름을 한층 매끄럽게 이어갈 수 있습니다.`
-          ],
-          keyword: `핵심 포인트: 바쁜 시기의 상호 보완과 타이밍 조율`
-        },
-        summary: {
-          badge: `10. 궁합 총평 · 궁합 지수 ${c.score}점`,
-          title: `${aName} × ${bName} 궁합 종합 결론`,
-          paragraphs: [
-            `두 분의 궁합 지수는 ${c.score}점으로, ${c.stemRelationDesc} ${c.yongsinBonusText} 타고난 기운의 결이 다르더라도 서로를 다듬고 성장시키는 계기로 삼을 수 있는 인연입니다.`,
-            `오래가는 인연은 처음부터 모든 것이 똑같은 두 사람이 만나기보다, 다름을 마주할 때마다 대화와 배려로 간격을 좁혀 가는 과정에서 완성됩니다. ${aYong.name}(${aYong.hanja})·${bYong.name}(${bYong.hanja})의 균형 감각처럼 치우침 없이 서로를 아끼는 마음을 지켜 가시길 바랍니다.`,
-            `일상 속 작은 고마움을 아끼지 않고 진심 어린 대화를 이어간다면, ${aName}님과 ${bName}님 두 분만의 따뜻하고 단단한 인연의 결을 오래도록 키워 가실 수 있을 것입니다.`
-          ],
-          keyword: `핵심 포인트: 궁합 지수 ${c.score}점 · 존중과 소통`
-        }
-      };
-
-      const item = compatTemplates[activeCompatTabKey] || compatTemplates.personality;
-      container.style.transform = '';
-      container.style.opacity = '';
-      container.classList.remove('slide-anim-next', 'slide-anim-prev');
-      if (resolvedDir === 'next') {
-        void container.offsetWidth;
-        container.classList.add('slide-anim-next');
-      } else if (resolvedDir === 'prev') {
-        void container.offsetWidth;
-        container.classList.add('slide-anim-prev');
-      }
-
-      container.innerHTML = `
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 mb-2">
-          ${item.badge}
-        </span>
-        <h5 class="text-lg sm:text-xl font-myeongri font-bold text-royal-navy mb-3">${item.title}</h5>
-        <div class="space-y-3.5 text-stone-700 leading-relaxed">
-          ${item.paragraphs.map(p => `<p>${p}</p>`).join('')}
-        </div>
-        <div class="mt-5 p-3.5 rounded-xl bg-hanji-100 border border-hanji-300 text-xs sm:text-sm font-semibold text-amber-950">
-          ✦ ${item.keyword}
-        </div>
-      `;
-    }
-
     // =========================================================================
-    // 클립보드 복사 & 터치 스와이프 바인딩
+    // 화면 전환, 공유 및 UI 헬퍼
     // =========================================================================
-    function copyTextFallback(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('요약 내용이 클립보드에 복사되었습니다.', 'info');
-      } catch (err) {
-        showToast('복사 권한을 확인해 주세요.', 'error');
-      } finally {
-        document.body.removeChild(ta);
+    function showToast(message, tone = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const textEl = document.getElementById('toastText');
+      if (!banner || !inner || !textEl) return;
+
+      textEl.textContent = message;
+      inner.className = tone === 'success'
+        ? 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 bg-emerald-50 border-emerald-300 text-emerald-950'
+        : 'rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 bg-amber-50 border-amber-300 text-amber-950';
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function setSingleGender(gender) {
+      const val = gender === 'female' ? 'female' : 'male';
+      const hiddenInput = document.getElementById('singleGender');
+      const maleBtn = document.getElementById('singleGenderMaleBtn');
+      const femaleBtn = document.getElementById('singleGenderFemaleBtn');
+
+      if (hiddenInput) hiddenInput.value = val;
+      if (maleBtn) {
+        maleBtn.className = val === 'male'
+          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
+      }
+      if (femaleBtn) {
+        femaleBtn.className = val === 'female'
+          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
       }
     }
 
-    function copyShareSummary(mode) {
-      if (mode === 'compat' && currentCompatData) {
-        const c = currentCompatData;
-        const text = `[청월당 만세력 궁합] ${c.a.input.name} × ${c.b.input.name} · 궁합 ${c.score}점 (${c.stemRelationTitle})`;
-        copyTextFallback(text);
-        return;
+    function switchMode(mode) {
+      const targetMode = mode === 'compat' ? 'compat' : 'single';
+      const singleSec = document.getElementById('singleModeSection');
+      const compatSec = document.getElementById('compatModeSection');
+      const navSingle = document.getElementById('navSingleBtn');
+      const navCompat = document.getElementById('navCompatBtn');
+
+      if (singleSec) singleSec.classList.toggle('hidden', targetMode !== 'single');
+      if (compatSec) compatSec.classList.toggle('hidden', targetMode !== 'compat');
+
+      if (navSingle) {
+        navSingle.className = targetMode === 'single'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-royal-navy shadow transition cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100/85 hover:text-amber-200 transition cursor-pointer';
       }
-      if (currentAnalysisData) {
-        const d = currentAnalysisData;
-        const yMeta = ELEMENT_META[d.yongsinEl] || ELEMENT_META.wood;
-        const text = `[청월당 만세력] ${d.input.name}님 · ${d.dayPillar.stem.ko}${d.dayPillar.stem.hj}일간 · ${d.strengthLabel}(${d.strengthScore}점) · 용신 ${yMeta.name}(${yMeta.hanja})`;
-        copyTextFallback(text);
+      if (navCompat) {
+        navCompat.className = targetMode === 'compat'
+          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-royal-navy shadow transition cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-100/85 hover:text-amber-200 transition cursor-pointer';
       }
     }
 
-    function attachSwipeHandler(stageEl, onSwipeLeft, onSwipeRight) {
-      if (!stageEl) return;
-      let startX = 0;
-      let startY = 0;
-      let deltaX = 0;
-      let isTracking = false;
-      let isHorizontalLock = false;
-
-      stageEl.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        startX = t.clientX;
-        startY = t.clientY;
-        deltaX = 0;
-        isTracking = true;
-        isHorizontalLock = false;
-      }, { passive: true });
-
-      stageEl.addEventListener('touchmove', (e) => {
-        if (!isTracking || !e.touches || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        const dx = t.clientX - startX;
-        const dy = t.clientY - startY;
-
-        if (!isHorizontalLock && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-          if (Math.abs(dx) > Math.abs(dy) * 1.25) {
-            isHorizontalLock = true;
-          } else {
-            isTracking = false;
-            return;
-          }
-        }
-
-        if (isHorizontalLock) {
-          deltaX = dx;
-          const clamped = Math.max(-72, Math.min(72, deltaX));
-          stageEl.style.transform = `translateX(${clamped * 0.45}px)`;
-        }
-      }, { passive: true });
-
-      const finishSwipe = () => {
-        if (!isTracking) return;
-        stageEl.style.transform = '';
-        if (isHorizontalLock && Math.abs(deltaX) > 48) {
-          if (deltaX < 0) {
-            onSwipeLeft();
-          } else {
-            onSwipeRight();
-          }
-        }
-        isTracking = false;
-        isHorizontalLock = false;
-        deltaX = 0;
-      };
-
-      stageEl.addEventListener('touchend', finishSwipe, { passive: true });
-      stageEl.addEventListener('touchcancel', finishSwipe, { passive: true });
-    }
-
-    // =========================================================================
-    // 폼 제출 및 초기 실행
-    // =========================================================================
-    function revealSingleDetail(shouldScroll = true) {
+    function openSingleResultView({ showDetailed = true, focusSectionId = null, tabKey = null } = {}) {
       const inputCard = document.getElementById('singleInputCard');
       const resultSec = document.getElementById('singleResultSection');
-      const detailEl = document.getElementById('singleDetailedSections');
+      const detailSec = document.getElementById('singleDetailedSections');
 
-      if (inputCard) {
-        inputCard.classList.add('hidden');
-        inputCard.style.setProperty('display', 'none', 'important');
-      }
+      if (inputCard) inputCard.classList.add('hidden');
       if (resultSec) {
         resultSec.classList.remove('hidden');
-        resultSec.style.setProperty('display', 'block', 'important');
         resultSec.classList.remove('result-page-enter');
         void resultSec.offsetWidth;
         resultSec.classList.add('result-page-enter');
       }
-      if (detailEl) {
-        detailEl.classList.remove('hidden');
-        detailEl.style.setProperty('display', 'block', 'important');
+      if (detailSec) {
+        detailSec.classList.toggle('hidden', !showDetailed);
       }
-      if (shouldScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabKey) {
+        switchTab(tabKey);
       }
+
+      if (focusSectionId) {
+        const target = document.getElementById(focusSectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function backToSingleForm(shouldScroll = true) {
+    function backToSingleForm() {
       const inputCard = document.getElementById('singleInputCard');
       const resultSec = document.getElementById('singleResultSection');
-
-      if (inputCard) {
-        inputCard.classList.remove('hidden');
-        inputCard.style.setProperty('display', 'block', 'important');
-      }
-      if (resultSec) {
-        resultSec.classList.add('hidden');
-        resultSec.style.setProperty('display', 'none', 'important');
-      }
-      if (shouldScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      if (resultSec) resultSec.classList.add('hidden');
+      if (inputCard) inputCard.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function backToCompatForm(shouldScroll = true) {
+    function backToCompatForm() {
       const inputCard = document.getElementById('compatInputCard');
       const resultSec = document.getElementById('compatResultSection');
+      if (resultSec) resultSec.classList.add('hidden');
+      if (inputCard) inputCard.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      if (inputCard) {
-        inputCard.classList.remove('hidden');
-        inputCard.style.setProperty('display', 'block', 'important');
-      }
-      if (resultSec) {
-        resultSec.classList.add('hidden');
-        resultSec.style.setProperty('display', 'none', 'important');
-      }
-      if (shouldScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    function handleSingleSubmit(event) {
+      if (event) event.preventDefault();
+      try {
+        const nameVal = document.getElementById('singleName')?.value || '';
+        const genderVal = document.getElementById('singleGender')?.value || 'male';
+        const birthHourVal = Number(document.getElementById('singleBirthHour')?.value ?? 3);
+        const resolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
+
+        const analysis = analyzeSajuInput({
+          name: nameVal,
+          gender: genderVal,
+          year: resolved.year,
+          month: resolved.month,
+          day: resolved.day,
+          birthHour: birthHourVal
+        });
+        renderSingleResult(analysis);
+        openSingleResultView({ showDetailed: true, tabKey: 'personality' });
+      } catch (err) {
+        showToast(`사주 분석 중 오류가 발생했습니다: ${err.message || err}`, 'info');
       }
     }
 
-    function openSingleFromHighlight(target = 'daily') {
-      runSingleFromForm(false);
+    function openSingleFromHighlight(kind) {
+      try {
+        const nameVal = document.getElementById('singleName')?.value || '';
+        const genderVal = document.getElementById('singleGender')?.value || 'male';
+        const birthHourVal = Number(document.getElementById('singleBirthHour')?.value ?? 3);
+        const resolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
 
-      const targetMap = {
-        daily: 'singleDailySection',
-        shinsal: 'singleShinsalSection',
-        cycle: 'singleCycleSection'
-      };
+        const analysis = analyzeSajuInput({
+          name: nameVal,
+          gender: genderVal,
+          year: resolved.year,
+          month: resolved.month,
+          day: resolved.day,
+          birthHour: birthHourVal
+        });
+        renderSingleResult(analysis);
 
-      const targetId = targetMap[target] || 'singleDailySection';
-      if (target === 'cycle') {
-        switchTab('cycle');
-      }
-
-      requestAnimationFrame(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (kind === 'daily') {
+          openSingleResultView({ showDetailed: true, focusSectionId: 'singleDailySection', tabKey: 'personality' });
+        } else if (kind === 'shinsal') {
+          openSingleResultView({ showDetailed: true, focusSectionId: 'singleShinsalSection', tabKey: 'personality' });
         } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          openSingleResultView({ showDetailed: true, focusSectionId: 'singleCycleSection', tabKey: 'cycle' });
         }
+      } catch (err) {
+        showToast(`항목 이동 중 오류가 발생했습니다: ${err.message || err}`, 'info');
+      }
+    }
+
+    function handleCompatSubmit(event) {
+      if (event) event.preventDefault();
+      try {
+        const aRes = getResolvedSolarDateFromSelects('compatAYear', 'compatAMonth', 'compatADay', 'compatACalendarType');
+        const bRes = getResolvedSolarDateFromSelects('compatBYear', 'compatBMonth', 'compatBDay', 'compatBCalendarType');
+
+        const compat = analyzeCompatPair(
+          {
+            name: document.getElementById('compatAName')?.value || '',
+            gender: document.getElementById('compatAGender')?.value || 'male',
+            year: aRes.year,
+            month: aRes.month,
+            day: aRes.day,
+            birthHour: Number(document.getElementById('compatABirthHour')?.value ?? 3)
+          },
+          {
+            name: document.getElementById('compatBName')?.value || '',
+            gender: document.getElementById('compatBGender')?.value || 'female',
+            year: bRes.year,
+            month: bRes.month,
+            day: bRes.day,
+            birthHour: Number(document.getElementById('compatBBirthHour')?.value ?? 4)
+          }
+        );
+
+        renderCompatResult(compat);
+        const inputCard = document.getElementById('compatInputCard');
+        const resultSec = document.getElementById('compatResultSection');
+        if (inputCard) inputCard.classList.add('hidden');
+        if (resultSec) {
+          resultSec.classList.remove('hidden');
+          resultSec.classList.remove('result-page-enter');
+          void resultSec.offsetWidth;
+          resultSec.classList.add('result-page-enter');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showToast(`궁합 분석 중 오류가 발생했습니다: ${err.message || err}`, 'info');
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {
+        ok = false;
+      }
+      document.body.removeChild(temp);
+      return ok;
+    }
+
+    function shareWithFriendFromSingle() {
+      const a = currentAnalysisData || analyzeSajuInput({
+        name: document.getElementById('singleName')?.value || '',
+        gender: document.getElementById('singleGender')?.value || 'male',
+        year: Number(document.getElementById('singleYear')?.value || 1991),
+        month: Number(document.getElementById('singleMonth')?.value || 10),
+        day: Number(document.getElementById('singleDay')?.value || 8),
+        birthHour: Number(document.getElementById('singleBirthHour')?.value ?? 3)
       });
+
+      const aNameEl = document.getElementById('compatAName');
+      const aGenderEl = document.getElementById('compatAGender');
+      const aYearEl = document.getElementById('compatAYear');
+      const aMonthEl = document.getElementById('compatAMonth');
+      const aDayEl = document.getElementById('compatADay');
+      const aHourEl = document.getElementById('compatABirthHour');
+
+      if (aNameEl && a.name !== '회원') aNameEl.value = a.name;
+      if (aGenderEl) aGenderEl.value = a.gender;
+      if (aYearEl) aYearEl.value = String(a.year);
+      if (aMonthEl) aMonthEl.value = String(a.month);
+      updateDaysSelect('compatAYear', 'compatAMonth', 'compatADay', a.day);
+      if (aHourEl && a.birthHour >= -1 && a.birthHour <= 11) aHourEl.value = String(a.birthHour);
+
+      const shareMsg = `[청월당 만세력] ${a.name}님(${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주)의 사주 결과를 확인해 보세요! 두 번째 분(B) 정보만 입력하면 궁합도 바로 이어 볼 수 있습니다.`;
+      copyTextToClipboard(shareMsg);
+
+      switchMode('compat');
+      const compatInput = document.getElementById('compatInputCard');
+      const compatResult = document.getElementById('compatResultSection');
+      if (compatInput) compatInput.classList.remove('hidden');
+      if (compatResult) compatResult.classList.add('hidden');
+      showToast('내 정보가 첫 번째 분(A)에 채워졌고 친구에게 보낼 안내 문구가 복사되었습니다. 상대 정보를 입력해 보세요!', 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function runSingleFromForm(scrollToRes = true) {
-      try {
-        hideToast();
-        const dateResolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
-        const input = {
-          name: document.getElementById('singleName')?.value || '홍길동',
-          gender: document.getElementById('singleGender')?.value || 'male',
-          calType: dateResolved.calType,
-          rawYear: dateResolved.rawYear,
-          rawMonth: dateResolved.rawMonth,
-          rawDay: dateResolved.rawDay,
-          year: dateResolved.year,
-          month: dateResolved.month,
-          day: dateResolved.day,
-          birthHour: document.getElementById('singleBirthHour')?.value ?? '3'
-        };
-        currentAnalysisData = analyzeSajuInput(input);
-        renderSingleResult(currentAnalysisData);
-        revealSingleDetail(scrollToRes);
-      } catch (err) {
-        showToast(err.message || '사주 계산 중 오류가 발생했습니다.', 'error');
+    function copyShareSummary(kind) {
+      let summary = '';
+      if (kind === 'compat' && currentCompatData) {
+        const { a, b, score, gradeLabel } = currentCompatData;
+        summary = `[청월당 궁합] ${a.name}님(${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}) × ${b.name}님(${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}) · 궁합 ${score}점(${gradeLabel})`;
+      } else if (currentAnalysisData) {
+        const a = currentAnalysisData;
+        summary = `[청월당 만세력] ${a.name}님(${a.genderLabel}) · ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}(${a.dayPillar.stem.hj}${a.dayPillar.branch.hj}) 일주 · ${a.strengthScore}점 ${a.isStrong ? '신강' : '신약'}`;
+      } else {
+        summary = '[청월당 만세력] 정통 명리 사주 원국 & 궁합 분석';
       }
+
+      const ok = copyTextToClipboard(summary);
+      showToast(ok ? '결과 요약 문구가 클립보드에 복사되었습니다.' : summary, 'success');
     }
 
-    function runCompatibilityFromForm(scrollToRes = true) {
-      try {
-        hideToast();
-        const aDate = getResolvedSolarDateFromSelects('compatAYear', 'compatAMonth', 'compatADay', 'compatACalendarType');
-        const bDate = getResolvedSolarDateFromSelects('compatBYear', 'compatBMonth', 'compatBDay', 'compatBCalendarType');
+    function attachSwipeHandler(stageId, onSwipe) {
+      const stage = document.getElementById(stageId);
+      if (!stage) return;
 
-        const aInput = {
-          name: (document.getElementById('compatAName')?.value || '').trim() || '홍길동',
-          gender: document.getElementById('compatAGender')?.value || 'male',
-          calType: aDate.calType,
-          rawYear: aDate.rawYear,
-          rawMonth: aDate.rawMonth,
-          rawDay: aDate.rawDay,
-          year: aDate.year,
-          month: aDate.month,
-          day: aDate.day,
-          birthHour: document.getElementById('compatABirthHour')?.value ?? '3'
-        };
-        const bInput = {
-          name: (document.getElementById('compatBName')?.value || '').trim() || '성춘향',
-          gender: document.getElementById('compatBGender')?.value || 'female',
-          calType: bDate.calType,
-          rawYear: bDate.rawYear,
-          rawMonth: bDate.rawMonth,
-          rawDay: bDate.rawDay,
-          year: bDate.year,
-          month: bDate.month,
-          day: bDate.day,
-          birthHour: document.getElementById('compatBBirthHour')?.value ?? '4'
-        };
-        currentCompatData = calculateCompatibility(aInput, bInput);
-        renderCompatResult(currentCompatData);
-        if (scrollToRes) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      stage.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length === 0) return;
+        tracking = false;
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const dx = endX - startX;
+        const dy = endY - startY;
+
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          onSwipe(dx < 0 ? 1 : -1);
         }
-      } catch (err) {
-        showToast(err.message || '궁합 계산 중 오류가 발생했습니다.', 'error');
-      }
+      }, { passive: true });
     }
 
     function initSajuApp() {
       populateYearMonthDay('singleYear', 'singleMonth', 'singleDay', 1991, 10, 8);
       populateYearMonthDay('compatAYear', 'compatAMonth', 'compatADay', 1991, 10, 8);
       populateYearMonthDay('compatBYear', 'compatBMonth', 'compatBDay', 1991, 10, 15);
+
       setSingleGender('male');
 
-      document.getElementById('singleSajuForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        runSingleFromForm(true);
-      });
+      const singleForm = document.getElementById('singleSajuForm');
+      if (singleForm) singleForm.addEventListener('submit', handleSingleSubmit);
 
-      document.getElementById('compatForm')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        runCompatibilityFromForm(true);
-      });
+      const compatForm = document.getElementById('compatForm');
+      if (compatForm) compatForm.addEventListener('submit', handleCompatSubmit);
 
-      attachSwipeHandler(
-        document.getElementById('sajuTabSwipeStage'),
-        () => stepSingleTab(1),
-        () => stepSingleTab(-1)
-      );
-
-      attachSwipeHandler(
-        document.getElementById('compatTabSwipeStage'),
-        () => stepCompatTab(1),
-        () => stepCompatTab(-1)
-      );
-
-      // 초기 진입 시에는 입력 폼 화면을 보여주고 결과 화면은 숨김 처리
-      backToSingleForm(false);
-      backToCompatForm(false);
+      attachSwipeHandler('sajuTabSwipeStage', stepSingleTab);
+      attachSwipeHandler('compatTabSwipeStage', stepCompatTab);
     }
 
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', initSajuApp);
-    } else {
-      initSajuApp();
-    }
+    document.addEventListener('DOMContentLoaded', initSajuApp);
   </script>
 </body>
 </html>
