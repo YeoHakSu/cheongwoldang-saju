@@ -379,6 +379,55 @@
         </div>
       </div>
 
+      <!-- [확장 분석 A] 오행 상생·상극 & 십성 구조 + 신강/신약 지수 + 용신 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 오행 상생·상극 & 십성 대응 카드 -->
+        <div class="lg:col-span-6 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-emerald-700 rounded-full"></span>
+              오행 상생·상극 &amp; 십성 매핑
+            </h3>
+            <span class="text-[11px] text-stone-500">생(生) 순환 · 극(剋) 제어</span>
+          </div>
+          <div id="wuxingRelationGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          <p id="wuxingRelationSummary" class="text-xs text-stone-600 bg-white border border-hanji-300 rounded-xl p-3.5 leading-relaxed"></p>
+        </div>
+
+        <!-- 신강/신약 지수 & 용신 진단 카드 -->
+        <div class="lg:col-span-6 bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-royal-navy rounded-full"></span>
+              신강/신약 지수 &amp; 용신(用神)
+            </h3>
+            <span id="strengthScoreBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"></span>
+          </div>
+
+          <!-- 득령·득지·득시·득세 4요소 체크 -->
+          <div id="deukFactorsBox" class="grid grid-cols-4 gap-2 text-center"></div>
+
+          <!-- 신강/신약 8단계 위치 바 -->
+          <div id="strengthScaleBox" class="bg-white border border-hanji-300 rounded-xl p-3.5 space-y-2"></div>
+
+          <!-- 용신 풀이 박스 -->
+          <div id="yongsinBox" class="bg-white border border-amber-300/80 rounded-xl p-3.5 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- [확장 분석 B] 원국 십성(十星) 분포 요약 -->
+      <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
+            <span class="w-1.5 h-5 bg-amber-700 rounded-full"></span>
+            십성(十星) 구성 분포 및 성향
+          </h3>
+          <span class="text-xs text-stone-500">비겁 · 식상 · 재성 · 관성 · 인성</span>
+        </div>
+        <div id="sipseongSummaryGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        <p id="sipseongInsightText" class="text-xs sm:text-sm text-stone-700 bg-white border border-hanji-300 rounded-xl p-3.5 leading-relaxed"></p>
+      </div>
+
       <!-- 심층 해설 탭 -->
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 bg-hanji-200/70 rounded-xl mb-6">
@@ -431,12 +480,21 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3 class="hanja-font text-lg font-bold text-hanji-900 flex items-center gap-2">
             <span class="w-1.5 h-5 bg-indigo-900 rounded-full"></span>
-            10년 주기 대운 흐름표 (大運流年)
+            10년 주기 대운 &amp; 연운 흐름표 (大運·歲運)
           </h3>
           <span id="daeunDirectionBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800"></span>
         </div>
         <div id="daeunTimelineGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
         <p id="daeunGuideText" class="text-xs text-stone-500 mt-3 leading-relaxed"></p>
+
+        <!-- 연도별 연운(歲運) 흐름 스트립 -->
+        <div class="mt-5 pt-4 border-t border-hanji-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="hanja-font text-sm sm:text-base font-bold text-hanji-900">연도별 세운(歲運) 흐름 (2022~2031)</h4>
+            <span class="text-[11px] text-stone-500">해당 연도 천간·지지 십성</span>
+          </div>
+          <div id="yeounTimelineGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        </div>
       </div>
     </section>
 
@@ -931,11 +989,186 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 추가 기능 1·2·3 렌더링: 오늘의 운세, 신살·귀인, 10년 주기 대운표
+    // 오행 상생·상극 관계 및 십성 그룹 판별 헬퍼
+    function getElementRelationToDay(dayEl, targetEl) {
+      const order = ['wood', 'fire', 'earth', 'metal', 'water'];
+      const dIdx = order.indexOf(dayEl);
+      const tIdx = order.indexOf(targetEl);
+      if (dIdx === tIdx) return { group: '비겁', rel: '동일 오행 (나와 같은 결)', badge: '비견·겁재' };
+      if ((dIdx + 1) % 5 === tIdx) return { group: '식상', rel: '내가 생(生)하는 기운', badge: '식신·상관' };
+      if ((dIdx + 2) % 5 === tIdx) return { group: '재성', rel: '내가 극(剋)해 다스리는 기운', badge: '편재·정재' };
+      if ((dIdx + 3) % 5 === tIdx) return { group: '관성', rel: '나를 극(剋)해 다듬는 기운', badge: '편관·정관' };
+      return { group: '인성', rel: '나를 생(生)해 돕는 기운', badge: '편인·정인' };
+    }
+
+    // 추가 기능 1·2·3 및 확장 명리 분석 렌더링
     function renderAdvancedFeatures() {
-      const { name, gender, pillars } = currentAnalysisData;
+      const { name, gender, pillars, counts } = currentAnalysisData;
       const dayStem = pillars.day.stem;
       const dayBranch = pillars.day.branch;
+      const monthBranch = pillars.month.branch;
+      const hourBranch = pillars.hour ? pillars.hour.branch : null;
+
+      // [확장 A-1] 오행 상생·상극 & 십성 매핑 카드
+      const elKeys = ['wood', 'fire', 'earth', 'metal', 'water'];
+      const pctOf = (k) => Math.round((counts[k] / currentAnalysisData.totalChars) * 100);
+      document.getElementById('wuxingRelationGrid').innerHTML = elKeys.map(k => {
+        const st = ELEMENT_STYLES[k];
+        const info = getElementRelationToDay(dayStem.element, k);
+        const isSelf = k === dayStem.element;
+        return `
+          <div class="p-3 rounded-xl bg-white border ${isSelf ? 'border-amber-500 ring-1 ring-amber-400/60' : 'border-hanji-300'} space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${st.text}">${st.label}${isSelf ? ' · 나' : ''}</span>
+              <span class="text-[11px] font-semibold text-stone-600">${pctOf(k)}%</span>
+            </div>
+            <div class="text-xs font-bold text-stone-800">${info.group} <span class="text-[10px] font-normal text-stone-500">(${info.badge})</span></div>
+            <p class="text-[10px] text-stone-500 leading-tight">${info.rel}</p>
+          </div>
+        `;
+      }).join('');
+
+      const genCycleText = '목(木)→화(火)→토(土)→금(金)→수(水)→목(木) 상생으로 기운이 이어지고, 목→토→수→화→금→목 상극으로 균형을 조절합니다.';
+      document.getElementById('wuxingRelationSummary').innerHTML =
+        `<strong>${dayStem.ko}${dayStem.elKo}(${dayStem.hanja}) 일간 기준 오행 흐름:</strong> ${genCycleText}`;
+
+      // [확장 A-2] 신강·신약 지수 & 득령·득지·득시·득세 산출
+      const supportGroups = new Set(['비겁', '인성']);
+      const getSupportRatio = (b) => {
+        if (!b) return 0;
+        const g = getElementRelationToDay(dayStem.element, b.element).group;
+        return supportGroups.has(g) ? 1 : 0;
+      };
+
+      const deukRyeong = supportGroups.has(getElementRelationToDay(dayStem.element, monthBranch.element).group); // 득령(월지)
+      const deukJi = supportGroups.has(getElementRelationToDay(dayStem.element, dayBranch.element).group);       // 득지(일지)
+      const deukSi = hourBranch ? supportGroups.has(getElementRelationToDay(dayStem.element, hourBranch.element).group) : false; // 득시(시지)
+
+      let supportScore = 0;
+      [pillars.year.stem, pillars.month.stem, dayStem, pillars.year.branch, pillars.month.branch, pillars.day.branch].forEach(c => {
+        const g = getElementRelationToDay(dayStem.element, c.element).group;
+        if (g === '비겁') supportScore += 15;
+        else if (g === '인성') supportScore += 14;
+        else if (g === '식상') supportScore -= 11;
+        else if (g === '재성') supportScore -= 12;
+        else if (g === '관성') supportScore -= 12;
+      });
+      if (pillars.hour) {
+        [pillars.hour.stem, pillars.hour.branch].forEach(c => {
+          const g = getElementRelationToDay(dayStem.element, c.element).group;
+          if (g === '비겁') supportScore += 12;
+          else if (g === '인성') supportScore += 11;
+          else supportScore -= 9;
+        });
+      }
+      if (deukRyeong) supportScore += 16;
+
+      const strengthIndex = Math.max(8, Math.min(96, 50 + supportScore));
+      const deukSe = strengthIndex >= 52; // 득세(원국 전체 아군 기운 우세 여부)
+
+      const stages8 = [
+        { label: '극약', min: 0, max: 16 },
+        { label: '태약', min: 16, max: 28 },
+        { label: '신약', min: 28, max: 42 },
+        { label: '중화신약', min: 42, max: 50 },
+        { label: '중화신강', min: 50, max: 60 },
+        { label: '신강', min: 60, max: 74 },
+        { label: '태강', min: 74, max: 86 },
+        { label: '극왕', min: 86, max: 101 }
+      ];
+      const currentStageObj = stages8.find(s => strengthIndex >= s.min && strengthIndex < s.max) || stages8[4];
+      const isStrong = strengthIndex >= 50;
+
+      document.getElementById('strengthScoreBadge').textContent = `${currentStageObj.label} · ${strengthIndex}점`;
+
+      const factorBadge = (title, ok, sub) => `
+        <div class="p-2 rounded-xl border ${ok ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-hanji-300'}">
+          <div class="text-[11px] font-bold text-stone-800">${title}</div>
+          <div class="text-xs font-extrabold mt-0.5 ${ok ? 'text-emerald-700' : 'text-rose-600'}">${ok ? '● 해당' : '○ 미해당'}</div>
+          <div class="text-[10px] text-stone-500 mt-0.5">${sub}</div>
+        </div>
+      `;
+      document.getElementById('deukFactorsBox').innerHTML =
+        factorBadge('득령(得令)', deukRyeong, '월지 기운') +
+        factorBadge('득지(得地)', deukJi, '일지 뿌리') +
+        factorBadge('득시(得時)', deukSi, hourBranch ? '시지 기운' : '시간 미상') +
+        factorBadge('득세(得勢)', deukSe, '원국 세력');
+
+      document.getElementById('strengthScaleBox').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-stone-800">${name}님은 <strong class="text-amber-800">${currentStageObj.label}</strong> 성향입니다.</span>
+          <span class="text-[11px] text-stone-500">신강/신약 지수 ${strengthIndex}/100</span>
+        </div>
+        <div class="w-full h-2.5 bg-hanji-200 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-indigo-700 via-amber-500 to-rose-600 rounded-full" style="width:${strengthIndex}%"></div>
+        </div>
+        <div class="grid grid-cols-4 sm:grid-cols-8 gap-1 text-[10px] text-center pt-0.5">
+          ${stages8.map(s => `<span class="py-0.5 rounded ${s.label === currentStageObj.label ? 'bg-royal-navy text-amber-200 font-bold' : 'text-stone-500'}">${s.label}</span>`).join('')}
+        </div>
+      `;
+
+      // [확장 A-3] 용신(억부용신 + 조후/균형 포인트) 산출
+      const elOrder = ['wood', 'fire', 'earth', 'metal', 'water'];
+      const dIdx = elOrder.indexOf(dayStem.element);
+      let yongsinKey, yongsinType, yongsinReason;
+      if (isStrong) {
+        // 신강할 때는 설기(식상)나 극제(관성·재성)를 살피되, 계절 조후를 함께 고려
+        const minEl = elKeys.reduce((a, b) => counts[a] < counts[b] ? a : b);
+        const siKey = elOrder[(dIdx + 1) % 5];
+        const gwanKey = elOrder[(dIdx + 3) % 5];
+        yongsinKey = counts[siKey] <= counts[gwanKey] ? siKey : gwanKey;
+        yongsinType = '억부·설기용신';
+        yongsinReason = `원국 내 ${dayStem.ko}${dayStem.elKo} 기운이 충분히 자리 잡고 있어, 기운을 자연스럽게 흘려보내거나 다듬어 주는 ${ELEMENT_STYLES[yongsinKey].label} 기운이 균형을 잡아줍니다. (부족한 ${ELEMENT_STYLES[minEl].label} 활용도 유리)`;
+      } else {
+        // 신약할 때는 나를 돕는 인성 또는 비겁을 용신으로 삼아 뿌리와 힘을 보강
+        const inKey = elOrder[(dIdx + 4) % 5];
+        const biKey = dayStem.element;
+        yongsinKey = counts[inKey] >= counts[biKey] ? biKey : inKey;
+        yongsinType = '억부·부조용신';
+        yongsinReason = `내 일간 ${dayStem.ko}${dayStem.elKo}의 중심 힘을 탄탄하게 받쳐주는 ${ELEMENT_STYLES[yongsinKey].label} 기운을 가까이 두면 결단력과 지속력이 크게 살아납니다.`;
+      }
+      const ySt = ELEMENT_STYLES[yongsinKey];
+      document.getElementById('yongsinBox').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-900">핵심 용신: <strong class="${ySt.text} text-sm">${ySt.label} (${yongsinType})</strong></span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">균형 처방</span>
+        </div>
+        <p class="text-xs text-stone-700 leading-relaxed">${yongsinReason}</p>
+      `;
+
+      // [확장 B] 원국 십성(5그룹) 분포 및 성향 해설
+      const allChars = [pillars.year.stem, pillars.year.branch, pillars.month.stem, pillars.month.branch, pillars.day.stem, pillars.day.branch];
+      if (pillars.hour) allChars.push(pillars.hour.stem, pillars.hour.branch);
+
+      const groupCounts = { '비겁': 0, '식상': 0, '재성': 0, '관성': 0, '인성': 0 };
+      allChars.forEach(c => {
+        const g = getElementRelationToDay(dayStem.element, c.element).group;
+        groupCounts[g]++;
+      });
+
+      const groupMeta = [
+        { key: '비겁', sub: '자아·독립심', tip: '주체성과 경쟁력' },
+        { key: '식상', sub: '표현·재능', tip: '창의력·활동력' },
+        { key: '재성', sub: '재물·현실감', tip: '결과물·실속 관리' },
+        { key: '관성', sub: '책임·명예', tip: '질서·직장/리더십' },
+        { key: '인성', sub: '학문·수용력', tip: '지혜·보호·회복력' }
+      ];
+      document.getElementById('sipseongSummaryGrid').innerHTML = groupMeta.map(gm => `
+        <div class="p-3 rounded-xl bg-white border border-hanji-300 text-center">
+          <div class="text-xs font-bold text-stone-800">${gm.key} <span class="text-amber-700">${groupCounts[gm.key]}자</span></div>
+          <div class="text-[11px] font-semibold text-stone-600 mt-0.5">${gm.sub}</div>
+          <div class="text-[10px] text-stone-400 mt-0.5">${gm.tip}</div>
+        </div>
+      `).join('');
+
+      const topGroup = Object.keys(groupCounts).reduce((a, b) => groupCounts[a] >= groupCounts[b] ? a : b);
+      const zeroGroups = Object.keys(groupCounts).filter(k => groupCounts[k] === 0);
+      document.getElementById('sipseongInsightText').innerHTML =
+        `원국에서 가장 두드러진 십성 축은 <strong>${topGroup}(${groupCounts[topGroup]}자)</strong>이며, ${
+          zeroGroups.length > 0
+            ? `원국에 직접 드러나지 않은 <strong>${zeroGroups.join('·')}</strong> 기운은 대운·세운이나 일상 습관으로 보완해 쓰면 좋습니다.`
+            : '오행과 십성 기운이 고르게 포진해 다양한 상황에 유연하게 대응할 수 있습니다.'
+        }`;
 
       // 1. 오늘의 일진 운세 계산
       const now = new Date();
@@ -1074,6 +1307,26 @@
       document.getElementById('daeunTimelineGrid').innerHTML = daeunHTML;
       document.getElementById('daeunGuideText').textContent =
         `* 월주(${pillars.month.stem.ko}${pillars.month.branch.ko})를 기준으로 10년마다 바뀌는 인생의 큰 계절(대운) 흐름입니다. 각 시기의 십성 기운을 참고해 학업·커리어·재물 계획을 세워보세요.`;
+
+      // 4. 연도별 세운(歲運) 흐름표 (2022~2031)
+      let yeounHTML = '';
+      for (let y = 2022; y <= 2031; y++) {
+        const ySaju = calculateSaju(y, 6, 15, 'unknown');
+        const yStem = ySaju.year.stem;
+        const yBranch = ySaju.year.branch;
+        const ySt = ELEMENT_STYLES[yStem.element];
+        const isCurrentYear = y === now.getFullYear();
+        yeounHTML += `
+          <div class="p-2.5 rounded-xl border ${isCurrentYear ? 'bg-amber-50/90 border-amber-500 ring-1 ring-amber-400/50' : 'bg-white border-hanji-300'} flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-stone-800">${y}년${isCurrentYear ? ' · 올해' : ''}</div>
+              <div class="text-[11px] text-stone-500">${getTenGod(dayStem, yStem)}·${getTenGod(dayStem, yBranch)}</div>
+            </div>
+            <span class="px-2 py-1 rounded-lg ${ySt.bg} text-white hanja-font text-xs font-bold">${yStem.hanja}${yBranch.hanja}</span>
+          </div>
+        `;
+      }
+      document.getElementById('yeounTimelineGrid').innerHTML = yeounHTML;
     }
 
     function switchTab(tabKey) {
