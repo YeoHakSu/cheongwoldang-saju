@@ -574,30 +574,6 @@
           <!-- 5. 10년 주기 대운 · 세운 흐름 -->
           <div id="singleCycleSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">하루의 결을 읽는 데일리 가이드</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  오늘의 일진 운세 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(今日日辰)</span>
-                </h3>
-              </div>
-              <div id="dailyFortuneBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
-            </div>
-
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">원국 속 특별한 기운과 귀인</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  신살 · 귀인 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(神煞·貴人)</span>
-                </h3>
-              </div>
-              <div id="shinsalBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
-            </div>
-          </div>
-
-          <!-- 5. 10년 주기 대운 · 세운 흐름 -->
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-            <div class="mb-4 pb-3 border-b border-hanji-200/80">
               <span class="section-heading-kicker block">시간의 물결 위에서 만나는 계절</span>
               <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
                 <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
@@ -615,7 +591,7 @@
     <!-- 2. 사주 궁합 모드 -->
     <!-- ===================================================================== -->
     <section id="compatModeSection" class="hidden space-y-8">
-      <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+      <div id="compatInputCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
         <div class="pb-4 mb-5 border-b border-hanji-200 text-center">
           <span class="section-heading-kicker block">COMPATIBILITY ANALYSIS</span>
           <h2 class="section-heading-title text-xl sm:text-2xl mt-0.5">두 사람의 사주 궁합 보기</h2>
@@ -779,10 +755,16 @@
               <h3 id="compatHeadline" class="text-xl sm:text-2xl font-bold text-white"></h3>
               <p id="compatSubline" class="text-xs sm:text-sm text-hanji-200/85 mt-1.5"></p>
             </div>
-            <button type="button" onclick="copyShareSummary('compat')"
-              class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
-              궁합 요약 복사
-            </button>
+            <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+              <button type="button" onclick="backToCompatForm()"
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/35 text-xs font-bold transition cursor-pointer">
+                &larr; 다시 입력하기
+              </button>
+              <button type="button" onclick="copyShareSummary('compat')"
+                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
+                궁합 요약 복사
+              </button>
+            </div>
           </div>
         </div>
 
@@ -791,6 +773,9 @@
           <div id="compatAPillarCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow"></div>
           <div id="compatBPillarCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-6 card-shadow"></div>
         </div>
+
+        <!-- 두 사람의 핵심 기운 비교 & 오행 밸런스 요약 -->
+        <div id="compatMatchHighlightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
         <!-- 궁합 심층 분석 10탭 -->
         <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4">
@@ -987,6 +972,8 @@
 
       if (!isCompat) {
         backToSingleForm(false);
+      } else {
+        backToCompatForm(false);
       }
 
       if (navSingle) {
@@ -1001,8 +988,7 @@
       }
 
       if (isCompat) {
-        const compatResSec = document.getElementById('compatResultSection');
-        if (compatResSec) compatResSec.classList.add('hidden');
+        backToCompatForm(false);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1977,8 +1963,19 @@
     }
 
     function renderCompatResult(compatRes) {
+      const inputCard = document.getElementById('compatInputCard');
       const sec = document.getElementById('compatResultSection');
-      if (sec) sec.classList.remove('hidden');
+      if (inputCard) {
+        inputCard.classList.add('hidden');
+        inputCard.style.setProperty('display', 'none', 'important');
+      }
+      if (sec) {
+        sec.classList.remove('hidden');
+        sec.style.setProperty('display', 'block', 'important');
+        sec.classList.remove('result-page-enter');
+        void sec.offsetWidth;
+        sec.classList.add('result-page-enter');
+      }
 
       const badge = document.getElementById('compatBadge');
       const headline = document.getElementById('compatHeadline');
@@ -1996,6 +1993,86 @@
       const bCard = document.getElementById('compatBPillarCard');
       if (aCard) aCard.innerHTML = buildMiniPillarCardHtml(compatRes.a, '첫 번째 분 (A)', 'bg-royal-navy text-amber-200');
       if (bCard) bCard.innerHTML = buildMiniPillarCardHtml(compatRes.b, '두 번째 분 (B)', 'bg-amber-600 text-white');
+
+      const highlightsGrid = document.getElementById('compatMatchHighlightsGrid');
+      if (highlightsGrid) {
+        const aDayMeta = ELEMENT_META[compatRes.a.dayPillar.stem.element] || ELEMENT_META.earth;
+        const bDayMeta = ELEMENT_META[compatRes.b.dayPillar.stem.element] || ELEMENT_META.earth;
+        const aIlji = `${compatRes.a.dayPillar.branch.ko}${compatRes.a.dayPillar.branch.hj}`;
+        const bIlji = `${compatRes.b.dayPillar.branch.ko}${compatRes.b.dayPillar.branch.hj}`;
+        const aYongMeta = ELEMENT_META[compatRes.a.yongsinEl] || ELEMENT_META.wood;
+        const bYongMeta = ELEMENT_META[compatRes.b.yongsinEl] || ELEMENT_META.water;
+
+        const elementRows = ELEMENT_ORDER.map(elKey => {
+          const m = ELEMENT_META[elKey];
+          const aPct = compatRes.a.elementPercents[elKey] || 0;
+          const bPct = compatRes.b.elementPercents[elKey] || 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] text-stone-700">
+                <span class="font-bold">${m.name}(${m.hanja})</span>
+                <span class="text-stone-500">A ${aPct}% · B ${bPct}%</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 h-2">
+                <div class="bg-hanji-200/80 rounded-full overflow-hidden flex justify-end">
+                  <div class="${m.barClass} h-full rounded-full" style="width: ${aPct}%"></div>
+                </div>
+                <div class="bg-hanji-200/80 rounded-full overflow-hidden">
+                  <div class="${m.barClass} h-full rounded-full" style="width: ${bPct}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        highlightsGrid.innerHTML = `
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
+            <div>
+              <span class="section-heading-kicker block">DAY PILLAR &amp; ILJI</span>
+              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">일간 · 일지 호흡 포인트</h4>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm text-stone-700">
+              <div class="p-3 rounded-xl bg-white border border-hanji-200">
+                <span class="text-[11px] font-bold text-amber-900 block">천간·일지 조합</span>
+                <p class="font-semibold text-royal-navy mt-0.5">
+                  ${compatRes.a.input.name}(${aDayMeta.name}·${aIlji}) ↔ ${compatRes.b.input.name}(${bDayMeta.name}·${bIlji})
+                </p>
+              </div>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                ${compatRes.stemRelationDesc}
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
+            <div>
+              <span class="section-heading-kicker block">FIVE ELEMENTS BALANCE</span>
+              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">두 분의 오행 기운 비교</h4>
+            </div>
+            <div class="bg-white p-3 rounded-xl border border-hanji-200 space-y-2">
+              ${elementRows}
+            </div>
+          </div>
+
+          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 card-shadow flex flex-col justify-between space-y-3">
+            <div>
+              <span class="section-heading-kicker block">HARMONY &amp; YONGSIN</span>
+              <h4 class="section-heading-title text-base sm:text-lg mt-0.5">서로에게 힘이 되는 개운 팁</h4>
+            </div>
+            <div class="space-y-2.5 text-xs sm:text-sm text-stone-700">
+              <div class="p-3 rounded-xl bg-white border border-amber-200">
+                <span class="text-[11px] font-bold text-amber-800 block">상호 보완 용신</span>
+                <p class="font-semibold text-royal-navy mt-0.5">
+                  ${compatRes.a.input.name} 용신 ${aYongMeta.name}(${aYongMeta.hanja}) · ${compatRes.b.input.name} 용신 ${bYongMeta.name}(${bYongMeta.hanja})
+                </p>
+              </div>
+              <p class="text-xs text-stone-600 leading-relaxed">
+                ${compatRes.yongsinBonusText} 함께하는 공간이나 약속에서는 ${aYongMeta.item.split('·')[0]}·${bYongMeta.item.split('·')[0]}처럼 기분 좋은 환경을 더해 보세요.
+              </p>
+            </div>
+          </div>
+        `;
+      }
 
       switchCompatTab(activeCompatTabKey || 'personality');
     }
@@ -2276,6 +2353,65 @@
     // =========================================================================
     // 폼 제출 및 초기 실행
     // =========================================================================
+    function revealSingleDetail(shouldScroll = true) {
+      const inputCard = document.getElementById('singleInputCard');
+      const resultSec = document.getElementById('singleResultSection');
+      const detailEl = document.getElementById('singleDetailedSections');
+
+      if (inputCard) {
+        inputCard.classList.add('hidden');
+        inputCard.style.setProperty('display', 'none', 'important');
+      }
+      if (resultSec) {
+        resultSec.classList.remove('hidden');
+        resultSec.style.setProperty('display', 'block', 'important');
+        resultSec.classList.remove('result-page-enter');
+        void resultSec.offsetWidth;
+        resultSec.classList.add('result-page-enter');
+      }
+      if (detailEl) {
+        detailEl.classList.remove('hidden');
+        detailEl.style.setProperty('display', 'block', 'important');
+      }
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function backToSingleForm(shouldScroll = true) {
+      const inputCard = document.getElementById('singleInputCard');
+      const resultSec = document.getElementById('singleResultSection');
+
+      if (inputCard) {
+        inputCard.classList.remove('hidden');
+        inputCard.style.setProperty('display', 'block', 'important');
+      }
+      if (resultSec) {
+        resultSec.classList.add('hidden');
+        resultSec.style.setProperty('display', 'none', 'important');
+      }
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function backToCompatForm(shouldScroll = true) {
+      const inputCard = document.getElementById('compatInputCard');
+      const resultSec = document.getElementById('compatResultSection');
+
+      if (inputCard) {
+        inputCard.classList.remove('hidden');
+        inputCard.style.setProperty('display', 'block', 'important');
+      }
+      if (resultSec) {
+        resultSec.classList.add('hidden');
+        resultSec.style.setProperty('display', 'none', 'important');
+      }
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
     function openSingleFromHighlight(target = 'daily') {
       runSingleFromForm(false);
 
@@ -2298,46 +2434,6 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
-    }
-
-    function backToSingleForm(shouldScroll = true) {
-      const inputCard = document.getElementById('singleInputCard');
-      const resultSec = document.getElementById('singleResultSection');
-      if (inputCard) {
-        inputCard.classList.remove('hidden');
-        inputCard.style.setProperty('display', 'block', 'important');
-      }
-      if (resultSec) {
-        resultSec.classList.add('hidden');
-        resultSec.style.setProperty('display', 'none', 'important');
-      }
-      if (shouldScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    function revealSingleDetail(shouldScroll = true) {
-      const inputCard = document.getElementById('singleInputCard');
-      const resultSec = document.getElementById('singleResultSection');
-      const detailEl = document.getElementById('singleDetailedSections');
-      if (inputCard) {
-        inputCard.classList.add('hidden');
-        inputCard.style.setProperty('display', 'none', 'important');
-      }
-      if (resultSec) {
-        resultSec.classList.remove('hidden');
-        resultSec.style.setProperty('display', 'block', 'important');
-        resultSec.classList.remove('result-page-enter');
-        void resultSec.offsetWidth;
-        resultSec.classList.add('result-page-enter');
-      }
-      if (detailEl) {
-        detailEl.classList.remove('hidden');
-        detailEl.style.setProperty('display', 'block', 'important');
-      }
-      if (shouldScroll) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
     }
 
     function runSingleFromForm(scrollToRes = true) {
@@ -2371,7 +2467,7 @@
         const bDate = getResolvedSolarDateFromSelects('compatBYear', 'compatBMonth', 'compatBDay', 'compatBCalendarType');
 
         const aInput = {
-          name: document.getElementById('compatAName')?.value || 'A님',
+          name: (document.getElementById('compatAName')?.value || '').trim() || '홍길동',
           gender: document.getElementById('compatAGender')?.value || 'male',
           calType: aDate.calType,
           rawYear: aDate.rawYear,
@@ -2383,7 +2479,7 @@
           birthHour: document.getElementById('compatABirthHour')?.value ?? '3'
         };
         const bInput = {
-          name: document.getElementById('compatBName')?.value || 'B님',
+          name: (document.getElementById('compatBName')?.value || '').trim() || '성춘향',
           gender: document.getElementById('compatBGender')?.value || 'female',
           calType: bDate.calType,
           rawYear: bDate.rawYear,
@@ -2397,7 +2493,7 @@
         currentCompatData = calculateCompatibility(aInput, bInput);
         renderCompatResult(currentCompatData);
         if (scrollToRes) {
-          document.getElementById('compatResultSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       } catch (err) {
         showToast(err.message || '궁합 계산 중 오류가 발생했습니다.', 'error');
@@ -2434,6 +2530,7 @@
 
       // 초기 진입 시에는 입력 폼 화면을 보여주고 결과 화면은 숨김 처리
       backToSingleForm(false);
+      backToCompatForm(false);
     }
 
     if (document.readyState === 'loading') {
