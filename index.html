@@ -149,7 +149,7 @@
           <span class="font-myeongri font-bold text-base sm:text-lg tracking-wide text-amber-100 group-hover:text-amber-300 transition">
             청월당 만세력
           </span>
-          <span class="hidden md:inline-block ml-2 text-xs text-amber-300/80">정통 명리 · 사주 원국 & 궁합</span>
+          <span class="hidden md:inline-block ml-2 text-xs text-amber-300/80">정통 명리 · 사주 원국 &amp; 궁합</span>
         </div>
       </button>
 
@@ -166,7 +166,7 @@
     </div>
   </header>
 
-  <!-- 안내 메시지 배너 (alert 대체) -->
+  <!-- 안내 메시지 배너 -->
   <div id="toastBanner" class="hidden max-w-4xl w-full mx-auto px-4 pt-4">
     <div id="toastInner" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3">
       <span id="toastText"></span>
@@ -183,58 +183,86 @@
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-hanji-200">
           <div>
-            <span class="section-heading-kicker block">정통 명리 원국 산출</span>
-            <h1 class="section-heading-title text-xl sm:text-2xl mt-0.5">생년월일시로 보는 나의 사주팔자</h1>
+            <span class="section-heading-kicker block">MANSERYEOK SYSTEM</span>
+            <h1 class="section-heading-title text-xl sm:text-2xl mt-0.5">사주팔자 명식 조회</h1>
           </div>
-          <p class="text-xs text-stone-500">양력 기준 만세력 산출 · 시간 미상 선택 가능</p>
+          <p class="text-xs text-stone-500">태어난 생년월일시를 입력하시면 타고난 사주 원국과 오행의 기운을 분석해 드립니다.</p>
         </div>
 
-        <form id="singleSajuForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div>
-            <label for="singleName" class="block text-xs font-bold text-stone-700 mb-1.5">이름 (선택)</label>
-            <input id="singleName" type="text" value="의뢰인" placeholder="예: 홍길동"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+        <form id="singleSajuForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="singleName" class="block text-xs font-bold text-stone-700 mb-1.5">이름 (선택사항)</label>
+              <input id="singleName" type="text" value="" placeholder="홍길동" autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div>
+              <span class="block text-xs font-bold text-stone-700 mb-1.5">성별 *</span>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="singleGenderMaleBtn" onclick="setSingleGender('male')"
+                  class="py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer">
+                  남성 (乾命)
+                </button>
+                <button type="button" id="singleGenderFemaleBtn" onclick="setSingleGender('female')"
+                  class="py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer">
+                  여성 (坤命)
+                </button>
+              </div>
+              <input id="singleGender" type="hidden" value="male" />
+            </div>
           </div>
 
-          <div>
-            <label for="singleGender" class="block text-xs font-bold text-stone-700 mb-1.5">성별</label>
-            <select id="singleGender"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
-              <option value="female" selected>여성 (坤命)</option>
-              <option value="male">남성 (乾命)</option>
-            </select>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-7">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-stone-700">생년월일 *</span>
+                <div class="flex items-center gap-3 text-xs">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-stone-700 font-medium">
+                    <input type="radio" name="singleCalendarType" value="solar" checked onchange="onCalendarTypeChange('single')" class="accent-amber-600" />
+                    <span>양력 (陽曆)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-stone-700 font-medium">
+                    <input type="radio" name="singleCalendarType" value="lunar" onchange="onCalendarTypeChange('single')" class="accent-amber-600" />
+                    <span>음력 (陰曆)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <select id="singleYear" aria-label="태어난 연도" onchange="updateDaysSelect('singleYear', 'singleMonth', 'singleDay')"
+                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                <select id="singleMonth" aria-label="태어난 월" onchange="updateDaysSelect('singleYear', 'singleMonth', 'singleDay')"
+                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                <select id="singleDay" aria-label="태어난 일"
+                  class="w-full px-3 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5">
+              <label for="singleBirthHour" class="block text-xs font-bold text-stone-700 mb-1.5">태어난 시간 (12시진)</label>
+              <select id="singleBirthHour"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
+                <option value="-1">시간 모름 (삼주 분석)</option>
+                <option value="0">자시 (子時) · 23:30 ~ 01:29</option>
+                <option value="1">축시 (丑時) · 01:30 ~ 03:29</option>
+                <option value="2">인시 (寅時) · 03:30 ~ 05:29</option>
+                <option value="3" selected>묘시 (卯時) · 05:30 ~ 07:29</option>
+                <option value="4">진시 (辰時) · 07:30 ~ 09:29</option>
+                <option value="5">사시 (巳時) · 09:30 ~ 11:29</option>
+                <option value="6">오시 (午時) · 11:30 ~ 13:29</option>
+                <option value="7">미시 (未時) · 13:30 ~ 15:29</option>
+                <option value="8">신시 (申時) · 15:30 ~ 17:29</option>
+                <option value="9">유시 (酉時) · 17:30 ~ 19:29</option>
+                <option value="10">술시 (戌時) · 19:30 ~ 21:29</option>
+                <option value="11">해시 (亥時) · 21:30 ~ 23:29</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label for="singleBirthDate" class="block text-xs font-bold text-stone-700 mb-1.5">생년월일 (양력)</label>
-            <input id="singleBirthDate" type="date" value="1991-10-08" required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
-          </div>
-
-          <div>
-            <label for="singleBirthHour" class="block text-xs font-bold text-stone-700 mb-1.5">태어난 시(時)</label>
-            <select id="singleBirthHour"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
-              <option value="-1">시간 모름 (삼주 분석)</option>
-              <option value="0">자시 (子時 · 23:30~01:29)</option>
-              <option value="1">축시 (丑時 · 01:30~03:29)</option>
-              <option value="2">인시 (寅時 · 03:30~05:29)</option>
-              <option value="3" selected>묘시 (卯時 · 05:30~07:29)</option>
-              <option value="4">진시 (辰時 · 07:30~09:29)</option>
-              <option value="5">사시 (巳時 · 09:30~11:29)</option>
-              <option value="6">오시 (午時 · 11:30~13:29)</option>
-              <option value="7">미시 (未時 · 13:30~15:29)</option>
-              <option value="8">신시 (申時 · 15:30~17:29)</option>
-              <option value="9">유시 (酉時 · 17:30~19:29)</option>
-              <option value="10">술시 (戌時 · 19:30~21:29)</option>
-              <option value="11">해시 (亥時 · 21:30~23:29)</option>
-            </select>
-          </div>
-
-          <div class="sm:col-span-2 lg:col-span-1 flex items-end">
+          <div class="pt-1">
             <button type="submit"
-              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
-              사주 풀이 보기
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
+              運 사주 풀이 보기
             </button>
           </div>
         </form>
@@ -262,20 +290,20 @@
         </div>
       </div>
 
-      <!-- 개인 사주 결과 전체 영역 (사주 풀이 보기 전에는 숨김) -->
+      <!-- 개인 사주 결과 전체 영역 -->
       <div id="singleResultSection" class="hidden space-y-8">
         <!-- 요약 헤더 -->
         <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/35 card-shadow">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span id="resultTitleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
-                의뢰인님(여성) 사주 원국
+                홍길동님(남성) 사주 원국
               </span>
               <h2 id="resultHeadline" class="text-xl sm:text-2xl font-bold text-white">
                 생명의 기운을 품은 단정한 원국
               </h2>
               <p id="resultSubline" class="text-xs sm:text-sm text-hanji-200/85 mt-1.5">
-                양력 1992년 5월 18일 · 진시(辰時) 기준 명리 분석
+                양력 1991년 10월 8일 · 묘시(卯時) 기준 명리 분석
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -289,7 +317,7 @@
 
         <!-- 사주 풀이 보기 버튼 클릭 시 펼쳐지는 상세 분석 영역 -->
         <div id="singleDetailedSections" class="hidden space-y-8">
-          <!-- 1. 사주 원국표 (5열: 구분 / 시주 / 일주 / 월주 / 연주) -->
+          <!-- 1. 사주 원국표 (5열 세로형 기둥 구조: 구분 / 시주 / 일주 / 월주 / 연주) -->
           <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
               <span class="section-heading-kicker block">하늘과 땅의 네 기둥</span>
@@ -354,7 +382,7 @@
             </div>
           </div>
 
-          <!-- 2. 오행 분포 & 오행 상생·상극 -->
+          <!-- 2. 오행 분포 & 오행 상생·상극 (세로 1열 배열) -->
           <div class="space-y-6">
             <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
               <div class="mb-4 pb-3 border-b border-hanji-200/80">
@@ -380,7 +408,7 @@
             </div>
           </div>
 
-          <!-- 3. 신강/신약 지수 & 용신 + 십성 분포 -->
+          <!-- 3. 신강/신약 지수 & 용신 + 십성 분포 (세로 1열 배열) -->
           <div class="space-y-6">
             <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
               <div class="pb-3 mb-4 border-b border-hanji-200/80">
@@ -409,7 +437,7 @@
             </div>
           </div>
 
-          <!-- 4. 오늘의 일진 운세 & 신살·귀인 분석 -->
+          <!-- 4. 오늘의 일진 운세 & 신살·귀인 분석 (세로 1열 배열) -->
           <div class="space-y-6">
             <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
               <div class="mb-4 pb-3 border-b border-hanji-200/80">
@@ -500,9 +528,7 @@
               </button>
             </div>
 
-            <!-- 카드 스테이지: 폰은 상단 흔들림 스와이프 표시 + 터치 스와이프 슬라이드, PC는 좌우 클릭 화살표 -->
             <div id="sajuTabSwipeStage" class="relative bg-white border border-hanji-300 rounded-2xl p-5 sm:px-16 sm:py-7 min-h-[300px] leading-relaxed text-stone-700 text-sm sm:text-base overflow-hidden">
-              <!-- 폰 전용 상단 흔들림 스와이프 안내 바 -->
               <div class="sm:hidden flex items-center justify-between mb-3.5 pb-2.5 border-b border-hanji-200/90 text-xs text-stone-500 select-none">
                 <span id="mobileSlideIndicator" class="font-bold text-royal-navy bg-hanji-100 border border-hanji-300 px-2.5 py-0.5 rounded-full">
                   1 / 10
@@ -514,7 +540,6 @@
                 </span>
               </div>
 
-              <!-- PC 전용 좌우 클릭 화살표 -->
               <button type="button" onclick="stepSingleTab(-1)" aria-label="이전 풀이"
                 class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-hanji-100 hover:bg-amber-100 text-royal-navy border border-hanji-300 hover:border-amber-400 shadow-sm transition absolute left-3.5 top-1/2 -translate-y-1/2 z-10 cursor-pointer">
                 <span class="text-lg font-bold leading-none">&lsaquo;</span>
@@ -536,114 +561,153 @@
     <!-- ===================================================================== -->
     <section id="compatModeSection" class="hidden space-y-8">
       <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="pb-4 mb-5 border-b border-hanji-200">
-          <span class="section-heading-kicker block">두 원국의 호흡과 인연 결</span>
-          <h2 class="section-heading-title text-xl sm:text-2xl mt-0.5">정통 사주 궁합 분석</h2>
+        <div class="pb-4 mb-5 border-b border-hanji-200 text-center">
+          <span class="section-heading-kicker block">COMPATIBILITY ANALYSIS</span>
+          <h2 class="section-heading-title text-xl sm:text-2xl mt-0.5">두 사람의 사주 궁합 보기</h2>
+          <p class="text-xs text-stone-500 mt-1">두 분의 생년월일과 성별을 입력하시면 일간·일지 조화와 궁합 점수를 분석해 드립니다.</p>
         </div>
 
-        <form id="compatForm" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- 첫 번째 분 (A) -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-200 space-y-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-royal-navy text-amber-200">첫 번째 분 (A)</span>
-              <span class="text-xs text-stone-400">양력 기준</span>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="compatAName" class="block text-xs font-bold text-stone-700 mb-1">이름</label>
-                <input id="compatAName" type="text" value="A님"
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+        <form id="compatForm" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- 첫 번째 분 (A) · 기본값 1991년 10월 8일 묘시 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-200 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-royal-navy text-amber-200">첫 번째 분 (A)</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900">기준 명식</span>
               </div>
-              <div>
-                <label for="compatAGender" class="block text-xs font-bold text-stone-700 mb-1">성별</label>
-                <select id="compatAGender"
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
-                  <option value="female" selected>여성</option>
-                  <option value="male">남성</option>
-                </select>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="compatAName" class="block text-xs font-bold text-stone-700 mb-1">이름 (선택)</label>
+                  <input id="compatAName" type="text" value="" placeholder="예: 홍길동" autocomplete="off"
+                    class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="compatAGender" class="block text-xs font-bold text-stone-700 mb-1">성별</label>
+                  <select id="compatAGender"
+                    class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
+                    <option value="male" selected>남성 (乾命)</option>
+                    <option value="female">여성 (坤命)</option>
+                  </select>
+                </div>
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
+
               <div>
-                <label for="compatABirthDate" class="block text-xs font-bold text-stone-700 mb-1">생년월일</label>
-                <input id="compatABirthDate" type="date" value="1991-10-08" required
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-stone-700">생년월일</span>
+                  <div class="flex items-center gap-2.5 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer text-stone-700">
+                      <input type="radio" name="compatACalendarType" value="solar" checked onchange="onCalendarTypeChange('compatA')" class="accent-amber-600" />
+                      <span>양력</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer text-stone-700">
+                      <input type="radio" name="compatACalendarType" value="lunar" onchange="onCalendarTypeChange('compatA')" class="accent-amber-600" />
+                      <span>음력</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="compatAYear" aria-label="첫 번째 분 연도" onchange="updateDaysSelect('compatAYear', 'compatAMonth', 'compatADay')"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                  <select id="compatAMonth" aria-label="첫 번째 분 월" onchange="updateDaysSelect('compatAYear', 'compatAMonth', 'compatADay')"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                  <select id="compatADay" aria-label="첫 번째 분 일"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                </div>
               </div>
+
               <div>
-                <label for="compatABirthHour" class="block text-xs font-bold text-stone-700 mb-1">태어난 시</label>
+                <label for="compatABirthHour" class="block text-xs font-bold text-stone-700 mb-1">태어난 시간</label>
                 <select id="compatABirthHour"
                   class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
                   <option value="-1">시간 모름</option>
-                  <option value="0">자시 (23:30~01:29)</option>
-                  <option value="1">축시 (01:30~03:29)</option>
-                  <option value="2">인시 (03:30~05:29)</option>
-                  <option value="3" selected>묘시 (05:30~07:29)</option>
-                  <option value="4">진시 (07:30~09:29)</option>
-                  <option value="5">사시 (09:30~11:29)</option>
-                  <option value="6">오시 (11:30~13:29)</option>
-                  <option value="7">미시 (13:30~15:29)</option>
-                  <option value="8">신시 (15:30~17:29)</option>
-                  <option value="9">유시 (17:30~19:29)</option>
-                  <option value="10">술시 (19:30~21:29)</option>
-                  <option value="11">해시 (21:30~23:29)</option>
+                  <option value="0">자시 (子時 · 23:30~01:29)</option>
+                  <option value="1">축시 (丑時 · 01:30~03:29)</option>
+                  <option value="2">인시 (寅時 · 03:30~05:29)</option>
+                  <option value="3" selected>묘시 (卯時 · 05:30~07:29)</option>
+                  <option value="4">진시 (辰時 · 07:30~09:29)</option>
+                  <option value="5">사시 (巳時 · 09:30~11:29)</option>
+                  <option value="6">오시 (午時 · 11:30~13:29)</option>
+                  <option value="7">미시 (未時 · 13:30~15:29)</option>
+                  <option value="8">신시 (申時 · 15:30~17:29)</option>
+                  <option value="9">유시 (酉時 · 17:30~19:29)</option>
+                  <option value="10">술시 (戌時 · 19:30~21:29)</option>
+                  <option value="11">해시 (亥時 · 21:30~23:29)</option>
                 </select>
               </div>
             </div>
-          </div>
 
-          <!-- 두 번째 분 (B) · 기본값 1991년 10월 15일 진시 -->
-          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-200 space-y-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-600 text-white">두 번째 분 (B)</span>
-              <span class="text-xs text-stone-400">양력 기준</span>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="compatBName" class="block text-xs font-bold text-stone-700 mb-1">이름</label>
-                <input id="compatBName" type="text" value="B님"
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+            <!-- 두 번째 분 (B) · 기본값 1991년 10월 15일 진시 -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-hanji-200 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-600 text-white">두 번째 분 (B)</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-800">상대 명식</span>
               </div>
-              <div>
-                <label for="compatBGender" class="block text-xs font-bold text-stone-700 mb-1">성별</label>
-                <select id="compatBGender"
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
-                  <option value="male" selected>남성</option>
-                  <option value="female">여성</option>
-                </select>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="compatBName" class="block text-xs font-bold text-stone-700 mb-1">이름 (선택)</label>
+                  <input id="compatBName" type="text" value="" placeholder="예: 성춘향" autocomplete="off"
+                    class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label for="compatBGender" class="block text-xs font-bold text-stone-700 mb-1">성별</label>
+                  <select id="compatBGender"
+                    class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
+                    <option value="female" selected>여성 (坤命)</option>
+                    <option value="male">남성 (乾命)</option>
+                  </select>
+                </div>
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
+
               <div>
-                <label for="compatBBirthDate" class="block text-xs font-bold text-stone-700 mb-1">생년월일</label>
-                <input id="compatBBirthDate" type="date" value="1991-10-15" required
-                  class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500" />
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-stone-700">생년월일</span>
+                  <div class="flex items-center gap-2.5 text-xs">
+                    <label class="inline-flex items-center gap-1 cursor-pointer text-stone-700">
+                      <input type="radio" name="compatBCalendarType" value="solar" checked onchange="onCalendarTypeChange('compatB')" class="accent-amber-600" />
+                      <span>양력</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1 cursor-pointer text-stone-700">
+                      <input type="radio" name="compatBCalendarType" value="lunar" onchange="onCalendarTypeChange('compatB')" class="accent-amber-600" />
+                      <span>음력</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="compatBYear" aria-label="두 번째 분 연도" onchange="updateDaysSelect('compatBYear', 'compatBMonth', 'compatBDay')"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                  <select id="compatBMonth" aria-label="두 번째 분 월" onchange="updateDaysSelect('compatBYear', 'compatBMonth', 'compatBDay')"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                  <select id="compatBDay" aria-label="두 번째 분 일"
+                    class="w-full px-2.5 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500"></select>
+                </div>
               </div>
+
               <div>
-                <label for="compatBBirthHour" class="block text-xs font-bold text-stone-700 mb-1">태어난 시</label>
+                <label for="compatBBirthHour" class="block text-xs font-bold text-stone-700 mb-1">태어난 시간</label>
                 <select id="compatBBirthHour"
                   class="w-full px-3 py-2 rounded-xl bg-hanji-50 border border-hanji-300 text-sm focus:outline-none focus:border-amber-500">
                   <option value="-1">시간 모름</option>
-                  <option value="0">자시 (23:30~01:29)</option>
-                  <option value="1">축시 (01:30~03:29)</option>
-                  <option value="2">인시 (03:30~05:29)</option>
-                  <option value="3">묘시 (05:30~07:29)</option>
-                  <option value="4" selected>진시 (07:30~09:29)</option>
-                  <option value="5">사시 (09:30~11:29)</option>
-                  <option value="6">오시 (11:30~13:29)</option>
-                  <option value="7">미시 (13:30~15:29)</option>
-                  <option value="8">신시 (15:30~17:29)</option>
-                  <option value="9">유시 (17:30~19:29)</option>
-                  <option value="10">술시 (19:30~21:29)</option>
-                  <option value="11">해시 (21:30~23:29)</option>
+                  <option value="0">자시 (子時 · 23:30~01:29)</option>
+                  <option value="1">축시 (丑時 · 01:30~03:29)</option>
+                  <option value="2">인시 (寅時 · 03:30~05:29)</option>
+                  <option value="3">묘시 (卯時 · 05:30~07:29)</option>
+                  <option value="4" selected>진시 (辰時 · 07:30~09:29)</option>
+                  <option value="5">사시 (巳時 · 09:30~11:29)</option>
+                  <option value="6">오시 (午時 · 11:30~13:29)</option>
+                  <option value="7">미시 (未時 · 13:30~15:29)</option>
+                  <option value="8">신시 (申時 · 15:30~17:29)</option>
+                  <option value="9">유시 (酉時 · 17:30~19:29)</option>
+                  <option value="10">술시 (戌時 · 19:30~21:29)</option>
+                  <option value="11">해시 (亥時 · 21:30~23:29)</option>
                 </select>
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-2 flex justify-end">
+          <div>
             <button type="submit"
-              class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
-              두 분의 궁합 풀이 보기
+              class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
+              두 사람 궁합 풀이 보기
             </button>
           </div>
         </form>
@@ -838,6 +902,24 @@
       if (banner) banner.classList.add('hidden');
     }
 
+    function setSingleGender(gender) {
+      const hidden = document.getElementById('singleGender');
+      const maleBtn = document.getElementById('singleGenderMaleBtn');
+      const femaleBtn = document.getElementById('singleGenderFemaleBtn');
+      if (hidden) hidden.value = gender;
+
+      if (maleBtn) {
+        maleBtn.className = gender === 'male'
+          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
+      }
+      if (femaleBtn) {
+        femaleBtn.className = gender === 'female'
+          ? 'py-2.5 px-3 rounded-xl text-sm font-bold bg-royal-navy text-amber-100 border border-royal-navy shadow-xs transition cursor-pointer'
+          : 'py-2.5 px-3 rounded-xl text-sm font-semibold bg-white text-stone-700 border border-hanji-300 hover:border-amber-400 transition cursor-pointer';
+      }
+    }
+
     function switchMode(mode) {
       const singleSec = document.getElementById('singleModeSection');
       const compatSec = document.getElementById('compatModeSection');
@@ -867,17 +949,10 @@
     }
 
     // =========================================================================
-    // 명리 계산 엔진
+    // 생년월일 드롭다운(년/월/일) & 양력/음력 변환
     // =========================================================================
     function mod(n, m) {
       return ((n % m) + m) % m;
-    }
-
-    function parseDateParts(dateStr) {
-      if (!dateStr || typeof dateStr !== 'string') return null;
-      const parts = dateStr.split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-      return { year: parts[0], month: parts[1], day: parts[2] };
     }
 
     function getJulianDayNumber(year, month, day) {
@@ -887,12 +962,121 @@
       return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
     }
 
-    // 절기 근사 기준 월주 산출 (입춘 기준 연주 보정 포함)
+    function jdnToGregorianDate(jdn) {
+      const f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274277) / 146097) * 3) / 4) - 38;
+      const e = 4 * f + 3;
+      const g = Math.floor((e % 1461) / 4);
+      const h = 5 * g + 2;
+      const day = Math.floor((h % 153) / 5) + 1;
+      const month = mod(Math.floor(h / 153) + 2, 12) + 1;
+      const year = Math.floor(e / 1461) - 4716 + Math.floor((14 - month) / 12);
+      return { year, month, day };
+    }
+
+    // 음력 -> 양력 근사 변환 (29.530588일 삭망월 기준)
+    function lunarToSolar(lunarYear, lunarMonth, lunarDay) {
+      // 1991-10-08(양력)은 음력 1991년 9월 1일 부근 기준 보정
+      const anchorSolarJdn = getJulianDayNumber(1991, 10, 8);
+      const anchorLunarMonths = 1991 * 12 + 9;
+      const targetLunarMonths = lunarYear * 12 + lunarMonth;
+      const monthDiff = targetLunarMonths - anchorLunarMonths;
+      const approxJdn = Math.round(anchorSolarJdn + monthDiff * 29.530588 + (lunarDay - 1));
+      return jdnToGregorianDate(approxJdn);
+    }
+
+    function getDaysInMonth(year, month) {
+      const y = Number(year) || 1991;
+      const m = Number(month) || 1;
+      return new Date(y, m, 0).getDate();
+    }
+
+    function populateYearMonthDay(yearId, monthId, dayId, defaultYear, defaultMonth, defaultDay) {
+      const ySel = document.getElementById(yearId);
+      const mSel = document.getElementById(monthId);
+      const dSel = document.getElementById(dayId);
+      if (!ySel || !mSel || !dSel) return;
+
+      const yearOptions = [];
+      for (let y = 1930; y <= 2035; y++) {
+        yearOptions.push(`<option value="${y}"${y === Number(defaultYear) ? ' selected' : ''}>${y}년</option>`);
+      }
+      ySel.innerHTML = yearOptions.join('');
+
+      const monthOptions = [];
+      for (let m = 1; m <= 12; m++) {
+        monthOptions.push(`<option value="${m}"${m === Number(defaultMonth) ? ' selected' : ''}>${m}월</option>`);
+      }
+      mSel.innerHTML = monthOptions.join('');
+
+      updateDaysSelect(yearId, monthId, dayId, defaultDay);
+    }
+
+    function updateDaysSelect(yearId, monthId, dayId, preferredDay = null) {
+      const ySel = document.getElementById(yearId);
+      const mSel = document.getElementById(monthId);
+      const dSel = document.getElementById(dayId);
+      if (!ySel || !mSel || !dSel) return;
+
+      const y = Number(ySel.value) || 1991;
+      const m = Number(mSel.value) || 1;
+      const maxDay = getDaysInMonth(y, m);
+      const currentVal = preferredDay !== null ? Number(preferredDay) : (Number(dSel.value) || 1);
+      const safeDay = Math.max(1, Math.min(maxDay, currentVal));
+
+      const dayOptions = [];
+      for (let d = 1; d <= maxDay; d++) {
+        dayOptions.push(`<option value="${d}"${d === safeDay ? ' selected' : ''}>${d}일</option>`);
+      }
+      dSel.innerHTML = dayOptions.join('');
+    }
+
+    function onCalendarTypeChange(prefix) {
+      // 선택된 양력/음력 값을 읽고 일수 제한을 갱신
+      if (prefix === 'single') {
+        updateDaysSelect('singleYear', 'singleMonth', 'singleDay');
+      } else if (prefix === 'compatA') {
+        updateDaysSelect('compatAYear', 'compatAMonth', 'compatADay');
+      } else if (prefix === 'compatB') {
+        updateDaysSelect('compatBYear', 'compatBMonth', 'compatBDay');
+      }
+    }
+
+    function getResolvedSolarDateFromSelects(yearId, monthId, dayId, radioName) {
+      const rawYear = Number(document.getElementById(yearId)?.value) || 1991;
+      const rawMonth = Number(document.getElementById(monthId)?.value) || 10;
+      const rawDay = Number(document.getElementById(dayId)?.value) || 8;
+      const checkedRadio = document.querySelector(`input[name="${radioName}"]:checked`);
+      const calType = checkedRadio ? checkedRadio.value : 'solar';
+
+      if (calType === 'lunar') {
+        const converted = lunarToSolar(rawYear, rawMonth, rawDay);
+        return {
+          calType: 'lunar',
+          rawYear,
+          rawMonth,
+          rawDay,
+          year: converted.year,
+          month: converted.month,
+          day: converted.day
+        };
+      }
+
+      return {
+        calType: 'solar',
+        rawYear,
+        rawMonth,
+        rawDay,
+        year: rawYear,
+        month: rawMonth,
+        day: rawDay
+      };
+    }
+
+    // =========================================================================
+    // 명리 계산 엔진
+    // =========================================================================
     function getMonthBranchIndex(year, month, day) {
       const md = month * 100 + day;
-      // 인월(2, 寅): 2/4~3/5, 묘월(3, 卯): 3/6~4/4, 진월(4, 辰): 4/5~5/5, 사월(5, 巳): 5/6~6/5,
-      // 오월(6, 午): 6/6~7/6, 미월(7, 未): 7/7~8/7, 신월(8, 申): 8/8~9/7, 유월(9, 酉): 9/8~10/7,
-      // 술월(10, 戌): 10/8~11/7, 해월(11, 亥): 11/8~12/6, 자월(12, 子): 12/7~1/5, 축월(1, 丑): 1/6~2/3
       if (md >= 204 && md < 306) return 2;
       if (md >= 306 && md < 405) return 3;
       if (md >= 405 && md < 506) return 4;
@@ -922,16 +1106,8 @@
 
     function getTwelveStage(dayStem, branch) {
       const startMap = {
-        0: 11, // 갑 -> 해
-        1: 6,  // 을 -> 오
-        2: 2,  // 병 -> 인
-        3: 9,  // 정 -> 유
-        4: 2,  // 무 -> 인
-        5: 9,  // 기 -> 유
-        6: 5,  // 경 -> 사
-        7: 0,  // 신 -> 자
-        8: 8,  // 임 -> 신
-        9: 3   // 계 -> 묘
+        0: 11, 1: 6, 2: 2, 3: 9, 4: 2,
+        5: 9, 6: 5, 7: 0, 8: 8, 9: 3
       };
       const startBranch = startMap[dayStem.idx] ?? 0;
       const steps = dayStem.yinYang === 'yang'
@@ -941,7 +1117,6 @@
     }
 
     function getShinsalForBranch(baseBranchIdx, targetBranchIdx) {
-      // 삼합 기준 국 시작 지지: 신자진->신(8), 해묘미->해(11), 인오술->인(2), 사유축->사(5)
       const groupStartMap = {
         8: 8, 0: 8, 4: 8,
         11: 11, 3: 11, 7: 11,
@@ -949,7 +1124,6 @@
         5: 5, 9: 5, 1: 5
       };
       const groupStart = groupStartMap[baseBranchIdx] ?? 8;
-      // 지살이 groupStart + 3 위치에 오도록 오프셋 정렬
       const jisalIdx = mod(groupStart + 3, 12);
       const offset = mod(targetBranchIdx - jisalIdx, 12);
       return TWELVE_SHINSAL[offset];
@@ -982,25 +1156,23 @@
     }
 
     function analyzeSajuInput(input) {
-      const parsed = parseDateParts(input.birthDate);
-      if (!parsed) throw new Error('생년월일 형식을 확인해 주세요.');
+      const year = Number(input.year);
+      const month = Number(input.month);
+      const day = Number(input.day);
+      if (!year || !month || !day) throw new Error('생년월일을 정확히 선택해 주세요.');
 
-      const { year, month, day } = parsed;
       const md = month * 100 + day;
       const effectiveYear = md < 204 ? year - 1 : year;
 
-      // 1984년 甲子年 기준
       const yearStemIdx = mod(effectiveYear - 1984, 10);
       const yearBranchIdx = mod(effectiveYear - 1984, 12);
 
       const monthBranchIdx = getMonthBranchIndex(year, month, day);
-      // 인월(2) 천간 시작: 갑/기년->병(2), 을/경년->무(4), 병/신년->경(6), 정/임년->임(8), 무/계년->갑(0)
       const yearStemMod5 = mod(yearStemIdx, 5);
       const tigerStemStart = [2, 4, 6, 8, 0][yearStemMod5];
       const monthOffsetFromTiger = mod(monthBranchIdx - 2, 12);
       const monthStemIdx = mod(tigerStemStart + monthOffsetFromTiger, 10);
 
-      // 1984-02-02 (입춘 전후 기준 율리우스일 2445733 -> 갑자일 기준 보정용 앵커: 1984-01-05 = JDN 2445705 -> 甲子)
       const jdn = getJulianDayNumber(year, month, day);
       const baseJdn = getJulianDayNumber(1984, 1, 5);
       const dayOffset = jdn - baseJdn;
@@ -1010,7 +1182,6 @@
 
       const hourIdx = Number(input.birthHour);
       const hasHour = !Number.isNaN(hourIdx) && hourIdx >= 0 && hourIdx <= 11;
-      // 시두법: 갑/기일->갑자(0), 을/경일->병자(2), 병/신일->무자(4), 정/임일->경자(6), 무/계일->임자(8)
       const dayStemMod5 = mod(dayStemIdx, 5);
       const hourStemStart = [0, 2, 4, 6, 8][dayStemMod5];
       const hourStemIdx = hasHour ? mod(hourStemStart + hourIdx, 10) : null;
@@ -1023,7 +1194,6 @@
 
       const pillars = hasHour ? [yearPillar, monthPillar, dayPillar, hourPillar] : [yearPillar, monthPillar, dayPillar];
 
-      // 오행 점수 및 개수
       const elementScores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
       const elementCounts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
       pillars.forEach((p, idx) => {
@@ -1044,16 +1214,14 @@
       const strongestEl = sortedElements[0];
       const weakestEl = sortedElements[sortedElements.length - 1];
 
-      // 신강/신약 지수 (0~100, 50 기준)
       const dayElIdx = ELEMENT_ORDER.indexOf(dayStem.element);
-      const resourceEl = ELEMENT_ORDER[mod(dayElIdx - 1, 5)]; // 인성(생해주는 기운)
-      const companionEl = dayStem.element; // 비겁(같은 기운)
+      const resourceEl = ELEMENT_ORDER[mod(dayElIdx - 1, 5)];
+      const companionEl = dayStem.element;
       const supportRatio = ((elementScores[resourceEl] + elementScores[companionEl]) / totalScore) * 100;
       const monthSupports = monthPillar.branch.element === resourceEl || monthPillar.branch.element === companionEl;
       const strengthScore = Math.max(18, Math.min(88, Math.round(supportRatio * 1.15 + (monthSupports ? 9 : -5))));
       const strengthLabel = strengthScore >= 56 ? '신강(身强)' : strengthScore <= 44 ? '신약(身弱)' : '중화·균형(中和)';
 
-      // 용신 산출: 신강하면 설기(식상)/극제(관성)/소모(재성) 중 균형을 맞추는 오행, 신약하면 인성/비겁 중 보완 오행
       let yongsinEl;
       let huisinEl;
       if (strengthScore >= 56) {
@@ -1069,7 +1237,6 @@
         huisinEl = ELEMENT_ORDER[mod(dayElIdx + 1, 5)];
       }
 
-      // 십성 분포
       const tenGodCounts = {};
       TEN_GOD_LIST.forEach(tg => { tenGodCounts[tg] = 0; });
       pillars.forEach((p, idx) => {
@@ -1081,7 +1248,6 @@
       const maxTenGodCount = Math.max(...Object.values(tenGodCounts));
       const dominantTenGods = TEN_GOD_LIST.filter(tg => tenGodCounts[tg] === maxTenGodCount && maxTenGodCount > 0);
 
-      // 신살 및 귀인
       const nobleBranches = getNoblemanBranches(dayStemIdx);
       const nobleHits = [];
       const shinsalList = [];
@@ -1094,7 +1260,6 @@
         }
       });
 
-      // 오늘의 일진 운세 (현재 기준일)
       const now = new Date();
       const todayJdn = getJulianDayNumber(now.getFullYear(), now.getMonth() + 1, now.getDate());
       const todayDiff = todayJdn - baseJdn;
@@ -1103,7 +1268,6 @@
       const todayTenGod = getTenGod(dayStem, todayStem);
       const todayStage = getTwelveStage(dayStem, todayBranch);
 
-      // 10년 주기 대운 (8구간)
       const isYangYear = yearPillar.stem.yinYang === 'yang';
       const isForward = (input.gender === 'male' && isYangYear) || (input.gender === 'female' && !isYangYear);
       const startAge = Math.max(1, Math.min(9, mod(year + month + day, 8) + 2));
@@ -1126,7 +1290,6 @@
         });
       }
 
-      // 세운 (최근 2년 + 올해 + 향후 2년 = 5개년)
       const seunList = [];
       const baseSeunYear = now.getFullYear();
       for (let offset = -2; offset <= 2; offset++) {
@@ -1142,11 +1305,16 @@
         });
       }
 
+      const calLabel = input.calType === 'lunar'
+        ? `음력 ${input.rawYear}년 ${input.rawMonth}월 ${input.rawDay}일 (양력 ${year}.${month}.${day})`
+        : `양력 ${year}년 ${month}월 ${day}일`;
+
       return {
         input: {
-          name: (input.name || '의뢰인').trim() || '의뢰인',
-          gender: input.gender || 'female',
-          birthDate: input.birthDate,
+          name: (input.name || '홍길동').trim() || '홍길동',
+          gender: input.gender || 'male',
+          calType: input.calType || 'solar',
+          calLabel,
           year,
           month,
           day,
@@ -1215,10 +1383,9 @@
         headline.textContent = `${data.dayPillar.stem.ko}${data.dayPillar.stem.hj}일간 · ${dayMeta.name}(${dayMeta.hanja}) 기운과 ${yongMeta.name}(${yongMeta.hanja}) 용신의 조화`;
       }
       if (subline) {
-        subline.textContent = `양력 ${data.input.year}년 ${data.input.month}월 ${data.input.day}일 · ${data.input.hourLabel} 기준 · ${data.strengthLabel}(${data.strengthScore}점)`;
+        subline.textContent = `${data.input.calLabel} · ${data.input.hourLabel} 기준 · ${data.strengthLabel}(${data.strengthScore}점)`;
       }
 
-      // 원국표 채우기 (시주 데이터가 있으면 항상 시주 천간·지지·십성·12운성 표시)
       const hourTenGodEl = document.getElementById('singleHourStemTenGod');
       const hourMetaEl = document.getElementById('singleHourMeta');
       if (data.hourPillar) {
@@ -1252,7 +1419,6 @@
       renderPillarCell('singleYearBranchBox', data.yearPillar.branch.ko, data.yearPillar.branch.hj, data.yearPillar.branch.element);
       document.getElementById('singleYearMeta').innerHTML = `<span class="font-semibold">${data.yearPillar.branchTenGod}</span><br/><span class="text-amber-900/80">${data.yearPillar.twelveStage}</span>`;
 
-      // 오행 분포
       const barsEl = document.getElementById('elementDistributionBars');
       if (barsEl) {
         barsEl.innerHTML = ELEMENT_ORDER.map(key => {
@@ -1280,7 +1446,6 @@
         balSummary.innerHTML = `가장 두드러진 기운은 <strong>${strongMeta.name}(${strongMeta.hanja}, ${data.elementPercents[data.strongestEl]}%)</strong>이고, 상대적으로 보완이 필요한 기운은 <strong>${weakMeta.name}(${weakMeta.hanja}, ${data.elementPercents[data.weakestEl]}%)</strong>입니다. 일상의 리듬에 ${weakMeta.name}(${weakMeta.hanja}) 성향을 조금씩 더할수록 흐름이 매끄러워집니다.`;
       }
 
-      // 오행 상생·상극
       const ssBox = document.getElementById('sangsaengSanggeukBox');
       if (ssBox) {
         const dayIdx = ELEMENT_ORDER.indexOf(data.dayPillar.stem.element);
@@ -1305,7 +1470,6 @@
         `;
       }
 
-      // 신강/신약 & 용신
       const scoreBadge = document.getElementById('strengthScoreBadge');
       if (scoreBadge) {
         scoreBadge.textContent = `${data.strengthLabel} · ${data.strengthScore}점`;
@@ -1332,7 +1496,6 @@
         `;
       }
 
-      // 십성 분포 (가장 개수가 많은 칸 강조)
       const tgGrid = document.getElementById('tenGodGrid');
       if (tgGrid) {
         tgGrid.innerHTML = TEN_GOD_LIST.map(tg => {
@@ -1362,7 +1525,6 @@
         tgSummary.innerHTML = `가장 두드러진 십성은 <strong>${domText}</strong>(각 ${data.maxTenGodCount}개)입니다. 이 기운이 평소 대인 관계와 일 처리 방식의 주된 색깔을 만듭니다.`;
       }
 
-      // 오늘의 일진 운세
       const dailyBox = document.getElementById('dailyFortuneBox');
       if (dailyBox) {
         const tEl = ELEMENT_META[data.today.stem.element] || ELEMENT_META.earth;
@@ -1380,7 +1542,6 @@
         `;
       }
 
-      // 신살 · 귀인 분석
       const shinsalBox = document.getElementById('shinsalBox');
       if (shinsalBox) {
         const nobleText = data.nobleHits.length > 0
@@ -1400,7 +1561,6 @@
         `;
       }
 
-      // 대운 · 세운
       const daeunEl = document.getElementById('daeunList');
       if (daeunEl) {
         daeunEl.innerHTML = data.daeunList.map(d => {
@@ -1597,7 +1757,7 @@
     }
 
     // =========================================================================
-    // 사주 궁합 계산 및 렌더링 (A·B 원국표 + 10대 심층 분석)
+    // 사주 궁합 계산 및 렌더링 (A·B 원국표 + 10대 심층 분석 ~500자 내외)
     // =========================================================================
     function calculateCompatibility(aInput, bInput) {
       const a = analyzeSajuInput(aInput);
@@ -1629,7 +1789,6 @@
         stemRelationDesc = '서로 다른 기준을 지녀 처음엔 낯설 수 있으나, 규칙과 역할을 세우면 단단한 균형을 이룹니다.';
       }
 
-      // 용신 보완 보너스
       let yongsinBonusText = '두 분의 기운이 각자의 자리에서 균형을 찾도록 돕습니다.';
       if (a.yongsinEl === b.dayPillar.stem.element || b.yongsinEl === a.dayPillar.stem.element) {
         score += 6;
@@ -1695,7 +1854,7 @@
             </h4>
           </div>
           <div class="text-right text-xs text-stone-500">
-            <div>${person.input.year}.${person.input.month}.${person.input.day}</div>
+            <div>${person.input.calLabel}</div>
             <div>${person.input.hourLabel}</div>
           </div>
         </div>
@@ -2011,10 +2170,17 @@
     function runSingleFromForm(scrollToRes = true) {
       try {
         hideToast();
+        const dateResolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
         const input = {
-          name: document.getElementById('singleName')?.value || '의뢰인',
-          gender: document.getElementById('singleGender')?.value || 'female',
-          birthDate: document.getElementById('singleBirthDate')?.value || '1991-10-08',
+          name: document.getElementById('singleName')?.value || '홍길동',
+          gender: document.getElementById('singleGender')?.value || 'male',
+          calType: dateResolved.calType,
+          rawYear: dateResolved.rawYear,
+          rawMonth: dateResolved.rawMonth,
+          rawDay: dateResolved.rawDay,
+          year: dateResolved.year,
+          month: dateResolved.month,
+          day: dateResolved.day,
           birthHour: document.getElementById('singleBirthHour')?.value ?? '3'
         };
         currentAnalysisData = analyzeSajuInput(input);
@@ -2030,16 +2196,31 @@
     function runCompatibilityFromForm(scrollToRes = true) {
       try {
         hideToast();
+        const aDate = getResolvedSolarDateFromSelects('compatAYear', 'compatAMonth', 'compatADay', 'compatACalendarType');
+        const bDate = getResolvedSolarDateFromSelects('compatBYear', 'compatBMonth', 'compatBDay', 'compatBCalendarType');
+
         const aInput = {
           name: document.getElementById('compatAName')?.value || 'A님',
-          gender: document.getElementById('compatAGender')?.value || 'female',
-          birthDate: document.getElementById('compatABirthDate')?.value || '1991-10-08',
+          gender: document.getElementById('compatAGender')?.value || 'male',
+          calType: aDate.calType,
+          rawYear: aDate.rawYear,
+          rawMonth: aDate.rawMonth,
+          rawDay: aDate.rawDay,
+          year: aDate.year,
+          month: aDate.month,
+          day: aDate.day,
           birthHour: document.getElementById('compatABirthHour')?.value ?? '3'
         };
         const bInput = {
           name: document.getElementById('compatBName')?.value || 'B님',
-          gender: document.getElementById('compatBGender')?.value || 'male',
-          birthDate: document.getElementById('compatBBirthDate')?.value || '1991-10-15',
+          gender: document.getElementById('compatBGender')?.value || 'female',
+          calType: bDate.calType,
+          rawYear: bDate.rawYear,
+          rawMonth: bDate.rawMonth,
+          rawDay: bDate.rawDay,
+          year: bDate.year,
+          month: bDate.month,
+          day: bDate.day,
           birthHour: document.getElementById('compatBBirthHour')?.value ?? '4'
         };
         currentCompatData = calculateCompatibility(aInput, bInput);
@@ -2053,6 +2234,11 @@
     }
 
     function initSajuApp() {
+      populateYearMonthDay('singleYear', 'singleMonth', 'singleDay', 1991, 10, 8);
+      populateYearMonthDay('compatAYear', 'compatAMonth', 'compatADay', 1991, 10, 8);
+      populateYearMonthDay('compatBYear', 'compatBMonth', 'compatBDay', 1991, 10, 15);
+      setSingleGender('male');
+
       document.getElementById('singleSajuForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         runSingleFromForm(true);
