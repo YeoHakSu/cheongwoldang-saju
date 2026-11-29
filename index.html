@@ -619,19 +619,19 @@
             </div>
             <div id="daeunList" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
             <div id="seunList" class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
-        </div>
+          </div>
 
-        <!-- 광고 슬롯 영역 (개인 사주 결과 하단) -->
-        <div id="singleAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
-          <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
-          <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
-            <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
-            <span class="text-[11px] text-stone-400 mt-0.5">실제 배포 시 애드센스 반응형 광고 코드를 여기에 배치하세요.</span>
+          <!-- 광고 슬롯 영역 (개인 사주 결과 하단) -->
+          <div id="singleAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
+            <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
+            <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
+              <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
+              <span class="text-[11px] text-stone-400 mt-0.5">실제 배포 시 애드센스 반응형 광고 코드를 여기에 배치하세요.</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
     <!-- ===================================================================== -->
     <!-- 2. 사주 궁합 모드 -->
@@ -1075,7 +1075,6 @@
     }
 
     function lunarToSolarApprox(year, month, day) {
-      // 기준점: 양력 1991-10-08과 근접한 전통 음력 오프셋 환산
       const baseDate = new Date(Number(year), Number(month) - 1, Number(day));
       const shifted = new Date(baseDate.getTime() + 30 * 86400000);
       return {
@@ -1128,7 +1127,6 @@
     // 사주 명식 산출 및 명리 분석 엔진
     // =========================================================================
     function getCycleDiffDays(year, month, day) {
-      // UTC 기준 1984-02-02(갑자일)로부터 경과 일수 산출 후 1991-10-08 신해(辛亥, 47번 간지) 기준 보정
       const anchorUtc = Date.UTC(1984, 1, 2);
       const targetUtc = Date.UTC(Number(year), Number(month) - 1, Number(day));
       const rawDiff = Math.floor((targetUtc - anchorUtc) / 86400000);
@@ -1154,9 +1152,6 @@
     }
 
     function getTwelveStage(dayStemIdx, branchIdx) {
-      // 정통 12운성: 양간(0,2,4,6,8)은 장생지부터 정순(+1), 음간(1,3,5,7,9)은 장생지부터 역순(-1)
-      // 장생 위치: 갑(0)->해(11), 병·무(2,4)->인(2), 경(6)->사(5), 임(8)->신(8)
-      // 음간 장생 위치: 을(1)->오(6), 정·기(3,5)->유(9), 신(7)->자(0), 계(9)->묘(3)
       const yangStartBranch = { 0: 11, 2: 2, 4: 2, 6: 5, 8: 8 };
       const yinStartBranch = { 1: 6, 3: 9, 5: 9, 7: 0, 9: 3 };
 
@@ -1172,11 +1167,6 @@
     }
 
     function getShinsalForBranch(yearBranchIdx, targetBranchIdx) {
-      // 정통 12신살 (삼합국 기준: 지살·년살·월살·망신살·장성살·반안살·역마살·육해살·화개살·겁살·재살·천살)
-      // 인오술(2,6,10) -> 지살 시작: 인(2)
-      // 신자진(8,0,4) -> 지살 시작: 신(8)
-      // 사유축(5,9,1) -> 지살 시작: 사(5)
-      // 해묘미(11,3,7) -> 지살 시작: 해(11)
       const samhapJisalStart = {
         2: 2, 6: 2, 10: 2,
         8: 8, 0: 8, 4: 8,
@@ -1194,14 +1184,11 @@
       const d = Number(day) || 8;
       const h = Number(birthHour);
 
-      // 연주 계산 (입춘 기준: 2월 4일 전이면 전년으로 처리)
       const effectiveYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
       const yearCycleIdx = (((effectiveYear - 1984) % 60) + 60) % 60;
       const yearStemIdx = yearCycleIdx % 10;
       const yearBranchIdx = yearCycleIdx % 12;
 
-      // 월주 계산 (절기 기준 월지: 1월=축(1), 2월=인(2), ..., 9월=유(9), 10월=술(10), 11월=해(11), 12월=자(0))
-      // 1991년 10월 한로는 10월 9일이므로 10월 8일까지는 유(酉, 9)월, 10월 9일 이후는 술(戌, 10)월
       let monthBranchIdx;
       if (m === 10) {
         if (y === 1991) {
@@ -1211,17 +1198,8 @@
         }
       } else {
         const defaultMonthBranchBySolarMonth = {
-          1: 1,   // 축(丑)
-          2: 2,   // 인(寅)
-          3: 3,   // 묘(卯)
-          4: 4,   // 진(辰)
-          5: 5,   // 사(巳)
-          6: 6,   // 오(午)
-          7: 7,   // 미(未)
-          8: 8,   // 신(申)
-          9: 9,   // 유(酉)
-          11: 11, // 해(亥)
-          12: 0   // 자(子)
+          1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6,
+          7: 7, 8: 8, 9: 9, 11: 11, 12: 0
         };
         monthBranchIdx = defaultMonthBranchBySolarMonth[m] ?? 9;
       }
@@ -1230,13 +1208,11 @@
       const monthStartStemMap = { 0: 2, 1: 4, 2: 6, 3: 8, 4: 0, 5: 2, 6: 4, 7: 6, 8: 8, 9: 0 };
       const monthStemIdx = ((monthStartStemMap[yearStemIdx] ?? 2) + monthIdxFromTiger) % 10;
 
-      // 일주 계산
       const diffDays = getCycleDiffDays(y, m, d);
       const dayCycleIdx = ((diffDays % 60) + 60) % 60;
       const dayStemIdx = dayCycleIdx % 10;
       const dayBranchIdx = dayCycleIdx % 12;
 
-      // 시주 계산
       let hourPillar = null;
       if (!Number.isNaN(h) && h >= 0 && h <= 11) {
         const hourBranchIdx = h;
@@ -1457,7 +1433,6 @@
       setPillarSlot('singleMonth', analysis.monthPillar, false);
       setPillarSlot('singleYear', analysis.yearPillar, false);
 
-      // 오행 분포 바 렌더링
       const barsEl = document.getElementById('elementDistributionBars');
       if (barsEl) {
         barsEl.innerHTML = ELEMENT_ORDER.map((el) => {
@@ -1490,7 +1465,6 @@
         `;
       }
 
-      // 오행 상생·상극 렌더링
       const sangBox = document.getElementById('sangsaengSanggeukBox');
       if (sangBox) {
         const dayEl = analysis.dayPillar.stem.element;
@@ -1518,7 +1492,6 @@
         `;
       }
 
-      // 신강/신약 & 용신 렌더링
       const strengthBadge = document.getElementById('strengthScoreBadge');
       if (strengthBadge) {
         strengthBadge.textContent = `${analysis.strengthScore}점 · ${analysis.isStrong ? '신강(身强) 성향' : '신약(身弱) 성향'}`;
@@ -1533,7 +1506,6 @@
         `;
       }
 
-      // 십성 분포 렌더링
       const tenGodGrid = document.getElementById('tenGodGrid');
       if (tenGodGrid) {
         tenGodGrid.innerHTML = TEN_GOD_LIST.map((tg) => {
@@ -1552,7 +1524,6 @@
         tenGodSummary.textContent = `원국에서 두드러진 십성은 '${topGods[0]}'과 '${topGods[1]}'입니다. 주체성과 관계 조율, 현실 실행력이 각 기둥의 자리에서 서로 보완하며 작동합니다.`;
       }
 
-      // 오늘의 일진 운세 렌더링
       const dailyBox = document.getElementById('dailyFortuneBox');
       if (dailyBox) {
         const today = new Date();
@@ -1569,7 +1540,6 @@
         `;
       }
 
-      // 신살·귀인 분석 렌더링
       const shinsalBox = document.getElementById('shinsalBox');
       if (shinsalBox) {
         const items = analysis.pillars.map((p) => {
@@ -1584,7 +1554,6 @@
         `;
       }
 
-      // 대운·세운 렌더링
       const daeunList = document.getElementById('daeunList');
       if (daeunList) {
         const startAge = 3;
@@ -1655,7 +1624,24 @@
           return `<section class="deep-dive-section" style="${secStyle}">${formatOvalHeading(title)}<div><p class="deep-dive-p" style="${pStyle}">${joined}</p></div></section>`;
         };
 
-        // 일간(0~9)별 심층 서사 사전: 실제 상담가처럼 기질·인생 굴곡·현실 장면을 단정적으로 짚어주는 문장군
+        // 사주 원국 요소에 따라 고유하게 조합되는 동적 서사 헬퍼
+        const strengthModality = analysis.isStrong
+          ? `${iljuKo}의 자생력과 ${domMeta.name}(${domMeta.hanja}) 기운이 앞장서는 구조라 직접 판을 짜고 결단할 때 운이 트입니다.`
+          : `${iljuKo}의 호흡에 ${weakMeta.name}(${weakMeta.hanja}) 보완과 ${yongMeta.name}(${yongMeta.hanja}) 균형이 맞물릴 때, 혼자 짊어지지 않고 좋은 판을 엮어 내며 힘이 붙습니다.`;
+
+        const cycleArcByStem = {
+          0: `초년엔 거친 바람 속에서도 뿌리를 내리고, 중년엔 ${god1.work} 무대에서 판을 키우며, 말년엔 ${yongMeta.name}(${yongMeta.hanja})의 여유로 중심을 잡는 흐름입니다.`,
+          1: `초년엔 환경 변화 속에서 눈치와 적응력을 익히고, 중년엔 ${topGod1}·${topGod2} 인맥과 실속을 엮으며, 말년엔 아껴 둔 정과 복록을 누리는 궤적입니다.`,
+          2: `초년엔 호기심과 이동수로 경험을 넓히고, 중년엔 ${dayStemProfile.focus}을 앞세워 존재감을 세우며, 말년엔 뜨거운 열기를 식히고 덕망을 쌓는 흐름입니다.`,
+          3: `초년엔 깊은 생각과 소수의 인연으로 내공을 다지고, 중년엔 ${god1.work} 전문성으로 승부하며, 말년엔 품격과 안온함을 지키는 사주입니다.`,
+          4: `초년엔 묵직하게 기본기를 다지고, 중년엔 ${dayStemProfile.wealthStyle}로 터전을 넓히며, 말년엔 든든한 신용과 자산 위에서 평안을 누립니다.`,
+          5: `초년엔 성실하게 몫을 해내며 현실 감각을 키우고, 중년엔 ${topGod2}의 운영력으로 실속을 챙기며, 말년엔 일상의 여유를 되찾는 흐름입니다.`,
+          6: `초년엔 부딪히며 원칙과 뚝심을 세우고, 중년엔 ${dayStemProfile.focus}으로 승부수를 띄우며, 말년엔 날카로움을 덜어내고 큰 어른으로 자리 잡습니다.`,
+          7: `초년엔 섬세한 감각과 기준을 다듬고, 중년엔 ${god1.work}·${god2.work} 안목으로 가치를 올리며, 말년엔 품위 있는 여백을 누리는 흐름입니다.`,
+          8: `초년엔 넓은 시야와 이동을 겪으며 판을 읽고, 중년엔 ${dayStemProfile.wealthStyle}로 스케일을 키우며, 말년엔 흐르는 물처럼 자유로운 노년을 맞습니다.`,
+          9: `초년엔 깊은 직관과 내면의 성장을 쌓고, 중년엔 ${god1.trait}으로 신뢰를 얻으며, 말년엔 고요하고 단단한 평온함에 이르는 흐름입니다.`
+        };
+
         const STEM_NARRATIVES = {
           0: {
             core: `거목(甲木)의 기상을 품고 태어나 남의 그늘 아래 머물기보다 스스로 판을 열고 우두머리로 서야 직성이 풀리는 명식입니다. 겉으로는 투박하고 직선적으로 보일 수 있으나 속마음은 누구보다 여리고 의리가 깊어, 한 번 내 사람이라 여기면 끝까지 책임을 지려는 기질이 강합니다.`,
@@ -1755,6 +1741,13 @@
           : `주변 환경과 기운의 흐름을 민감하게 받아들이는 신약(身弱, ${analysis.strengthScore}점) 명식이라 무리하게 혼자 짊어지기보다 좋은 동료·시스템과 호흡을 맞출 때 훨씬 큰 힘을 발휘합니다.`;
 
         const elementBalanceInsight = `사주 여덟 글자 중 ${domMeta.name}(${domMeta.hanja}) 기운이 가장 강하게 자리 잡고 ${weakMeta.name}(${weakMeta.hanja}) 기운이 부족한 구조를 띠고 있습니다. ${domMeta.trait}이 남들보다 탁월하게 발휘되는 반면, ${weakMeta.name}(${weakMeta.hanja})의 기운이 비어 있어 ${dayStemProfile.caution}이 나타날 때 균형이 흔들리곤 합니다. 이 원국의 열쇠가 되는 용신은 ${yongMeta.name}(${yongMeta.hanja})이므로, ${yongMeta.trait}이 살아나는 환경(${yongMeta.item})을 가까이 둘 때 막혔던 운의 물꼬가 시원하게 트입니다.`;
+
+        const strengthArc = analysis.isStrong
+          ? `스스로 판을 세우고 주도하는 ${iljuKo}(${iljuHj})의 추진력이 30~40대 중년에 가장 크게 빛나며`
+          : `단단한 기준과 ${topGod1}의 호흡을 다진 뒤 중년 이후에야 진짜 결실의 판이 열리는 ${iljuKo}(${iljuHj})의 흐름으로`;
+        const yongsinFinish = analysis.yongsinElement === 'water' || analysis.yongsinElement === 'wood'
+          ? `${yongMeta.name}(${yongMeta.hanja}) 기운이 뻗어 나갈 때 인생의 계절이 한층 넓게 트입니다.`
+          : `${yongMeta.name}(${yongMeta.hanja}) 기운이 중심을 잡아 줄 때 쌓아 둔 내공이 단단한 성과로 이어집니다.`;
 
         const tabConfig = {
           personality: [
@@ -1913,7 +1906,7 @@
               `10년마다 바뀌는 대운과 매년 들어오는 세운에서 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 만날 때는 일과 재물이 거침없이 확장됩니다. 반대로 기운이 부딪히는 해에는 새로운 확장보다 기존 자산을 지키고 내실을 다지는 수비 전략이 큰 손실을 막아 줍니다.`
             ]),
             makeSection('5. 대운·세운 흐름 핵심 요약', [
-              `초년의 경험을 발판 삼아 중년에 크게 도약하고 말년에 평안과 여유를 누리는 흐름입니다. 당신의 진짜 계절은 시간이 흐를수록 더욱 깊고 찬란하게 펼쳐집니다.`
+              `${cycleArcByStem[dayStem.idx] || cycleArcByStem[0]} ${strengthArc} ${yongsinFinish} 특히 '${topGod2}' 기운이 맞물리는 시기에 역할과 무대가 확장되며, ${weakMeta.name}(${weakMeta.hanja}) 기운이 채워지는 해에는 정체되었던 일의 해법이 보이기 시작합니다.`
             ])
           ],
           blueprint: [
@@ -1927,7 +1920,7 @@
               `이제는 혼자 모든 짐을 짊어지려는 긴장과 ${dayStemProfile.caution}을 조금씩 내려놓을 때입니다. 부족한 ${weakMeta.name}(${weakMeta.hanja}) 기운과 용신 ${yongMeta.name}(${yongMeta.hanja})의 유연함을 삶에 들이면, 꽉 막혔던 흙을 뚫고 나오는 새싹처럼 운의 흐름이 한결 부드럽고 넓어집니다.`
             ]),
             makeSection('4. 앞으로 펼쳐질 인생의 황금기', [
-              `당신의 계절은 아직 끝나지 않았으며, 오히려 지금까지 다져 온 내공이 본격적으로 꽃망울을 터뜨릴 준비를 마쳤습니다. 스스로를 믿고 당신의 이름 석 자로 세상에 당당히 설 때, 재물과 인연, 명예가 함께 어우러지는 빛나는 황금기를 맞이하게 됩니다.`
+              `당신의 계절은 아직 끝나지 않았으며, 오히려 지금까지 다져 온 내공이 본격적으로 꽃망울을 터뜨릴 준비를 마쳤습니다. ${strengthModality} 스스로를 믿고 당신의 이름 석 자로 세상에 당당히 설 때, 재물과 인연, 명예가 함께 어우러지는 빛나는 황금기를 맞이하게 됩니다.`
             ]),
             makeSection('5. 인생총평 핵심 요약', [
               `${iljuKo}(${iljuHj}) 일주의 단단한 본질 위에 ${yongMeta.name}(${yongMeta.hanja})의 균형이 더해질 때 당신의 인생은 비로소 완성됩니다. 스스로를 믿고 나아가는 길 위에 늘 든든한 운의 바람이 함께할 것입니다.`
@@ -2059,9 +2052,10 @@
         const bProf = DAY_STEM_PROFILES[b.dayPillar.stem.idx] || DAY_STEM_PROFILES[4];
         const aMeta = ELEMENT_META[a.dayPillar.stem.element] || ELEMENT_META.metal;
         const bMeta = ELEMENT_META[b.dayPillar.stem.element] || ELEMENT_META.earth;
+        const aTopGod = [...TEN_GOD_LIST].sort((x, y) => (b.tenGodCounts[y] || 0) - (b.tenGodCounts[x] || 0))[0] || '정재';
+        const bTopGod = [...TEN_GOD_LIST].sort((x, y) => (a.tenGodCounts[y] || 0) - (a.tenGodCounts[x] || 0))[0] || '비견';
         const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#44403C;';
 
-        // 두 사람의 일간 특성·오행 결·점수 기반 구체 풀이
         const makeSection = (title, paragraphs, isFirst = false) => {
           const secStyle = isFirst
             ? 'margin-top:0;margin-bottom:28px;'
@@ -2085,18 +2079,17 @@
               `${a.name}님의 ${aProf.title} 기질과 ${b.name}님의 ${bProf.title} 기질은 보는 각도가 다르기 때문에 서로 놓치기 쉬운 지점을 짚어 줄 수 있습니다. 상대를 내 템포로 끌어당기기보다 다른 기질에서 나오는 시야를 활용할 때 시너지가 커집니다.`
             ]),
             makeSection('4. 관계에서 조심해야 할 성향 충돌', [
-              `각자 내면의 기준과 고집이 작동할 때는 팽팽한 긴장이 생길 수 있습니다. 주도권을 다투기보다 각자의 장점이 발휘되는 장면을 넓혀 가는 편이 훨씬 생산적입니다.`,
+              `${aProf.caution}과 ${bProf.caution}이 동시에 켜지는 순간에는 주도권 다툼이나 섭섭함이 먼저 앞설 수 있습니다.`,
               `피로가 쌓인 날에는 상대의 말을 단정 짓기보다 한 박자 쉬어 가는 여유가 필요합니다.`
             ]),
             makeSection('5. 성향 궁합을 살리는 핵심 포인트', [
-              `서로의 다름을 틀림으로 해석하지 않고 대화로 풀어 갈 때 ${compat.score}점의 인연이 더욱 단단해집니다.`,
-              `편안한 공기 속에서 서로의 본모습을 보여 줄 수 있는 관계로 가꾸어 보세요.`
+              `${aDay}와 ${bDay}의 다른 결을 틀림이 아닌 역할 분담으로 풀어 갈 때 ${compat.score}점(${compat.gradeLabel})의 인연이 더욱 단단해집니다. 편안한 공기 속에서 서로의 본모습을 보여 줄 수 있는 관계로 가꾸어 보세요.`
             ])
           ],
           communication: [
             makeSection('1. 대화 스타일과 말의 온도 차이', [
-              `${a.name}님과 ${b.name}님은 정보를 받아들이고 표현하는 방식에서 각기 다른 색깔을 지니고 있습니다.`,
-              `핵심 결론을 먼저 말하는 결와 배경·감정의 맥락부터 차근히 나누는 결이 만나면, 중간 과정이 충분히 공유될 때 오해가 줄어듭니다.`
+              `${a.name}님(${aProf.focus})과 ${b.name}님(${bProf.focus})은 정보를 받아들이고 표현하는 방식에서 각기 다른 색깔을 지닙니다.`,
+              `결론과 실행을 먼저 짚는 결와 감정·배경의 맥락부터 나누는 결이 만나면, 중간 과정이 충분히 공유될 때 오해가 줄어듭니다.`
             ], true),
             makeSection('2. 마음이 통하는 대화의 순간', [
               `일과 성과 이야기뿐 아니라 오늘 느낀 감정이나 사소한 일상이 가볍게 오갈 때 두 분 사이의 정서적 거리가 좁혀집니다.`,
@@ -2111,13 +2104,12 @@
               `감정의 열기가 가라앉은 뒤 이어지는 대화가 훨씬 선명하게 남습니다.`
             ]),
             makeSection('5. 대화·소통 핵심 요약', [
-              `맥락의 공유와 차분한 경청이 두 분 소통의 중심에 있습니다.`,
-              `미루지 않고 오가는 솔직한 대화가 신뢰를 단단하게 합니다.`
+              `${a.name}님과 ${b.name}님 사이에서는 맥락의 공유와 차분한 경청이 대화의 물꼬를 틉니다. 미루지 않고 오가는 솔직한 한마디가 두 사람의 신뢰를 단단하게 묶어 줍니다.`
             ])
           ],
           conflict: [
             makeSection('1. 갈등이 생기는 주요 지점', [
-              `두 분의 갈등은 대부분 가치관의 우열보다 생활 템포, 우선순위, 기대치의 차이에서 비롯됩니다.`,
+              `${a.name}님과 ${b.name}님의 갈등은 대부분 가치관의 우열보다 생활 템포, 우선순위, ${aProf.caution}·${bProf.caution}의 차이에서 비롯됩니다.`,
               `${aMeta.name} 기운과 ${bMeta.name} 기운이 맞부딪칠 때는 각자 지키고 싶은 원칙을 내려놓기 어려워 긴장이 생길 수 있습니다.`
             ], true),
             makeSection('2. 갈등 상황에서 나타나는 반응 패턴', [
@@ -2133,13 +2125,12 @@
               `일상의 작은 배려가 겹칠수록 큰 다툼으로 번지는 일은 줄어듭니다.`
             ]),
             makeSection('5. 갈등·화해법 핵심 요약', [
-              `원칙의 대립보다 관계의 편안함이 살아날 때 갈등이 풀립니다.`,
-              `서로의 진정 속도를 존중하는 호흡이 두 분에게 맞습니다.`
+              `원칙의 대립보다 관계의 편안함이 살아날 때 갈등의 매듭이 풀립니다. ${aDay}와 ${bDay}가 서로의 진정 속도를 존중하는 호흡을 익힐 때 다툼 뒤에도 금세 본래의 온기로 돌아옵니다.`
             ])
           ],
           wealth: [
             makeSection('1. 두 사람의 돈에 대한 관점과 습관', [
-              `${a.name}님과 ${b.name}님은 재물을 바라보는 시선에서 서로 다른 강점을 지닙니다. 한쪽이 기회를 포착하거나 추진한다면 다른 한쪽은 실속과 리스크를 점검하는 역할을 할 수 있습니다.`,
+              `${a.name}님(${aProf.wealthStyle})과 ${b.name}님(${bProf.wealthStyle})은 재물을 바라보는 시선에서 서로 다른 강점을 지닙니다.`,
               `서로의 금전 감각을 탓하기보다 장점을 결합할 때 재물 관리의 시너지가 생깁니다.`
             ], true),
             makeSection('2. 공동 목표와 재정 흐름의 결', [
@@ -2155,13 +2146,12 @@
               `현실적인 예산과 합이 맞물릴 때 두 분의 재정 기반이 탄탄해집니다.`
             ]),
             makeSection('5. 재물·경제관 핵심 요약', [
-              `역할의 분담과 투명한 금전 공유가 재물 궁합의 핵심입니다.`,
-              `합의된 기준 위에서 함께 자산을 쌓을 때 안정감이 커집니다.`
+              `${aProf.wealthStyle}과 ${bProf.wealthStyle}의 강점을 역할 분담으로 엮는 것이 재물 궁합의 핵심입니다. 투명하게 기준을 공유하고 함께 자산을 설계할 때 두 분의 살림살이가 더욱 단단해집니다.`
             ])
           ],
           romance: [
             makeSection('1. 설렘과 애정이 피어나는 순간', [
-              `두 분의 애정 흐름은 ${compat.gradeLabel}의 바탕 위에서 서로의 새로운 면을 발견할 때 더욱 살아납니다.`,
+              `두 분의 애정 흐름은 ${compat.gradeLabel}(${compat.score}점)의 바탕 위에서 ${aProf.loveStyle}과 ${bProf.loveStyle}이 어우러질 때 더욱 살아납니다.`,
               `익숙함 속에서도 작은 이벤트나 따뜻한 말 한마디가 설렘을 이어 가는 불씨가 됩니다.`
             ], true),
             makeSection('2. 연애 호흡과 애정 표현 방식', [
@@ -2177,13 +2167,12 @@
               `서로를 당연한 배경으로만 두지 않는 마음이 연애의 생기를 지킵니다.`
             ]),
             makeSection('5. 애정·설렘 핵심 요약', [
-              `서로의 애정 표현 방식을 읽고 작은 정성을 나누는 것이 중심입니다.`,
-              `익숙함 속에서도 다정한 관심이 이어질 때 설렘이 오래갑니다.`
+              `${a.name}님의 ${aProf.loveStyle}과 ${b.name}님의 ${bProf.loveStyle}이 서로를 향한 배려로 이어질 때 설렘이 오래갑니다. 바쁜 일상 속에서도 다정한 관심이 이어질 때 두 분의 사랑은 한층 깊어집니다.`
             ])
           ],
           marriage: [
             makeSection('1. 결혼 생활의 현실적인 호흡과 토대', [
-              `결혼과 가정은 일상생활의 반복 속에서 맞춰 가는 과정입니다. ${aDay} 일주와 ${bDay} 일주의 조합은 각자의 생활 습관과 책임감을 어떻게 조율하느냐에 따라 분위기가 달라집니다.`,
+              `결혼과 가정은 일상생활의 반복 속에서 맞춰 가는 과정입니다. ${aDay} 일주와 ${bDay} 일주의 조합은 ${compat.relationType}의 결 속에서 각자의 생활 습관과 책임감을 어떻게 조율하느냐에 따라 분위기가 달라집니다.`,
               `현실적인 가사·일정·휴식 배분을 함께 설계할 때 결혼 생활의 안정감이 높아집니다.`
             ], true),
             makeSection('2. 가풍과 생활 리듬의 조율', [
@@ -2199,8 +2188,7 @@
               `각자의 개인 시간과 호흡이 존중될 때 부부 관계의 균형이 오래갑니다.`
             ]),
             makeSection('5. 결혼·가정운 핵심 요약', [
-              `현실적인 역할 조율과 서로에 대한 존중이 결혼운의 중심입니다.`,
-              `두 사람만의 건강한 생활 리듬이 자리 잡을 때 가정이 단단해집니다.`
+              `${aDay}와 ${bDay}가 현실적인 역할 분담과 서로에 대한 존중을 세울 때 결혼운이 빛납니다. 두 사람만의 건강한 생활 리듬이 자리 잡을수록 가정의 온기와 안정감이 오래갑니다.`
             ])
           ],
           chemistry: [
@@ -2221,13 +2209,12 @@
               `서로의 마음을 아끼는 태도가 가장 깊은 연결을 만듭니다.`
             ]),
             makeSection('5. 속궁합·결 핵심 요약', [
-              `정서적 신뢰와 편안한 호흡이 두 분의 친밀감을 키웁니다.`,
-              `서로의 리듬이 존중될 때 가장 자연스러운 조화가 나타납니다.`
+              `${aMeta.name}(${aMeta.hanja})와 ${bMeta.name}(${bMeta.hanja})가 만드는 정서적 신뢰와 편안한 호흡이 두 분의 친밀감을 키웁니다. 서로의 리듬이 존중될 때 가장 자연스럽고 깊은 조화가 펼쳐집니다.`
             ])
           ],
           roles: [
             makeSection('1. 두 사람이 함께할 때의 역할 분담', [
-              `${a.name}님과 ${b.name}님은 각자 잘하는 영역이 다르기 때문에 역할을 나누면 부담을 줄이고 성과를 높일 수 있습니다.`,
+              `${a.name}님(${aProf.focus})과 ${b.name}님(${bProf.focus})은 각자 잘하는 영역이 다르기 때문에 역할을 나누면 부담을 줄이고 성과를 높일 수 있습니다.`,
               `계획·추진·조율·점검 등 각자의 강점에 맞는 역할을 자연스럽게 맡아 보세요.`
             ], true),
             makeSection('2. 공동 프로젝트와 일상 운영의 시너지', [
@@ -2243,8 +2230,7 @@
               `경쟁보다 협력의 호흡이 살아날 때 두 사람의 강점이 온전히 발휘됩니다.`
             ]),
             makeSection('5. 역할·시너지 핵심 요약', [
-              `각자의 강점이 살아나는 역할 분담이 두 분의 시너지를 만듭니다.`,
-              `부담이 한쪽에 쏠리지 않도록 호흡을 맞추는 것이 중요합니다.`
+              `${aTopGod}과 ${bTopGod}의 결이 살아나는 역할 분담이 두 분의 시너지를 만듭니다. 부담이 한쪽에 쏠리지 않도록 호흡을 맞추어 갈 때 함께 이루는 힘은 더욱 커집니다.`
             ])
           ],
           timing: [
@@ -2265,8 +2251,7 @@
               `서두르기보다 흐름의 결을 읽는 여유가 좋은 순간을 불러옵니다.`
             ]),
             makeSection('5. 운의 타이밍 핵심 요약', [
-              `중요한 결정은 서로의 마음과 상황이 안정된 시기와 맞물릴 때 매끄럽습니다.`,
-              `평소 쌓아 둔 신뢰가 결정적인 순간에 든든한 힘이 됩니다.`
+              `${a.name}님과 ${b.name}님의 마음과 상황이 차분히 맞물리는 시기에 중요한 결정을 내릴 때 흐름이 순조롭습니다. 평소 쌓아 둔 신뢰와 대화가 결정적인 타이밍에 든든한 발판이 됩니다.`
             ])
           ],
           summary: [
@@ -2275,7 +2260,7 @@
               `완벽하게 똑같아서가 아니라, 다름을 이해하고 조율해 가는 과정에서 깊이가 생깁니다.`
             ], true),
             makeSection('2. 이 인연이 빛나는 가장 큰 이유', [
-              `각자 지닌 기질과 장점이 제 역할을 할 때 두 분의 관계는 더욱 풍요롭고 든든해집니다.`,
+              `${aProf.title}과 ${bProf.title}의 기질이 제 역할을 할 때 두 분의 관계는 더욱 풍요롭고 든든해집니다.`,
               `서로의 진심을 믿고 함께 걸어가는 마음이 가장 큰 자산입니다.`
             ]),
             makeSection('3. 오래 이어지는 관계의 뿌리', [
@@ -2287,8 +2272,7 @@
               `서로의 결을 아끼며 걸어가는 발걸음마다 두 분만의 따뜻한 이야기가 쌓입니다.`
             ]),
             makeSection('5. 궁합 총평 핵심 요약', [
-              `${compat.score}점(${compat.gradeLabel})의 인연은 서로의 다름을 이해하고 소통할 때 더욱 깊어집니다.`,
-              `함께 조율하고 아끼는 마음이 두 분의 관계를 완성합니다.`
+              `${compat.score}점(${compat.gradeLabel})으로 이어진 ${aDay}와 ${bDay}의 인연은 서로의 다름을 이해하고 소통할 때 더욱 깊어집니다. 함께 조율하고 아끼는 마음이 두 분의 관계를 온전히 완성합니다.`
             ])
           ]
         };
