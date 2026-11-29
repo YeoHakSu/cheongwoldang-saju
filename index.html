@@ -37,11 +37,52 @@
   <style>
     body {
       font-family: 'Noto Sans KR', sans-serif;
-      background-color: #F7F1E3;
-      background-image: radial-gradient(rgba(197, 155, 39, 0.14) 1px, transparent 0);
-      background-size: 24px 24px;
+      background-color: #0B101D;
+      background-image:
+        radial-gradient(circle at 50% 14%, rgba(212, 169, 68, 0.16) 0%, rgba(16, 24, 40, 0.0) 52%),
+        radial-gradient(circle at 15% 78%, rgba(56, 78, 130, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 85% 65%, rgba(180, 128, 42, 0.14) 0%, transparent 46%),
+        radial-gradient(rgba(229, 193, 88, 0.22) 1px, transparent 0),
+        linear-gradient(180deg, #090D16 0%, #10182B 48%, #0B111E 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 100% 100%;
+      background-attachment: fixed;
       color: #1C1917;
       overflow-x: hidden;
+    }
+
+    /* 사주명리학 천문 원반(羅經·十二地支) 배경 장식 */
+    .myeongri-backdrop-wheel {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes slowCelestialRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .celestial-spin-slow {
+      transform-origin: 400px 400px;
+      animation: slowCelestialRotate 180s linear infinite;
+    }
+
+    .celestial-spin-reverse {
+      transform-origin: 400px 400px;
+      animation: slowCelestialRotate 240s linear infinite reverse;
+    }
+
+    h1, h2, h3, h4, .font-myeongri {
+      font-family: 'Gowun Batang', serif;
+    }
+
+    .card-shadow {
+      box-shadow: 0 20px 45px -15px rgba(2, 6, 18, 0.65), 0 0 0 1px rgba(229, 193, 88, 0.18);
     }
 
     h1, h2, h3, h4, .font-myeongri {
@@ -175,7 +216,45 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col relative">
+  <!-- 사주명리학 천문 원반 & 금빛 기하학 배경 레이어 -->
+  <div class="myeongri-backdrop-wheel" aria-hidden="true">
+    <svg class="w-[760px] h-[760px] sm:w-[980px] sm:h-[980px] opacity-25" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#E5C158" stop-opacity="0.28" />
+          <stop offset="65%" stop-color="#C59B27" stop-opacity="0.08" />
+          <stop offset="100%" stop-color="#0B101D" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="400" cy="400" r="380" fill="url(#goldAura)" />
+      <!-- 외곽 천문 눈금 원반 -->
+      <g class="celestial-spin-slow" stroke="#E5C158" stroke-opacity="0.55">
+        <circle cx="400" cy="400" r="365" stroke-width="0.9" stroke-dasharray="3 6" />
+        <circle cx="400" cy="400" r="340" stroke-width="1.2" />
+        <circle cx="400" cy="400" r="300" stroke-width="0.7" />
+        <!-- 12지지 방사형 눈금 -->
+        <line x1="400" y1="35" x2="400" y2="765" stroke-width="0.6" />
+        <line x1="35" y1="400" x2="765" y2="400" stroke-width="0.6" />
+        <line x1="142" y1="142" x2="658" y2="658" stroke-width="0.6" />
+        <line x1="658" y1="142" x2="142" y2="658" stroke-width="0.6" />
+        <line x1="217" y1="84" x2="583" y2="716" stroke-width="0.5" stroke-opacity="0.4" />
+        <line x1="583" y1="84" x2="217" y2="716" stroke-width="0.5" stroke-opacity="0.4" />
+        <line x1="84" y1="217" x2="716" y2="583" stroke-width="0.5" stroke-opacity="0.4" />
+        <line x1="716" y1="217" x2="84" y2="583" stroke-width="0.5" stroke-opacity="0.4" />
+      </g>
+      <!-- 내측 팔괘·음양 기하학 원반 -->
+      <g class="celestial-spin-reverse" stroke="#F3D37A" stroke-opacity="0.5">
+        <circle cx="400" cy="400" r="230" stroke-width="1" />
+        <circle cx="400" cy="400" r="165" stroke-width="0.8" stroke-dasharray="2 4" />
+        <polygon points="400,170 599,285 599,515 400,630 201,515 201,285" stroke-width="0.9" />
+        <polygon points="400,630 599,515 599,285 400,170 201,285 201,515" transform="rotate(30 400 400)" stroke-width="0.7" />
+        <circle cx="400" cy="400" r="78" stroke-width="1.1" />
+        <path d="M400 322 A39 39 0 0 1 400 400 A39 39 0 0 0 400 478" stroke-width="1" />
+      </g>
+    </svg>
+  </div>
+
   <!-- 상단 네비게이션 -->
   <header class="sticky top-0 z-30 bg-royal-navy/95 backdrop-blur border-b border-amber-500/30 text-hanji-50">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -212,7 +291,7 @@
     </div>
   </div>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
     <!-- ===================================================================== -->
     <!-- 1. 개인 사주 모드 -->
     <!-- ===================================================================== -->
@@ -913,7 +992,7 @@
     </section>
   </main>
 
-  <footer class="bg-royal-navy text-hanji-200/75 border-t border-amber-500/20 py-6 px-4 text-center text-xs">
+  <footer class="relative z-10 bg-royal-navy/95 text-hanji-200/75 border-t border-amber-500/20 py-6 px-4 text-center text-xs">
     <p class="font-myeongri text-amber-200 text-sm mb-1">청월당 만세력 (淸月堂 萬歲曆)</p>
     <p>전통 명리학 원리를 바탕으로 한 참고용 운세·궁합 풀이 서비스입니다.</p>
   </footer>
