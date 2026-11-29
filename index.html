@@ -39,14 +39,14 @@
       font-family: 'Noto Sans KR', sans-serif;
       background-color: #0B101D;
       background-image:
-        radial-gradient(circle at 50% 14%, rgba(212, 169, 68, 0.16) 0%, rgba(16, 24, 40, 0.0) 52%),
-        radial-gradient(circle at 15% 78%, rgba(56, 78, 130, 0.22) 0%, transparent 48%),
-        radial-gradient(circle at 85% 65%, rgba(180, 128, 42, 0.14) 0%, transparent 46%),
-        radial-gradient(rgba(229, 193, 88, 0.22) 1px, transparent 0),
+        radial-gradient(circle at 50% 14%, rgba(212, 169, 68, 0.14) 0%, rgba(16, 24, 40, 0.0) 52%),
+        radial-gradient(circle at 15% 78%, rgba(56, 78, 130, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 85% 65%, rgba(180, 128, 42, 0.11) 0%, transparent 46%),
+        radial-gradient(rgba(229, 193, 88, 0.18) 1px, transparent 0),
         linear-gradient(180deg, #090D16 0%, #10182B 48%, #0B111E 100%);
       background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 100% 100%;
       background-attachment: fixed;
-      color: #1C1917;
+      color: #E7E5E4;
       overflow-x: hidden;
     }
 
@@ -82,104 +82,152 @@
     }
 
     .card-shadow {
-      box-shadow: 0 20px 45px -15px rgba(2, 6, 18, 0.65), 0 0 0 1px rgba(229, 193, 88, 0.18);
+      box-shadow: 0 16px 36px -18px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(229, 193, 88, 0.14);
     }
 
-    h1, h2, h3, h4, .font-myeongri {
-      font-family: 'Gowun Batang', serif;
+    /* 사주 원국표(천간·지지) 오행 고유 배경색 — 차분한 다크 톤 안에 목·화·토·금·수 색감 살림 */
+    .pillar-cell-wood {
+      background: linear-gradient(160deg, rgba(16, 68, 52, 0.72) 0%, rgba(13, 38, 36, 0.88) 100%) !important;
+      border-color: rgba(52, 211, 153, 0.42) !important;
+      color: #A7F3D0 !important;
     }
 
-    .card-shadow {
-      box-shadow: 0 12px 30px -12px rgba(16, 24, 40, 0.12), 0 4px 12px -4px rgba(197, 155, 39, 0.08);
+    .pillar-cell-fire {
+      background: linear-gradient(160deg, rgba(108, 26, 46, 0.72) 0%, rgba(44, 17, 29, 0.88) 100%) !important;
+      border-color: rgba(251, 113, 133, 0.42) !important;
+      color: #FECDD3 !important;
+    }
+
+    .pillar-cell-earth {
+      background: linear-gradient(160deg, rgba(110, 74, 20, 0.72) 0%, rgba(44, 31, 14, 0.88) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+      color: #FDE68A !important;
+    }
+
+    .pillar-cell-metal {
+      background: linear-gradient(160deg, rgba(71, 85, 105, 0.72) 0%, rgba(28, 35, 48, 0.88) 100%) !important;
+      border-color: rgba(203, 213, 225, 0.42) !important;
+      color: #F1F5F9 !important;
+    }
+
+    .pillar-cell-water {
+      background: linear-gradient(160deg, rgba(24, 58, 112, 0.75) 0%, rgba(14, 26, 49, 0.88) 100%) !important;
+      border-color: rgba(96, 165, 250, 0.42) !important;
+      color: #BFDBFE !important;
+    }
+
+    /* 카드·칸 배경은 절제된 차분한 다크 톤으로 통일 */
+    #singleInputCard,
+    #compatInputCard,
+    #singleDetailedSections > div,
+    #singleDetailedSections > div > div,
+    #singleCycleSection,
+    #compatAPillarCard,
+    #compatBPillarCard,
+    #compatModeSection #compatResultSection > div {
+      background: rgba(16, 23, 38, 0.88);
+      border-color: rgba(229, 193, 88, 0.18);
+      color: #F5F2EB;
+    }
+
+    /* 내부 칸·서브카드도 과하지 않게 은은한 차이만 부여 */
+    .bg-hanji-50 {
+      background-color: rgba(18, 26, 42, 0.88) !important;
+      border-color: rgba(229, 193, 88, 0.16) !important;
+      color: #F5F2EB !important;
+    }
+
+    .bg-hanji-100 {
+      background-color: rgba(23, 32, 51, 0.86) !important;
+      border-color: rgba(229, 193, 88, 0.14) !important;
+      color: #E7E5E4 !important;
+    }
+
+    .bg-hanji-200,
+    .bg-hanji-200\/75 {
+      background-color: rgba(27, 38, 60, 0.82) !important;
+      border-color: rgba(229, 193, 88, 0.16) !important;
+    }
+
+    .border-hanji-200,
+    .border-hanji-300 {
+      border-color: rgba(229, 193, 88, 0.16) !important;
+    }
+
+    .bg-white,
+    .bg-white\/95,
+    .bg-white\/80 {
+      background-color: rgba(13, 19, 32, 0.82) !important;
+      border-color: rgba(229, 193, 88, 0.14) !important;
+      color: #E7E5E4 !important;
     }
 
     .section-heading-kicker {
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.12em;
-      color: #9A6B12;
+      color: #E5C158;
     }
 
     .section-heading-title {
       font-family: 'Gowun Batang', serif;
       font-weight: 700;
-      color: #101828;
+      color: #FDF8EC;
       letter-spacing: -0.015em;
     }
 
-    .pillar-cell-wood {
-      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
-      border-color: #34D399;
-      color: #065F46;
+    /* 다크 배경 위 텍스트 가독성 보정 */
+    .text-stone-800,
+    .text-stone-900,
+    .text-stone-950 {
+      color: #F5F2EB !important;
     }
 
-    .pillar-cell-fire {
-      background: linear-gradient(180deg, #FEF2F2 0%, #FEE2E2 100%);
-      border-color: #F87171;
-      color: #991B1B;
+    .text-stone-700 {
+      color: #D6D3D1 !important;
     }
 
-    .pillar-cell-earth {
-      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
-      border-color: #FBBF24;
-      color: #92400E;
+    .text-stone-600 {
+      color: #A8A29E !important;
     }
 
-    .pillar-cell-metal {
-      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
-      border-color: #94A3B8;
-      color: #1E293B;
+    .text-stone-500,
+    .text-stone-400 {
+      color: #94A3B8 !important;
     }
 
-    .pillar-cell-water {
-      background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%);
-      border-color: #60A5FA;
-      color: #1E40AF;
+    .text-royal-navy {
+      color: #FDE68A !important;
     }
 
-    @keyframes slideInFromRight {
-      0% {
-        opacity: 0.25;
-        transform: translateX(36px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-      }
+    .text-amber-900,
+    .text-amber-900\/75,
+    .text-amber-900\/80 {
+      color: #FCD34D !important;
     }
 
-    @keyframes slideInFromLeft {
-      0% {
-        opacity: 0.25;
-        transform: translateX(-36px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-      }
+    .bg-amber-100,
+    .bg-amber-50,
+    .bg-amber-50\/90,
+    .bg-amber-50\/95 {
+      background-color: rgba(180, 130, 35, 0.16) !important;
+      border-color: rgba(229, 193, 88, 0.28) !important;
+      color: #FDE68A !important;
     }
 
-    .slide-anim-next {
-      animation: slideInFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .bg-rose-50 {
+      background-color: rgba(159, 18, 57, 0.18) !important;
+      border-color: rgba(251, 113, 133, 0.28) !important;
+      color: #FECDD3 !important;
     }
 
-    .slide-anim-prev {
-      animation: slideInFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .text-rose-800,
+    .text-rose-900 {
+      color: #FDA4AF !important;
     }
 
-    @keyframes pageEnterFade {
-      0% {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .result-page-enter {
-      animation: pageEnterFade 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    .text-emerald-800 {
+      color: #6EE7B7 !important;
     }
 
     /* 심층 풀이 섹션 및 단락 간격 직접 제어 */
@@ -198,9 +246,9 @@
       padding: 6px 16px;
       margin-bottom: 12px;
       border-radius: 9999px;
-      background-color: #FEF3C7;
-      border: 1px solid #FCD34D;
-      color: #451A03;
+      background-color: rgba(217, 158, 43, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      color: #FDE68A;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.4;
@@ -211,25 +259,25 @@
       margin-top: 0;
       margin-bottom: 0;
       font-size: 15px;
-      line-height: 1.85;
-      color: #44403C;
+      line-height: 1.88;
+      color: #F5F2EB !important;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative">
   <!-- 사주명리학 천문 원반 & 금빛 기하학 배경 레이어 -->
   <div class="myeongri-backdrop-wheel" aria-hidden="true">
-    <svg class="w-[760px] h-[760px] sm:w-[980px] sm:h-[980px] opacity-25" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg class="w-[760px] h-[760px] sm:w-[980px] sm:h-[980px] opacity-20" viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#E5C158" stop-opacity="0.28" />
-          <stop offset="65%" stop-color="#C59B27" stop-opacity="0.08" />
+          <stop offset="0%" stop-color="#E5C158" stop-opacity="0.24" />
+          <stop offset="65%" stop-color="#C59B27" stop-opacity="0.06" />
           <stop offset="100%" stop-color="#0B101D" stop-opacity="0" />
         </radialGradient>
       </defs>
       <circle cx="400" cy="400" r="380" fill="url(#goldAura)" />
       <!-- 외곽 천문 눈금 원반 -->
-      <g class="celestial-spin-slow" stroke="#E5C158" stroke-opacity="0.55">
+      <g class="celestial-spin-slow" stroke="#E5C158" stroke-opacity="0.5">
         <circle cx="400" cy="400" r="365" stroke-width="0.9" stroke-dasharray="3 6" />
         <circle cx="400" cy="400" r="340" stroke-width="1.2" />
         <circle cx="400" cy="400" r="300" stroke-width="0.7" />
@@ -244,7 +292,7 @@
         <line x1="716" y1="217" x2="84" y2="583" stroke-width="0.5" stroke-opacity="0.4" />
       </g>
       <!-- 내측 팔괘·음양 기하학 원반 -->
-      <g class="celestial-spin-reverse" stroke="#F3D37A" stroke-opacity="0.5">
+      <g class="celestial-spin-reverse" stroke="#F3D37A" stroke-opacity="0.45">
         <circle cx="400" cy="400" r="230" stroke-width="1" />
         <circle cx="400" cy="400" r="165" stroke-width="0.8" stroke-dasharray="2 4" />
         <polygon points="400,170 599,285 599,515 400,630 201,515 201,285" stroke-width="0.9" />
@@ -256,7 +304,7 @@
   </div>
 
   <!-- 상단 네비게이션 -->
-  <header class="sticky top-0 z-30 bg-royal-navy/95 backdrop-blur border-b border-amber-500/30 text-hanji-50">
+  <header class="sticky top-0 z-30 bg-royal-navy/95 backdrop-blur border-b border-amber-500/25 text-hanji-50">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <button type="button" onclick="switchMode('single')" class="flex items-center gap-2.5 text-left group cursor-pointer">
         <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-royal-gold to-amber-700 text-royal-navy font-myeongri font-bold text-lg flex items-center justify-center shadow">
@@ -270,7 +318,7 @@
         </div>
       </button>
 
-      <nav class="flex items-center gap-1.5 bg-royal-indigo/90 p-1 rounded-xl border border-amber-500/25">
+      <nav class="flex items-center gap-1.5 bg-royal-indigo/90 p-1 rounded-xl border border-amber-500/20">
         <button type="button" id="navSingleBtn" onclick="switchMode('single')"
           class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 text-royal-navy shadow transition cursor-pointer">
           개인 사주
@@ -378,7 +426,7 @@
 
           <div class="pt-1">
             <button type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/35 shadow-md transition cursor-pointer">
               運 사주 풀이 보기
             </button>
           </div>
@@ -420,7 +468,7 @@
 
         <!-- 검색 화면 광고 슬롯 (나중에 애드센스 코드 교체 영역) -->
         <div id="singleInputAdSlot" class="mt-6 pt-4 border-t border-hanji-200">
-          <div class="rounded-xl border border-dashed border-amber-400/70 bg-white/80 px-4 py-5 text-center">
+          <div class="rounded-xl border border-dashed border-amber-400/50 bg-white/80 px-4 py-5 text-center">
             <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 mb-1">
               AD SLOT · SEARCH
             </span>
@@ -432,10 +480,10 @@
       <!-- 개인 사주 결과 전체 영역 -->
       <div id="singleResultSection" class="hidden space-y-6">
         <!-- 요약 헤더 -->
-        <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/35 card-shadow">
+        <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/30 card-shadow">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span id="resultTitleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
+              <span id="resultTitleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/35 mb-2">
                 홍길동님(남성) 사주 원국
               </span>
               <h2 id="resultHeadline" class="text-xl sm:text-2xl font-bold text-white">
@@ -447,7 +495,7 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="backToSingleForm()"
-                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/35 text-xs font-bold transition cursor-pointer">
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/30 text-xs font-bold transition cursor-pointer">
                 &larr; 다시 입력하기
               </button>
               <button type="button" onclick="shareWithFriendFromSingle()"
@@ -455,7 +503,7 @@
                 친구에게 알려주기
               </button>
               <button type="button" onclick="copyShareSummary('single')"
-                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
+                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 text-xs font-bold transition cursor-pointer">
                 결과 요약 복사
               </button>
             </div>
@@ -567,7 +615,7 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2 bg-hanji-200/75 border border-hanji-300/80 rounded-2xl mb-6">
               <button type="button" onclick="switchTab('personality')" id="tab-personality"
-                class="saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep">
+                class="saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/45 shadow-md transition text-center leading-tight cursor-pointer break-keep">
                 1. 기질·성격
               </button>
               <button type="button" onclick="switchTab('wealth')" id="tab-wealth"
@@ -862,7 +910,7 @@
 
           <div>
             <button type="submit"
-              class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/40 shadow-md transition cursor-pointer">
+              class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/35 shadow-md transition cursor-pointer">
               두 사람 궁합 풀이 보기
             </button>
           </div>
@@ -871,10 +919,10 @@
 
       <!-- 궁합 결과 영역 -->
       <div id="compatResultSection" class="hidden space-y-8">
-        <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/35 card-shadow">
+        <div class="bg-gradient-to-br from-royal-navy via-royal-indigo to-slate-900 text-hanji-50 rounded-2xl p-5 sm:p-7 border border-amber-400/30 card-shadow">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span id="compatBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
+              <span id="compatBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/35 mb-2">
                 궁합 지수 · 84점
               </span>
               <h3 id="compatHeadline" class="text-xl sm:text-2xl font-bold text-white"></h3>
@@ -882,11 +930,11 @@
             </div>
             <div class="flex flex-wrap gap-2 self-start sm:self-auto">
               <button type="button" onclick="backToCompatForm()"
-                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/35 text-xs font-bold transition cursor-pointer">
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/30 text-xs font-bold transition cursor-pointer">
                 &larr; 다시 입력하기
               </button>
               <button type="button" onclick="copyShareSummary('compat')"
-                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
+                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 text-xs font-bold transition cursor-pointer">
                 궁합 요약 복사
               </button>
             </div>
@@ -914,7 +962,7 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2 bg-hanji-200/75 border border-hanji-300/80 rounded-2xl">
             <button type="button" onclick="switchCompatTab('personality')" id="compat-tab-personality"
-              class="compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep">
+              class="compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/45 shadow-md transition text-center leading-tight cursor-pointer break-keep">
               1. 성향·호흡
             </button>
             <button type="button" onclick="switchCompatTab('communication')" id="compat-tab-communication"
@@ -1003,11 +1051,11 @@
     // =========================================================================
     const ELEMENT_ORDER = ['wood', 'fire', 'earth', 'metal', 'water'];
     const ELEMENT_META = {
-      wood: { key: 'wood', name: '목', hanja: '木', colorClass: 'pillar-cell-wood', barClass: 'bg-emerald-600', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', trait: '성장과 기획, 시작하는 생명력', item: '푸른빛·목재·산책·독서' },
-      fire: { key: 'fire', name: '화', hanja: '火', colorClass: 'pillar-cell-fire', barClass: 'bg-rose-600', badgeClass: 'bg-rose-100 text-rose-900 border-rose-300', trait: '표현과 열정, 밝히는 온기', item: '붉은빛·조명·활발한 교류' },
-      earth: { key: 'earth', name: '토', hanja: '土', colorClass: 'pillar-cell-earth', barClass: 'bg-amber-500', badgeClass: 'bg-amber-100 text-amber-900 border-amber-300', trait: '포용과 신뢰, 중심을 잡는 무게', item: '황토빛·도자기·정리 정돈' },
-      metal: { key: 'metal', name: '금', hanja: '金', colorClass: 'pillar-cell-metal', barClass: 'bg-slate-600', badgeClass: 'bg-slate-200 text-slate-900 border-slate-400', trait: '결단과 기준, 다듬는 명료함', item: '흰색·아이보리·메탈·원칙' },
-      water: { key: 'water', name: '수', hanja: '水', colorClass: 'pillar-cell-water', barClass: 'bg-blue-600', badgeClass: 'bg-blue-100 text-blue-900 border-blue-300', trait: '지혜와 유연함, 스며드는 통찰', item: '검정·남색·물가·명상' }
+      wood: { key: 'wood', name: '목', hanja: '木', colorClass: 'pillar-cell-wood', barClass: 'bg-emerald-500', trait: '성장과 기획, 시작하는 생명력', item: '푸른빛·목재·산책·독서' },
+      fire: { key: 'fire', name: '화', hanja: '火', colorClass: 'pillar-cell-fire', barClass: 'bg-rose-500', trait: '표현과 열정, 밝히는 온기', item: '붉은빛·조명·활발한 교류' },
+      earth: { key: 'earth', name: '토', hanja: '土', colorClass: 'pillar-cell-earth', barClass: 'bg-amber-400', trait: '포용과 신뢰, 중심을 잡는 무게', item: '황토빛·도자기·정리 정돈' },
+      metal: { key: 'metal', name: '금', hanja: '金', colorClass: 'pillar-cell-metal', barClass: 'bg-slate-500', trait: '결단과 기준, 다듬는 명료함', item: '흰색·아이보리·메탈·원칙' },
+      water: { key: 'water', name: '수', hanja: '水', colorClass: 'pillar-cell-water', barClass: 'bg-blue-500', trait: '지혜와 유연함, 스며드는 통찰', item: '검정·남색·물가·명상' }
     };
 
     const STEMS = [
@@ -1520,12 +1568,12 @@
           const pct = analysis.elementPercents[el];
           return `
             <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs font-bold text-stone-700">
+              <div class="flex justify-between text-xs font-bold text-stone-700">
                 <span>${meta.name}(${meta.hanja}) · ${meta.trait}</span>
-                <span class="text-stone-900">${count}개 (${pct}%)</span>
+                <span>${count}개 (${pct}%)</span>
               </div>
               <div class="w-full h-2.5 rounded-full bg-hanji-200 overflow-hidden">
-                <div class="h-full rounded-full ${meta.barClass}" style="width: ${Math.min(100, pct)}%"></div>
+                <div class="h-full rounded-full ${meta.barClass} transition-all duration-500" style="width: ${Math.min(100, pct)}%"></div>
               </div>
             </div>
           `;
@@ -1703,7 +1751,6 @@
           return `<section class="deep-dive-section" style="${secStyle}">${formatOvalHeading(title)}<div><p class="deep-dive-p" style="${pStyle}">${joined}</p></div></section>`;
         };
 
-        // 사주 원국 요소에 따라 고유하게 조합되는 동적 서사 헬퍼
         const strengthModality = analysis.isStrong
           ? `${iljuKo}의 자생력과 ${domMeta.name}(${domMeta.hanja}) 기운이 앞장서는 구조라 직접 판을 짜고 결단할 때 운이 트입니다.`
           : `${iljuKo}의 호흡에 ${weakMeta.name}(${weakMeta.hanja}) 보완과 ${yongMeta.name}(${yongMeta.hanja}) 균형이 맞물릴 때, 혼자 짊어지지 않고 좋은 판을 엮어 내며 힘이 붙습니다.`;
@@ -2016,7 +2063,7 @@
         const btn = document.getElementById(`tab-${key}`);
         if (!btn) return;
         if (key === activeTabKey) {
-          btn.className = 'saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep';
+          btn.className = 'saju-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/45 shadow-md transition text-center leading-tight cursor-pointer break-keep';
         } else {
           btn.className = 'saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
         }
@@ -2115,7 +2162,7 @@
         const bMeta = ELEMENT_META[b.dayPillar.stem.element] || ELEMENT_META.earth;
         const aTopGod = [...TEN_GOD_LIST].sort((x, y) => (b.tenGodCounts[y] || 0) - (b.tenGodCounts[x] || 0))[0] || '정재';
         const bTopGod = [...TEN_GOD_LIST].sort((x, y) => (a.tenGodCounts[y] || 0) - (a.tenGodCounts[x] || 0))[0] || '비견';
-        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#44403C;';
+        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#F5F2EB;';
 
         const makeSection = (title, paragraphs, isFirst = false) => {
           const secStyle = isFirst
@@ -2318,7 +2365,7 @@
         const btn = document.getElementById(`compat-tab-${key}`);
         if (!btn) return;
         if (key === activeCompatTabKey) {
-          btn.className = 'compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/50 shadow-md transition text-center leading-tight cursor-pointer break-keep';
+          btn.className = 'compat-tab-btn py-2.5 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-b from-royal-navy to-royal-indigo text-amber-100 border border-amber-400/45 shadow-md transition text-center leading-tight cursor-pointer break-keep';
         } else {
           btn.className = 'compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep';
         }
