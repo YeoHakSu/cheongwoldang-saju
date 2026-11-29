@@ -513,7 +513,7 @@
         <!-- 사주 풀이 보기 버튼 클릭 시 펼쳐지는 상세 분석 영역 -->
         <div id="singleDetailedSections" class="hidden space-y-8">
           <!-- 1. 사주 원국표 (5열 세로형 기둥 구조: 구분 / 시주 / 일주 / 월주 / 연주) -->
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+          <div id="singlePillarSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
               <span class="section-heading-kicker block">하늘과 땅의 네 기둥</span>
               <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
@@ -577,39 +577,71 @@
             </div>
           </div>
 
-          <!-- 2. 오행 분포 & 오행 상생·상극 (세로 1열 배열) -->
-          <div class="space-y-6">
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">목·화·토·금·수 기운의 비율</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  오행 분포 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(五行分析)</span>
-                </h3>
-              </div>
-              <div id="elementDistributionBars" class="space-y-3"></div>
-              <div id="elementBalanceSummary" class="mt-4 space-y-2.5"></div>
+          <!-- 2. 핵심 성향 요약 -->
+          <div id="singleCoreTraitsSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">일간·십성으로 보는 본질적 결</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                핵심 성향 요약 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(氣質·性向 要約)</span>
+              </h3>
             </div>
+            <div id="coreTraitsSummaryBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+          </div>
 
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">서로를 돕고 다듬는 역학</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  오행 상생 · 상극 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(相生·相剋)</span>
+          <!-- 3. 오행 분포 -->
+          <div id="singleElementSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">목·화·토·금·수 기운의 비율과 순환</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                오행 분포 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(五行分析)</span>
+              </h3>
+            </div>
+            <div id="elementDistributionBars" class="space-y-3"></div>
+            <div id="elementBalanceSummary" class="mt-4 space-y-2.5"></div>
+            <div id="sangsaengSanggeukBox" class="mt-4 space-y-3 text-xs sm:text-sm text-stone-700"></div>
+          </div>
+
+          <!-- 4. 신강·신약 및 용신 -->
+          <div id="singleStrengthYongsinSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="pb-3 mb-4 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">일간 힘의 세기와 균형처</span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-0.5">
+                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2">
+                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo shrink-0"></span>
+                  <span>신강·신약 및 용신 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(身强弱·用神)</span></span>
                 </h3>
+                <span id="strengthScoreBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0"></span>
               </div>
-              <div id="sangsaengSanggeukBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+            </div>
+            <div id="strengthYongsinBox" class="space-y-3.5 text-xs sm:text-sm text-stone-700"></div>
+            <div class="mt-5 pt-4 border-t border-hanji-200/80">
+              <span class="text-xs font-bold text-amber-900 block mb-2.5">십성(十星) 구성 분포</span>
+              <div id="tenGodGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+              <p id="tenGodSummary" class="mt-3 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200"></p>
             </div>
           </div>
 
-          <!-- 6. 심층 해설 10탭 -->
-          <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+          <!-- 5. 재물·직업·연애 핵심 요약 -->
+          <div id="singleKeyAreasSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">삶의 주요 축 한눈에 읽기</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                재물·직업·연애 핵심 요약 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(財祿·官職·姻緣 要約)</span>
+              </h3>
+            </div>
+            <div id="keyAreasSummaryGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm text-stone-700"></div>
+          </div>
+
+          <!-- 6. 10대 심층 풀이 -->
+          <div id="singleDeepDiveSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
               <span class="section-heading-kicker block">10가지 시선으로 읽는 내 이야기</span>
               <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
                 <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                청월당 명리 심층 풀이 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(10대 영역 상세 해설)</span>
+                청월당 명리 10대 심층 풀이 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(10大 領域 詳細 解說)</span>
               </h3>
             </div>
 
@@ -681,67 +713,37 @@
             </div>
           </div>
 
-          <!-- 3. 신강/신약 지수 & 용신 + 십성 분포 (세로 1열 배열) -->
-          <div class="space-y-6">
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="pb-3 mb-4 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">일간 힘의 세기와 균형처</span>
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-0.5">
-                  <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2">
-                    <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo shrink-0"></span>
-                    <span>신강/신약 지수 &amp; 용신(用神)</span>
-                  </h3>
-                  <span id="strengthScoreBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shrink-0"></span>
-                </div>
-              </div>
-              <div id="strengthYongsinBox" class="space-y-3.5 text-xs sm:text-sm text-stone-700"></div>
-            </div>
-
-            <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">나를 둘러싼 열 별의 조화</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  십성(十星) 구성 분포 및 성향
-                </h3>
-              </div>
-              <div id="tenGodGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
-              <p id="tenGodSummary" class="mt-4 text-xs sm:text-sm text-stone-600 bg-white p-3.5 rounded-xl border border-hanji-200"></p>
-            </div>
-          </div>
-
-          <!-- 4. 오늘의 일진 운세 & 신살·귀인 분석 (세로 1열 배열) -->
-          <div class="space-y-6">
-            <div id="singleDailySection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">하루의 결을 읽는 데일리 가이드</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  오늘의 일진 운세 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(今日日辰)</span>
-                </h3>
-              </div>
-              <div id="dailyFortuneBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
-            </div>
-
-            <div id="singleShinsalSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-              <div class="mb-4 pb-3 border-b border-hanji-200/80">
-                <span class="section-heading-kicker block">원국 속 특별한 기운과 귀인</span>
-                <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
-                  <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                  신살 · 귀인 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(神煞·貴人)</span>
-                </h3>
-              </div>
-              <div id="shinsalBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
-            </div>
-          </div>
-
-          <!-- 5. 10년 주기 대운 · 세운 흐름 -->
-          <div id="singleCycleSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+          <!-- 7. 오늘의 일진 -->
+          <div id="singleDailySection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
-              <span class="section-heading-kicker block">시간의 물결 위에서 만나는 계절</span>
+              <span class="section-heading-kicker block">하루의 결을 읽는 데일리 가이드</span>
               <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
                 <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                10년 주기 대운 · 세운 흐름 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(大運·歲運)</span>
+                오늘의 일진 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(今日日辰)</span>
+              </h3>
+            </div>
+            <div id="dailyFortuneBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+          </div>
+
+          <!-- 8. 신살·귀인 -->
+          <div id="singleShinsalSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">원국 속 특별한 기운과 귀인</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                신살 · 귀인 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(神煞·貴人)</span>
+              </h3>
+            </div>
+            <div id="shinsalBox" class="space-y-3 text-xs sm:text-sm text-stone-700"></div>
+          </div>
+
+          <!-- 9. 대운·세운 -->
+          <div id="singleCycleSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
+            <div class="mb-4 pb-3 border-b border-hanji-200/80">
+              <span class="section-heading-kicker block">10년 주기 대운과 매년 흐르는 세운</span>
+              <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
+                대운 · 세운 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(大運·歲運)</span>
               </h3>
             </div>
             <div id="daeunList" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
@@ -1560,6 +1562,30 @@
       setPillarSlot('singleMonth', analysis.monthPillar, false);
       setPillarSlot('singleYear', analysis.yearPillar, false);
 
+      // 2. 핵심 성향 요약 렌더링
+      const coreTraitsBox = document.getElementById('coreTraitsSummaryBox');
+      if (coreTraitsBox) {
+        const stemProf = DAY_STEM_PROFILES[analysis.dayPillar.stem.idx] || DAY_STEM_PROFILES[0];
+        const topGods = [...TEN_GOD_LIST].sort((a, b) => (analysis.tenGodCounts[b] || 0) - (analysis.tenGodCounts[a] || 0));
+        const tg1 = topGods[0] || '비견';
+        const tg2 = topGods[1] || '정재';
+        const tgProf1 = TEN_GOD_PROFILES[tg1] || TEN_GOD_PROFILES.비견;
+        const tgProf2 = TEN_GOD_PROFILES[tg2] || TEN_GOD_PROFILES.정재;
+        coreTraitsBox.innerHTML = `
+          <div class="p-4 rounded-xl bg-white border border-hanji-200 leading-relaxed">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                ${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주 · ${stemProf.title}
+              </span>
+              <span class="text-xs text-stone-500">주요 십성: <strong>${tg1}</strong> · <strong>${tg2}</strong></span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <strong>${stemProf.focus}</strong>이 돋보이며, ${tg1}(${tgProf1.trait})과 ${tg2}(${tgProf2.trait})의 기운이 어우러집니다. 균형을 해칠 수 있는 <strong>${stemProf.caution}</strong>을 다스릴 때 본연의 강점이 더욱 선명해집니다.
+            </p>
+          </div>
+        `;
+      }
+
       const barsEl = document.getElementById('elementDistributionBars');
       if (barsEl) {
         barsEl.innerHTML = ELEMENT_ORDER.map((el) => {
@@ -1649,6 +1675,34 @@
       if (tenGodSummary) {
         const topGods = [...TEN_GOD_LIST].sort((a, b) => (analysis.tenGodCounts[b] || 0) - (analysis.tenGodCounts[a] || 0)).slice(0, 2);
         tenGodSummary.textContent = `원국에서 두드러진 십성은 '${topGods[0]}'과 '${topGods[1]}'입니다. 주체성과 관계 조율, 현실 실행력이 각 기둥의 자리에서 서로 보완하며 작동합니다.`;
+      }
+
+      // 5. 재물·직업·연애 핵심 요약 렌더링
+      const keyAreasGrid = document.getElementById('keyAreasSummaryGrid');
+      if (keyAreasGrid) {
+        const stemProf = DAY_STEM_PROFILES[analysis.dayPillar.stem.idx] || DAY_STEM_PROFILES[0];
+        const topGod = [...TEN_GOD_LIST].sort((a, b) => (analysis.tenGodCounts[b] || 0) - (analysis.tenGodCounts[a] || 0))[0] || '정재';
+        const godProf = TEN_GOD_PROFILES[topGod] || TEN_GOD_PROFILES.정재;
+        keyAreasGrid.innerHTML = `
+          <div class="p-4 rounded-xl bg-white border border-hanji-200 space-y-1.5">
+            <span class="text-xs font-bold text-amber-900 block">재물운 핵심</span>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <strong>${stemProf.wealthStyle}</strong>에 강점이 있으며, ${godProf.work} 영역에서 실력을 축적할 때 재물 흐름이 안정됩니다.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-white border border-hanji-200 space-y-1.5">
+            <span class="text-xs font-bold text-amber-900 block">직업운 핵심</span>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <strong>${godProf.work}</strong>의 결이 살아나는 역할에서 두각을 나타내며, ${stemProf.focus}을 발휘할 때 성과가 커집니다.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-white border border-hanji-200 space-y-1.5">
+            <span class="text-xs font-bold text-amber-900 block">연애운 핵심</span>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <strong>${stemProf.loveStyle}</strong>을 지녔으며, ${godProf.rel}처럼 서로의 호흡과 진심을 존중할 때 인연이 깊어집니다.
+            </p>
+          </div>
+        `;
       }
 
       const dailyBox = document.getElementById('dailyFortuneBox');
