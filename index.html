@@ -616,6 +616,7 @@
               </div>
             </div>
             <div id="strengthYongsinBox" class="space-y-3.5 text-xs sm:text-sm text-stone-700"></div>
+            <div id="yongsinRationaleCard" class="mt-4 p-4 sm:p-5 rounded-2xl bg-white border border-hanji-300 space-y-3.5"></div>
             <div class="mt-5 pt-4 border-t border-hanji-200/80">
               <span class="text-xs font-bold text-amber-900 block mb-2.5">십성(十星) 구성 분포</span>
               <div id="tenGodGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
@@ -951,6 +952,9 @@
 
         <!-- 두 사람의 핵심 기운 비교 & 오행 밸런스 요약 -->
         <div id="compatMatchHighlightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- 궁합 영역별 세부 지수 & 산출 기준 -->
+        <div id="compatScoreBreakdownCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4"></div>
 
         <!-- 궁합 심층 분석 10탭 -->
         <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4">
@@ -1659,6 +1663,61 @@
         `;
       }
 
+      const rationaleCard = document.getElementById('yongsinRationaleCard');
+      if (rationaleCard) {
+        const dayStem = analysis.dayPillar.stem;
+        const monthBranch = analysis.monthPillar.branch;
+        const yMeta = ELEMENT_META[analysis.yongsinElement];
+        const dMeta = ELEMENT_META[analysis.dominantElement];
+        const wMeta = ELEMENT_META[analysis.weakestElement];
+        const dayElIdx = ELEMENT_ORDER.indexOf(dayStem.element);
+        const genByEl = ELEMENT_ORDER[(dayElIdx + 4) % 5];
+        const genToEl = ELEMENT_ORDER[(dayElIdx + 1) % 5];
+        const ctrlToEl = ELEMENT_ORDER[(dayElIdx + 2) % 5];
+        const ctrlByEl = ELEMENT_ORDER[(dayElIdx + 3) % 5];
+
+        const seasonText = [2, 3, 4].includes(monthBranch.idx)
+          ? '봄(木) 계절의 월령으로 생장 기운이 살아나는 시기'
+          : [5, 6, 7].includes(monthBranch.idx)
+            ? '여름(火) 계절의 월령으로 열기와 발산력이 높아지는 시기'
+            : [8, 9, 10].includes(monthBranch.idx)
+              ? '가을(金) 계절의 월령으로 결실·정리·수렴 기운이 짙은 시기'
+              : '겨울(水) 계절의 월령으로 한기와 응축 기운이 작용하는 시기';
+
+        rationaleCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-hanji-200">
+            <div>
+              <span class="text-[11px] font-bold tracking-wider uppercase text-amber-900 block">판단 근거 · RATIONALE</span>
+              <h4 class="font-myeongri text-base sm:text-lg font-bold text-royal-navy mt-0.5">
+                용신 <span class="text-emerald-300">${yMeta.name}(${yMeta.hanja})</span> 도출 근거
+              </h4>
+            </div>
+            <span class="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              ${analysis.isStrong ? `신강(${analysis.strengthScore}점) → 설기·극제·조절` : `신약(${analysis.strengthScore}점) → 생조·부축·균형`}
+            </span>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-stone-700 leading-relaxed list-disc pl-5">
+            <li>
+              <strong class="text-stone-900">일간의 강약:</strong> 일간 ${dayStem.ko}(${dayStem.hj}) 기준 신강·신약 점수는 <strong>${analysis.strengthScore}점(${analysis.isStrong ? '신강' : '신약'})</strong>으로 판정되었습니다.
+            </li>
+            <li>
+              <strong class="text-stone-900">월령과 계절적 특성:</strong> 월지 ${monthBranch.ko}(${monthBranch.hj})는 <strong>${seasonText}</strong>에 해당하여 원국의 온도·습도·기운 세기에 직접적인 기준이 됩니다.
+            </li>
+            <li>
+              <strong class="text-stone-900">오행의 생극제화 관계:</strong> 나를 돕는 인성 ${ELEMENT_META[genByEl].name}(${ELEMENT_META[genByEl].hanja}), 내가 생하는 식상 ${ELEMENT_META[genToEl].name}(${ELEMENT_META[genToEl].hanja}), 내가 다스리는 재성 ${ELEMENT_META[ctrlToEl].name}(${ELEMENT_META[ctrlToEl].hanja}), 나를 제어하는 관성 ${ELEMENT_META[ctrlByEl].name}(${ELEMENT_META[ctrlByEl].hanja})의 순환 구조를 반영했습니다.
+            </li>
+            <li>
+              <strong class="text-stone-900">조후와 전체 원국의 균형:</strong> 최다 오행 <strong>${dMeta.name}(${dMeta.hanja}, ${analysis.elementCounts[analysis.dominantElement]}개)</strong>과 최소 오행 <strong>${wMeta.name}(${wMeta.hanja}, ${analysis.elementCounts[analysis.weakestElement]}개)</strong>의 편차를 보완할 핵심 기운으로 <strong>${yMeta.name}(${yMeta.hanja})</strong>을 선정했습니다.
+            </li>
+          </ul>
+          <div class="p-3.5 rounded-xl bg-hanji-100 border border-hanji-200 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            <strong class="text-amber-900">해석 요약:</strong> ${analysis.isStrong
+              ? `${dayStem.ko}(${dayStem.hj}) 일간의 힘이 충분히 받쳐지는 구조이므로, 넘치는 ${dMeta.name}(${dMeta.hanja}) 기운을 다듬고 부족한 ${wMeta.name}(${wMeta.hanja}) 결을 살리는 ${yMeta.name}(${yMeta.hanja})(${yMeta.trait})이 균형점 역할을 합니다.`
+              : `${dayStem.ko}(${dayStem.hj}) 일간이 홀로 과중한 흐름을 감당하기보다 ${yMeta.name}(${yMeta.hanja})(${yMeta.trait})의 기운을 보충할 때 원국의 순환이 안정되고 판단력이 선명해집니다.`}
+          </div>
+        `;
+      }
+
       const tenGodGrid = document.getElementById('tenGodGrid');
       if (tenGodGrid) {
         tenGodGrid.innerHTML = TEN_GOD_LIST.map((tg) => {
@@ -2164,34 +2223,89 @@
       const aElIdx = ELEMENT_ORDER.indexOf(aEl);
       const bElIdx = ELEMENT_ORDER.indexOf(bEl);
 
-      let score = 74;
-      let relationType = '상생·조화 인연';
+      // 1) 성향 조화 (일간 오행 생극 + 음양 조화)
+      let harmonyScore = 76;
+      let harmonyBasis = '일간 오행 비교 기준';
       if (aEl === bEl) {
-        score += 9;
+        harmonyScore += 10;
+        harmonyBasis = `두 분 모두 ${ELEMENT_META[aEl].name}(${ELEMENT_META[aEl].hanja}) 일간으로 기본 기질의 결이 닮음`;
+      } else if ((aElIdx + 1) % 5 === bElIdx || (bElIdx + 1) % 5 === aElIdx) {
+        harmonyScore += 14;
+        harmonyBasis = `${ELEMENT_META[aEl].name}(${ELEMENT_META[aEl].hanja})와 ${ELEMENT_META[bEl].name}(${ELEMENT_META[bEl].hanja})가 상생(相生)으로 서로를 돕는 구조`;
+      } else if ((aElIdx + 2) % 5 === bElIdx || (bElIdx + 2) % 5 === aElIdx) {
+        harmonyScore -= 6;
+        harmonyBasis = `${ELEMENT_META[aEl].name}(${ELEMENT_META[aEl].hanja})와 ${ELEMENT_META[bEl].name}(${ELEMENT_META[bEl].hanja})가 상극(相剋) 관계로 기준 조율이 필요함`;
+      } else {
+        harmonyScore += 5;
+        harmonyBasis = `${ELEMENT_META[aEl].name}(${ELEMENT_META[aEl].hanja})와 ${ELEMENT_META[bEl].name}(${ELEMENT_META[bEl].hanja})가 균형을 맞추는 관계`;
+      }
+      if (a.dayPillar.stem.yinYang !== b.dayPillar.stem.yinYang) {
+        harmonyScore += 4;
+        harmonyBasis += ' · 음양(陰陽) 교차로 상호 보완 가점(+4점)';
+      } else {
+        harmonyBasis += ' · 동성 음양으로 직선적 호흡(+0점)';
+      }
+      harmonyScore = Math.min(98, Math.max(55, harmonyScore));
+
+      // 2) 대화와 소통 (십성 분포 유사도 + 오행 순환)
+      const sharedTenGods = TEN_GOD_LIST.filter(
+        (tg) => (a.tenGodCounts[tg] || 0) > 0 && (b.tenGodCounts[tg] || 0) > 0
+      );
+      let commScore = 72 + Math.min(18, sharedTenGods.length * 3);
+      if ((aElIdx + 1) % 5 === bElIdx || (bElIdx + 1) % 5 === aElIdx) commScore += 5;
+      commScore = Math.min(96, Math.max(55, commScore));
+      const commBasis = sharedTenGods.length > 0
+        ? `공통 십성(${sharedTenGods.slice(0, 3).join(', ')}) ${sharedTenGods.length}개 보유 기준 산출`
+        : '공통 십성 비중이 적어 관점 차이를 설명하는 대화가 중요함';
+
+      // 3) 생활 방식 (일지 12지지 간격 + 월령 계절 차)
+      const branchDiff = Math.abs(a.dayPillar.branch.idx - b.dayPillar.branch.idx);
+      const minBranchGap = Math.min(branchDiff, 12 - branchDiff);
+      let lifestyleScore = 78;
+      let lifestyleBasis = `일지(${a.dayPillar.branch.ko}·${b.dayPillar.branch.ko}) 지지 간격 ${minBranchGap}칸 기준`;
+      if (minBranchGap === 6) {
+        lifestyleScore -= 10;
+        lifestyleBasis = `일지(${a.dayPillar.branch.ko}·${b.dayPillar.branch.ko})가 충(沖) 위치로 생활 리듬 조율이 필요함(-10점)`;
+      } else if (minBranchGap === 1) {
+        lifestyleScore += 8;
+        lifestyleBasis = `일지(${a.dayPillar.branch.ko}·${b.dayPillar.branch.ko})가 인접해 일상 템포가 맞물리기 쉬움(+8점)`;
+      } else if (minBranchGap === 4) {
+        lifestyleScore += 6;
+        lifestyleBasis = `일지(${a.dayPillar.branch.ko}·${b.dayPillar.branch.ko})가 삼합 결에 가까워 방향성이 통함(+6점)`;
+      }
+      if (a.monthPillar.branch.element === b.monthPillar.branch.element) {
+        lifestyleScore += 4;
+        lifestyleBasis += ' · 같은 계절 오행 월령(+4점)';
+      }
+      lifestyleScore = Math.min(96, Math.max(55, lifestyleScore));
+
+      // 4) 갈등과 보완 (상대 약점 오행을 채워주는 보완성)
+      const aFillsB = a.elementCounts[b.weakestElement] > 0 || a.yongsinElement === b.yongsinElement;
+      const bFillsA = b.elementCounts[a.weakestElement] > 0 || a.yongsinElement === b.yongsinElement;
+      let conflictBalanceScore = 74;
+      if (aFillsB) conflictBalanceScore += 7;
+      if (bFillsA) conflictBalanceScore += 7;
+      if (minBranchGap === 6) conflictBalanceScore -= 5;
+      conflictBalanceScore = Math.min(96, Math.max(55, conflictBalanceScore));
+      const conflictBasis = `${a.name}님의 ${ELEMENT_META[b.weakestElement].name} 기운(${a.elementCounts[b.weakestElement]}개)과 ${b.name}님의 ${ELEMENT_META[a.weakestElement].name} 기운(${b.elementCounts[a.weakestElement]}개) 보완도 기준`;
+
+      // 종합 궁합 지수: 4개 세부 지표의 가중 평균(반올림)
+      const score = Math.round(
+        harmonyScore * 0.3 +
+        commScore * 0.25 +
+        lifestyleScore * 0.2 +
+        conflictBalanceScore * 0.25
+      );
+
+      let relationType = '균형·조율 인연';
+      if (aEl === bEl) {
         relationType = '동질·공감 호흡';
       } else if ((aElIdx + 1) % 5 === bElIdx || (bElIdx + 1) % 5 === aElIdx) {
-        score += 14;
         relationType = '상생·보완 인연';
       } else if ((aElIdx + 2) % 5 === bElIdx || (bElIdx + 2) % 5 === aElIdx) {
-        score -= 4;
         relationType = '긴장·조율 인연';
-      } else {
-        score += 5;
-        relationType = '균형·조율 인연';
       }
 
-      if (a.dayPillar.stem.yinYang !== b.dayPillar.stem.yinYang) {
-        score += 4;
-      }
-
-      const branchDiff = Math.abs(a.dayPillar.branch.idx - b.dayPillar.branch.idx);
-      if (branchDiff === 6) {
-        score -= 5;
-      } else if (branchDiff === 1 || branchDiff === 11) {
-        score += 4;
-      }
-
-      score = Math.min(96, Math.max(58, score));
       const gradeLabel = score >= 88 ? '천생연분 조화' : score >= 78 ? '좋은 호흡과 균형' : '서로 맞추어 가는 인연';
 
       return {
@@ -2199,7 +2313,13 @@
         b,
         score,
         gradeLabel,
-        relationType
+        relationType,
+        subScores: {
+          harmony: { label: '성향 조화', weight: '30%', score: harmonyScore, basis: harmonyBasis },
+          communication: { label: '대화와 소통', weight: '25%', score: commScore, basis: commBasis },
+          lifestyle: { label: '생활 방식', weight: '20%', score: lifestyleScore, basis: lifestyleBasis },
+          conflictBalance: { label: '갈등과 보완', weight: '25%', score: conflictBalanceScore, basis: conflictBasis }
+        }
       };
     }
 
@@ -2508,6 +2628,44 @@
               각자의 강점을 존중하고 솔직한 대화를 이어 갈 때 일상과 미래 계획이 한결 수월해집니다.
             </p>
           </div>
+        `;
+      }
+
+      const breakdownCard = document.getElementById('compatScoreBreakdownCard');
+      if (breakdownCard && compat.subScores) {
+        const items = [
+          compat.subScores.harmony,
+          compat.subScores.communication,
+          compat.subScores.lifestyle,
+          compat.subScores.conflictBalance
+        ];
+        breakdownCard.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-hanji-200">
+            <div>
+              <span class="section-heading-kicker block">SCORE BREAKDOWN &amp; CRITERIA</span>
+              <h4 class="section-heading-title text-lg sm:text-xl mt-0.5">
+                두 사람의 궁합 지수 <span class="text-emerald-300">${score}점</span> <span class="text-xs sm:text-sm font-normal text-stone-400">(4개 명리 지표 가중 산출)</span>
+              </h4>
+            </div>
+            <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              ${gradeLabel} · ${relationType}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            ${items.map((item) => `
+              <div class="p-4 rounded-xl bg-white border border-hanji-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-stone-700">${item.label}</span>
+                  <span class="text-[11px] font-semibold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">반영 ${item.weight}</span>
+                </div>
+                <div class="text-2xl font-bold text-emerald-300">${item.score}점</div>
+                <p class="text-xs text-stone-600 leading-relaxed">${item.basis}</p>
+              </div>
+            `).join('')}
+          </div>
+          <p class="text-xs text-stone-500 leading-relaxed pt-1">
+            * 산출 기준: 종합 점수는 일간 오행·음양(30%), 공통 십성·순환(25%), 일지 간격·계절 월령(20%), 상대 취약 오행 보완도(25%)를 명리 규칙에 따라 계산한 결과이며, 실제 관계의 깊이는 대화와 배려로 달라집니다.
+          </p>
         `;
       }
 
