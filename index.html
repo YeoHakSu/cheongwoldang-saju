@@ -494,19 +494,23 @@
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="backToSingleForm()"
-                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/30 text-xs font-bold transition cursor-pointer">
-                &larr; 다시 입력하기
-              </button>
-              <button type="button" onclick="shareWithFriendFromSingle()"
-                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
-                친구에게 알려주기
-              </button>
-              <button type="button" onclick="copyShareSummary('single')"
-                class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 text-xs font-bold transition cursor-pointer">
-                결과 요약 복사
-              </button>
-            </div>
+            <button type="button" onclick="backToSingleForm()"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/30 text-xs font-bold transition cursor-pointer">
+              &larr; 다시 입력하기
+            </button>
+            <button type="button" onclick="openShareCardModal()"
+              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
+              내 사주 카드 만들기
+            </button>
+            <button type="button" onclick="shareWithFriendFromSingle()"
+              class="px-3.5 py-2 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
+              친구에게 알려주기
+            </button>
+            <button type="button" onclick="copyShareSummary('single')"
+              class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 text-xs font-bold transition cursor-pointer">
+              결과 요약 복사
+            </button>
+          </div>
           </div>
         </div>
 
@@ -1051,6 +1055,44 @@
     <p>전통 명리학 원리를 바탕으로 한 참고용 운세·궁합 풀이 서비스입니다.</p>
   </footer>
 
+  <!-- 내 사주 결과 이미지 카드 미리보기·저장·공유 모달 -->
+  <div id="sajuCardModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="sajuCardModalTitle">
+    <div class="w-full max-w-lg rounded-2xl bg-[#101828] border border-amber-400/35 text-stone-100 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-amber-400/20 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-bold tracking-widest uppercase text-amber-300/85 block">1080 × 1350 · 4:5 SNS CARD</span>
+          <h3 id="sajuCardModalTitle" class="font-myeongri text-base sm:text-lg font-bold text-amber-100">내 사주 카드 미리보기</h3>
+        </div>
+        <button type="button" onclick="closeShareCardModal()" aria-label="카드 창 닫기"
+          class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-stone-200 text-sm font-bold flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="w-full max-w-[340px] mx-auto aspect-[4/5] rounded-2xl overflow-hidden border border-amber-400/30 bg-[#0B101D] shadow-lg flex items-center justify-center">
+          <img id="sajuCardPreviewImg" alt="청월당 사주 결과 공유 카드 미리보기" class="w-full h-full object-contain hidden" />
+          <div id="sajuCardRenderingNotice" class="text-xs text-stone-300 px-4 text-center">사주 카드를 생성하고 있습니다...</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="downloadSajuCardPng()"
+            class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-amber-100 border border-amber-400/35 text-xs sm:text-sm font-bold transition cursor-pointer">
+            이미지 저장 (PNG)
+          </button>
+          <button type="button" onclick="shareSajuCard()"
+            class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-royal-navy border border-amber-200 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            공유하기
+          </button>
+        </div>
+
+        <p class="text-[11px] text-stone-400 text-center leading-relaxed">
+          모바일에서는 기기 공유 메뉴를 우선 실행하며, 미지원 환경에서는 PNG 저장 및 링크 복사로 연결됩니다.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 명리학 상수 및 메타데이터
@@ -1136,8 +1178,8 @@
     let currentCompatData = null;
     let activeTabKey = 'personality';
     let activeCompatTabKey = 'personality';
-
-    // =========================================================================
+    let generatedCardDataUrl = '';
+    const CHEONGWOLDANG_URL = 'https://cheongwoldang-saju.vercel.app/';
     // 양력/음력 날짜 선택 및 변환 유틸리티
     // =========================================================================
     function getDaysInMonth(year, month) {
@@ -1720,8 +1762,23 @@
 
       const tenGodGrid = document.getElementById('tenGodGrid');
       if (tenGodGrid) {
+        const countsArr = TEN_GOD_LIST.map((tg) => analysis.tenGodCounts[tg] || 0);
+        const maxCount = Math.max(...countsArr);
+
         tenGodGrid.innerHTML = TEN_GOD_LIST.map((tg) => {
           const cnt = analysis.tenGodCounts[tg] || 0;
+          const isTop = maxCount > 0 && cnt === maxCount;
+
+          if (isTop) {
+            return `
+              <div class="relative p-2.5 rounded-xl bg-amber-100 border-2 border-amber-400 text-center shadow-sm ring-2 ring-amber-400/25">
+                <span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500 text-royal-navy mb-1">최다</span>
+                <div class="text-xs font-bold text-amber-900">${tg}</div>
+                <div class="text-sm font-extrabold text-royal-navy mt-0.5">${cnt}개</div>
+              </div>
+            `;
+          }
+
           return `
             <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
               <div class="text-xs font-bold text-stone-700">${tg}</div>
@@ -2857,6 +2914,415 @@
       } catch (err) {
         showToast('복사 중 문제가 발생했습니다.', 'error');
       }
+    }
+
+    // =========================================================================
+    // 사주 결과 이미지 카드(1080x1350 PNG) 생성·미리보기·저장·공유
+    // =========================================================================
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 2) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      const lines = [];
+      let current = '';
+
+      for (const ch of clean) {
+        const candidate = current + ch;
+        if (ctx.measureText(candidate).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+          if (lines.length >= maxLines) break;
+        } else {
+          current = candidate;
+        }
+      }
+
+      if (lines.length < maxLines && current) {
+        lines.push(current);
+      } else if (lines.length === maxLines && current.length > 0) {
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        lines[maxLines - 1] = `${last}…`;
+      }
+
+      return lines;
+    }
+
+    async function renderSajuShareCardCanvas(analysis) {
+      const width = 1080;
+      const height = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas 2D context unavailable');
+
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_) {
+          // 폰트 준비 실패 시 기본 시스템 폰트로 폴백
+        }
+      }
+
+      // 1. 밤하늘 & 금빛 배경
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#090D16');
+      bgGrad.addColorStop(0.5, '#10182B');
+      bgGrad.addColorStop(1, '#0B111E');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const radialAura = ctx.createRadialGradient(width / 2, 340, 40, width / 2, 340, 560);
+      radialAura.addColorStop(0, 'rgba(229, 193, 88, 0.16)');
+      radialAura.addColorStop(1, 'rgba(11, 16, 29, 0)');
+      ctx.fillStyle = radialAura;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. 절제된 전통 원반·문양 장식
+      ctx.save();
+      ctx.strokeStyle = 'rgba(229, 193, 88, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(width / 2, 675, 430, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.setLineDash([8, 12]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(width / 2, 675, 392, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI / 4) * i;
+        const x1 = width / 2 + Math.cos(angle) * 392;
+        const y1 = 675 + Math.sin(angle) * 392;
+        const x2 = width / 2 + Math.cos(angle) * 430;
+        const y2 = 675 + Math.sin(angle) * 430;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 외곽 고급 프레임
+      drawRoundedRectPath(ctx, 44, 44, width - 88, height - 88, 36);
+      ctx.fillStyle = 'rgba(16, 24, 42, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(229, 193, 88, 0.34)';
+      ctx.stroke();
+
+      // 3. 청월당 로고 및 브랜드명
+      const logoGrad = ctx.createLinearGradient(92, 92, 164, 164);
+      logoGrad.addColorStop(0, '#E5C158');
+      logoGrad.addColorStop(1, '#B45309');
+      drawRoundedRectPath(ctx, 92, 92, 72, 72, 18);
+      ctx.fillStyle = logoGrad;
+      ctx.fill();
+
+      ctx.fillStyle = '#101828';
+      ctx.font = '700 38px "Gowun Batang", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('命', 128, 130);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#FDF8EC';
+      ctx.font = '700 34px "Gowun Batang", serif';
+      ctx.fillText('청월당 만세력', 184, 124);
+
+      ctx.fillStyle = '#E5C158';
+      ctx.font = '500 20px "Noto Sans KR", sans-serif';
+      ctx.fillText('CHEONGWOLDANG · 사주 명리 카드', 184, 156);
+
+      // 구분선
+      ctx.strokeStyle = 'rgba(229, 193, 88, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(92, 198);
+      ctx.lineTo(width - 92, 198);
+      ctx.stroke();
+
+      // 4. 사용자 일간 & 5. 용신 카드 영역
+      const dayStem = analysis.dayPillar && analysis.dayPillar.stem;
+      const dayBranch = analysis.dayPillar && analysis.dayPillar.branch;
+      const yongElement = analysis.yongsinElement && ELEMENT_META[analysis.yongsinElement];
+      const hasIlgan = Boolean(dayStem && dayStem.ko && dayStem.hj);
+      const hasYongsin = Boolean(yongElement);
+
+      let nextY = 236;
+
+      if (hasIlgan || hasYongsin) {
+        const cardGap = 24;
+        const singleW = hasIlgan && hasYongsin ? (width - 184 - cardGap) / 2 : width - 184;
+        const boxH = 220;
+
+        if (hasIlgan) {
+          drawRoundedRectPath(ctx, 92, nextY, singleW, boxH, 24);
+          ctx.fillStyle = 'rgba(23, 33, 56, 0.9)';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(229, 193, 88, 0.28)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#E5C158';
+          ctx.font = '700 18px "Noto Sans KR", sans-serif';
+          ctx.fillText(`${analysis.name}님의 일간 (日干)`, 124, nextY + 46);
+
+          const ilganLabel = dayBranch && dayBranch.ko
+            ? `${dayStem.ko}${dayBranch.ko}일주 · ${dayStem.ko}(${dayStem.hj})`
+            : `${dayStem.ko}(${dayStem.hj})일간`;
+          ctx.fillStyle = '#FDF8EC';
+          ctx.font = '700 42px "Gowun Batang", serif';
+          ctx.fillText(ilganLabel, 124, nextY + 112);
+
+          const stemMeta = ELEMENT_META[dayStem.element];
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '400 22px "Noto Sans KR", sans-serif';
+          ctx.fillText(stemMeta ? `${stemMeta.name}(${stemMeta.hanja}) 기운 · ${analysis.genderLabel}` : analysis.genderLabel, 124, nextY + 166);
+        }
+
+        if (hasYongsin) {
+          const yongX = hasIlgan ? 92 + singleW + cardGap : 92;
+          drawRoundedRectPath(ctx, yongX, nextY, singleW, boxH, 24);
+          ctx.fillStyle = 'rgba(23, 33, 56, 0.9)';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(229, 193, 88, 0.28)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#E5C158';
+          ctx.font = '700 18px "Noto Sans KR", sans-serif';
+          ctx.fillText('균형 용신 (用神)', yongX + 32, nextY + 46);
+
+          ctx.fillStyle = '#6EE7B7';
+          ctx.font = '700 44px "Gowun Batang", serif';
+          ctx.fillText(`${yongElement.name}(${yongElement.hanja})`, yongX + 32, nextY + 112);
+
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '400 22px "Noto Sans KR", sans-serif';
+          const yongLines = wrapCanvasLines(ctx, yongElement.trait, singleW - 64, 1);
+          ctx.fillText(yongLines[0] || '', yongX + 32, nextY + 166);
+        }
+
+        nextY += boxH + 28;
+      }
+
+      // 6. 핵심 사주 성향 한 줄 요약
+      const stemProfile = hasIlgan ? (DAY_STEM_PROFILES[dayStem.idx] || DAY_STEM_PROFILES[0]) : null;
+      const oneLineSummary = stemProfile
+        ? `${stemProfile.title}의 결을 지닌 명식으로, ${stemProfile.focus}이 중심을 잡습니다.`
+        : '';
+
+      if (oneLineSummary) {
+        const summaryH = 156;
+        drawRoundedRectPath(ctx, 92, nextY, width - 184, summaryH, 24);
+        ctx.fillStyle = 'rgba(27, 38, 62, 0.85)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(229, 193, 88, 0.24)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FCD34D';
+        ctx.font = '700 18px "Noto Sans KR", sans-serif';
+        ctx.fillText('핵심 사주 성향 한 줄 요약', 124, nextY + 44);
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = '500 26px "Noto Sans KR", sans-serif';
+        const lines = wrapCanvasLines(ctx, oneLineSummary, width - 248, 2);
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, 124, nextY + 90 + idx * 38);
+        });
+
+        nextY += summaryH + 28;
+      }
+
+      // 7. 오행 분포 (목·화·토·금·수)
+      if (analysis.elementCounts && analysis.elementPercents) {
+        const elemBoxH = 408;
+        drawRoundedRectPath(ctx, 92, nextY, width - 184, elemBoxH, 24);
+        ctx.fillStyle = 'rgba(20, 29, 49, 0.9)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(229, 193, 88, 0.24)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#E5C158';
+        ctx.font = '700 18px "Noto Sans KR", sans-serif';
+        ctx.fillText('오행 분포 · 五行 (목·화·토·금·수)', 124, nextY + 46);
+
+        const barPalette = {
+          wood: { fill: '#34D399', text: '#A7F3D0' },
+          fire: { fill: '#FB7185', text: '#FECDD3' },
+          earth: { fill: '#FBBF24', text: '#FDE68A' },
+          metal: { fill: '#CBD5E1', text: '#F1F5F9' },
+          water: { fill: '#60A5FA', text: '#BFDBFE' }
+        };
+
+        ELEMENT_ORDER.forEach((elKey, idx) => {
+          const meta = ELEMENT_META[elKey];
+          const count = analysis.elementCounts[elKey] ?? 0;
+          const pct = analysis.elementPercents[elKey] ?? 0;
+          const rowY = nextY + 86 + idx * 60;
+          const palette = barPalette[elKey] || { fill: '#E5C158', text: '#F5F2EB' };
+
+          ctx.fillStyle = palette.text;
+          ctx.font = '700 24px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${meta.name}(${meta.hanja})`, 124, rowY + 18);
+
+          const trackX = 258;
+          const trackW = 528;
+          const trackH = 18;
+          drawRoundedRectPath(ctx, trackX, rowY + 3, trackW, trackH, 9);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.fill();
+
+          const fillW = Math.max(0, Math.min(trackW, (trackW * Number(pct || 0)) / 100));
+          if (fillW > 0) {
+            drawRoundedRectPath(ctx, trackX, rowY + 3, fillW, trackH, 9);
+            ctx.fillStyle = palette.fill;
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#F5F2EB';
+          ctx.font = '600 22px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${count}개 (${pct}%)`, width - 124, rowY + 19);
+        });
+      }
+
+      // 8. 하단 청월당 사이트 주소
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E5C158';
+      ctx.font = '600 22px "Noto Sans KR", sans-serif';
+      ctx.fillText(CHEONGWOLDANG_URL, width / 2, height - 88);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    async function openShareCardModal() {
+      if (!currentAnalysisData) {
+        showToast('먼저 사주 풀이를 조회해 주세요.', 'error');
+        return;
+      }
+
+      const modal = document.getElementById('sajuCardModal');
+      const imgEl = document.getElementById('sajuCardPreviewImg');
+      const noticeEl = document.getElementById('sajuCardRenderingNotice');
+      if (!modal) return;
+
+      modal.classList.remove('hidden');
+      if (imgEl) imgEl.classList.add('hidden');
+      if (noticeEl) {
+        noticeEl.classList.remove('hidden');
+        noticeEl.textContent = '사주 카드를 생성하고 있습니다...';
+      }
+
+      try {
+        generatedCardDataUrl = await renderSajuShareCardCanvas(currentAnalysisData);
+        if (imgEl) {
+          imgEl.src = generatedCardDataUrl;
+          imgEl.classList.remove('hidden');
+        }
+        if (noticeEl) noticeEl.classList.add('hidden');
+      } catch (err) {
+        console.error('openShareCardModal error:', err);
+        if (noticeEl) noticeEl.textContent = '이미지 카드를 생성하는 중 문제가 발생했습니다.';
+        showToast('이미지 카드 생성 중 문제가 발생했습니다.', 'error');
+      }
+    }
+
+    function closeShareCardModal() {
+      const modal = document.getElementById('sajuCardModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function downloadSajuCardPng() {
+      if (!generatedCardDataUrl) {
+        showToast('저장할 이미지 카드가 아직 준비되지 않았습니다.', 'error');
+        return;
+      }
+
+      try {
+        const safeName = (currentAnalysisData && currentAnalysisData.name) ? currentAnalysisData.name : '청월당';
+        const link = document.createElement('a');
+        link.href = generatedCardDataUrl;
+        link.download = `청월당_사주카드_${safeName}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('PNG 이미지 카드가 저장되었습니다.', 'info');
+      } catch (err) {
+        showToast('PNG 저장 중 문제가 발생했습니다.', 'error');
+      }
+    }
+
+    function copySiteLinkFallback() {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = CHEONGWOLDANG_URL;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch (_) {
+        // 링크 복사 실패 시에도 다운로드 안내로 이어짐
+      }
+    }
+
+    async function shareSajuCard() {
+      if (!generatedCardDataUrl) {
+        await openShareCardModal();
+        if (!generatedCardDataUrl) return;
+      }
+
+      const safeName = (currentAnalysisData && currentAnalysisData.name) ? currentAnalysisData.name : '청월당';
+      const fileName = `청월당_사주카드_${safeName}.png`;
+
+      try {
+        const res = await fetch(generatedCardDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: '청월당 만세력 · 내 사주 카드',
+            text: `${safeName}님의 사주 결과 카드`,
+            files: [file],
+            url: CHEONGWOLDANG_URL
+          });
+          showToast('공유 메뉴가 열렸습니다.', 'info');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
+      }
+
+      downloadSajuCardPng();
+      copySiteLinkFallback();
+      showToast('기기 공유가 지원되지 않아 PNG 이미지를 저장하고 청월당 링크를 복사했습니다.', 'info');
     }
 
     function attachSwipeListeners(stageId, onSwipeStep) {
