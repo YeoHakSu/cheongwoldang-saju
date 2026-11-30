@@ -1579,7 +1579,6 @@
         const stemPairs = [[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']];
         const sixCombines = [[0,1,'자축합'],[2,11,'인해합'],[3,10,'묘술합'],[4,9,'진유합'],[5,8,'사신합'],[6,7,'오미합']];
         const clashes = [[0,6,'자오충'],[1,7,'축미충'],[2,8,'인신충'],[3,9,'묘유충'],[4,10,'진술충'],[5,11,'사해충']];
-        const harms = [[0,未,'자미해']];
         const branchRelations = [];
         aPillars.forEach((pa, ai) => bPillars.forEach((pb, bi) => {
           const si = stemPairs.find(x => (x[0]===pa.stem.idx && x[1]===pb.stem.idx) || (x[1]===pa.stem.idx && x[0]===pb.stem.idx));
