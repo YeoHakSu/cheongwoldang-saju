@@ -1080,7 +1080,7 @@
             ]),
             makeSection('3. 재물·적성 핵심 요약과 방향', [
               `${iljuKo} 일주의 재물운은 단기 요행이 아닌 '${dayStemProfile.wealthStyle}'에서 나옵니다.`,
-              `${god1.work} 분야에서 전문성을 세우고 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 생활과 일의 구조에 살릴 때 마르지 않는 재물 복을 누리게 됩니다.`
+              `${god1.work} 분야에서 전문성을 세우고 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 생활과 일의 구조에 살릴 때 재물 활동의 참고 방향으로 해석할 수 있습니다.`
             ])
           ],
           love: [
@@ -1111,7 +1111,7 @@
               `비움과 채움의 리듬을 정확히 탈 때 인생의 운의 파도가 가장 높게 솟구칩니다.`
             ]),
             makeSection('3. 개운법 핵심 요약과 방향', [
-              `균형 용신 ${yongMeta.name}(${yongMeta.hanja})의 기운(${yongMeta.item})을 일상에 들이고, 묵은 습관과 불필요한 긴장을 비워 내는 것이 가장 확실한 개운법입니다.`,
+              `균형 용신 ${yongMeta.name}(${yongMeta.hanja})의 기운(${yongMeta.item})을 일상에 들이고, 묵은 습관과 불필요한 긴장을 비워 내는 것이 전통적으로 제안되는 참고 방식입니다.`,
               `소통의 문을 열고 흐름에 몸을 실을 때 당신의 계절은 가장 찬란하게 피어납니다.`
             ])
           ],
@@ -1186,7 +1186,7 @@
             ], true),
             makeSection('2. 중년운 (30대 ~ 50대 중반) · 판을 키우고 결실을 맺는 시기', [
               `${stemStory.mid}`,
-              `10년마다 바뀌는 대운과 매년 들어오는 세운에서 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 만날 때는 일과 재물이 거침없이 확장되며, 반대로 기운이 부딪히는 해에는 새로운 확장보다 기존 자산을 지키고 내실을 다지는 수비 전략이 큰 손실을 막아 줍니다.`
+              `10년마다 바뀌는 대운과 매년 들어오는 세운에서 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 만날 때는 일과 재물의 확장 가능성을 상징하며, 반대로 기운이 부딪히는 해에는 새로운 확장보다 기존 자산을 지키고 내실을 다지는 수비 전략이 참고할 만한 생활 원칙입니다.`
             ]),
             makeSection('3. 말년운 (50대 후반 이후)과 대운·세운 핵심 요약', [
               `${stemStory.late}`,
@@ -2551,3 +2551,30 @@ ${CHEONGWOLDANG_URL}`;
       }
     });
   
+/* Plain-language help and compact friend comparison. */
+window.addEventListener('DOMContentLoaded', () => {
+  const el = (tag, text) => { const n=document.createElement(tag); if(text) n.textContent=text; return n; };
+  const style=el('style');
+  style.textContent='.cw-help{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e5e7eb!important;color:#374151!important;border:1px solid #9ca3af;font:bold 14px sans-serif;flex:none;cursor:pointer}.cw-pop{position:fixed;z-index:9999;width:min(290px,calc(100vw - 24px));padding:14px;background:#fff!important;color:#292524!important;border:1px solid #a8a29e;border-radius:12px;box-shadow:0 8px 24px #0004;font:14px/1.6 sans-serif}.cw-panel{background:#fff!important;color:#292524!important;padding:16px;border:1px solid #d6d3d1;border-radius:14px;margin:12px 0}.cw-panel *{color:#292524!important}.cw-panel summary{cursor:pointer;font-weight:bold}.cw-panel button{border:1px solid #78716c;border-radius:8px;padding:8px 12px;background:#f5f5f4!important}.cw-panel table{width:100%;table-layout:fixed;font-size:13px}.cw-panel td,.cw-panel th{padding:7px 3px;overflow-wrap:anywhere;border-bottom:1px solid #e7e5e4}.cw-panel input{width:100%;border:1px solid #a8a29e;padding:8px;border-radius:8px;background:white!important}';
+  document.head.append(style);
+  let pop=null, trigger=null;
+  function closeHelp(){if(pop)pop.remove();if(trigger)trigger.setAttribute('aria-expanded','false');pop=null;trigger=null;}
+  document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&!trigger.contains(e.target))closeHelp();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
+  window.addEventListener('resize',closeHelp);window.addEventListener('scroll',closeHelp,true);
+  const help=(host,label,description)=>{if(!host)return;const b=el('button','?');b.type='button';b.className='cw-help';b.setAttribute('aria-label',label+' 설명');b.setAttribute('aria-expanded','false');host.append(' ',b);b.addEventListener('click',()=>{if(trigger===b){closeHelp();return;}closeHelp();trigger=b;b.setAttribute('aria-expanded','true');pop=el('div',description);pop.className='cw-pop';pop.setAttribute('role','note');document.body.append(pop);const r=b.getBoundingClientRect();pop.style.left=Math.max(12,Math.min(r.left,innerWidth-pop.offsetWidth-12))+'px';pop.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';});};
+  const notes={singlePillarSection:['사주 원국','태어난 연·월·일·시를 간지로 표현한 표입니다. 일간은 태어난 날의 천간이며 십성은 일간과 다른 기운의 관계, 십이운성은 기운의 변화 단계를 뜻합니다.'],singleElementSection:['오행','목·화·토·금·수의 분포입니다. 이 사이트의 개수는 천간과 지지를 단순 집계한 값으로 실제 강약과 다를 수 있습니다.'],singleStrengthYongsinSection:['신강·신약 및 용신','신강·신약은 일간이 받는 기운의 강약, 용신은 명식의 균형을 돕는 기운을 뜻합니다. 현재 점수와 용신은 사이트 자체 간이 규칙이며 학파마다 다를 수 있습니다.'],singleShinsalSection:['신살과 귀인','간지 조합에 붙이는 전통적 상징입니다. 실제 사건이나 도움을 보장하지 않습니다.'],singleCycleSection:['대운과 세운','대운은 약 10년 단위, 세운은 연 단위의 전통적 운 흐름입니다. 현재 대운 시작 나이는 간이 가정이며 정밀 절기 계산이 아닙니다.']};
+  Object.entries(notes).forEach(([id,[label,desc]])=>help(document.querySelector('#'+id+' h3'),label,desc));
+  for(const [id,label] of [['singleDeepDiveSection','전문 상세 풀이 더 보기'],['singleShinsalSection','신살·귀인 더 보기'],['singleCycleSection','대운·세운 더 보기']]){
+    const node=document.getElementById(id);if(!node)continue;const d=el('details');d.className='cw-panel';d.append(el('summary',label));node.before(d);d.append(node);d.addEventListener('toggle',()=>{if(!d.open)closeHelp();});
+  }
+  const disclaimer=el('p','청월당은 전통 명리학의 참고용 해석을 제공합니다. 현재 연주·월주는 간이 날짜 기준이며 절기 경계에서 오차가 날 수 있습니다. 성향·운세·점수는 과학적으로 검증된 예측이 아닙니다.');
+  disclaimer.className='cw-panel';document.getElementById('singleResultSection')?.prepend(disclaimer);
+  const compatNote=el('p','궁합 점수는 청월당 자체 규칙으로 계산한 참고 지표이며 실제 관계의 성공 확률이 아닙니다.');
+  compatNote.className='cw-panel';document.getElementById('compatResultSection')?.prepend(compatNote);
+  const panel=el('section');panel.className='cw-panel';panel.append(el('h3','친구와 사주 비교하기'),el('p','내 사주 결과와 친구의 양력 생년월일을 비교합니다. 친구의 출생시간은 미입력으로 처리합니다.'));
+  const date=el('input');date.type='date';date.setAttribute('aria-label','친구 양력 생년월일');date.min='1900-01-01';date.max=new Date().toISOString().slice(0,10);
+  const button=el('button','비교하기');button.type='button';const out=el('div');out.setAttribute('aria-live','polite');panel.append(date,button,out);
+  document.getElementById('singleCoreTraitsSection')?.after(panel);
+  button.addEventListener('click',()=>{out.replaceChildren();if(!currentAnalysisData||!date.value||!date.checkValidity()){out.textContent='내 사주를 먼저 분석하고 친구의 생년월일을 입력해 주세요.';return;}const [year,month,day]=date.value.split('-').map(Number);const a=currentAnalysisData,b=analyzeSajuInput({year,month,day,birthHour:-1});const t=el('table');const row=(values,header=false)=>{const tr=el('tr');values.forEach(v=>tr.append(el(header?'th':'td',String(v))));t.append(tr);};row(['항목','나','친구'],true);row(['일주',a.dayPillar.stem.ko+a.dayPillar.branch.ko,b.dayPillar.stem.ko+b.dayPillar.branch.ko]);for(const k of ELEMENT_ORDER){const pct=x=>Math.round(100*x.elementCounts[k]/x.pillars.length/2)+'%';row([ELEMENT_META[k].name,pct(a),pct(b)]);}const ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx];row(['성향',ap.title,bp.title]);row(['강점',ap.focus,bp.focus]);row(['재물 성향',ap.wealthStyle,bp.wealthStyle]);out.append(t,el('p','오행 비율은 입력된 글자만 기준으로 계산합니다. 성향은 일간의 전통적 상징이며 실제 능력이나 재산을 평가하지 않습니다.'));});
+});
