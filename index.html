@@ -102,12 +102,25 @@
     <section id="singleModeSection" class="space-y-8">
       <!-- 입력 폼 카드 -->
       <div id="singleInputCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-hanji-200">
-          <div>
-            <span class="section-heading-kicker block">MANSERYEOK SYSTEM</span>
-            <h1 class="section-heading-title text-xl sm:text-2xl mt-0.5">내 사주 알아보기</h1>
+        <div class="saju-entry-hero relative overflow-hidden rounded-2xl p-5 sm:p-7 mb-6">
+          <div class="saju-entry-orbit" aria-hidden="true">☯</div>
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-2 text-[10px] sm:text-xs tracking-[0.22em] font-bold text-amber-200/90">
+              <span class="w-5 h-px bg-amber-300"></span> CHEONGWOLDANG · 靑月堂
+            </span>
+            <h1 class="mt-3 font-myeongri text-2xl sm:text-3xl font-bold text-amber-50 leading-snug">당신의 운명에 새겨진<br class="sm:hidden"/> 흐름을 읽다</h1>
+            <p class="mt-3 text-xs sm:text-sm leading-relaxed text-slate-200 max-w-xl">태어난 순간의 하늘과 땅의 기운을 바탕으로 나의 사주 원국과 인생의 흐름을 살펴보세요.</p>
+            <div class="mt-5 flex flex-wrap gap-2 text-[10px] sm:text-xs">
+              <span class="rounded-full border border-amber-200/30 bg-white/10 px-3 py-1.5 text-amber-100">四柱八字 · 사주팔자</span>
+              <span class="rounded-full border border-amber-200/30 bg-white/10 px-3 py-1.5 text-amber-100">大運 · 인생의 흐름</span>
+              <span class="rounded-full border border-amber-200/30 bg-white/10 px-3 py-1.5 text-amber-100">五行 · 오행 분석</span>
+            </div>
           </div>
-          <p class="text-xs text-stone-500">생년월일시로 읽는 내 안의 기운과 타이밍, 지금 바로 확인해 보세요.</p>
+        </div>
+        <div class="mb-5 text-center sm:text-left">
+          <span class="section-heading-kicker block">YOUR BIRTH INFORMATION</span>
+          <h2 class="section-heading-title text-lg sm:text-xl mt-1">태어난 정보를 입력해 주세요</h2>
+          <p class="text-xs text-stone-500 mt-1">정확한 생년월일과 태어난 시간을 입력할수록 분석이 세밀해집니다.</p>
         </div>
 
         <form id="singleSajuForm" class="space-y-4">
@@ -182,8 +195,8 @@
 
           <div class="pt-1">
             <button type="submit"
-              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-royal-navy to-royal-indigo hover:from-royal-indigo hover:to-royal-navy text-amber-200 font-bold text-sm border border-amber-400/35 shadow-md transition cursor-pointer">
-              運 사주 풀이 보기
+              class="saju-submit-button w-full py-3.5 px-4 rounded-xl font-bold text-sm transition cursor-pointer">
+              내 사주 분석 시작하기 <span class="ml-1" aria-hidden="true">✦</span>
             </button>
           </div>
         </form>
