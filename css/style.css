@@ -1,0 +1,229 @@
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #0B101D;
+      background-image:
+        radial-gradient(circle at 50% 14%, rgba(212, 169, 68, 0.14) 0%, rgba(16, 24, 40, 0.0) 52%),
+        radial-gradient(circle at 15% 78%, rgba(56, 78, 130, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 85% 65%, rgba(180, 128, 42, 0.11) 0%, transparent 46%),
+        radial-gradient(rgba(229, 193, 88, 0.18) 1px, transparent 0),
+        linear-gradient(180deg, #090D16 0%, #10182B 48%, #0B111E 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 100% 100%;
+      background-attachment: fixed;
+      color: #E7E5E4;
+      overflow-x: hidden;
+    }
+
+    /* 사주명리학 천문 원반(羅經·十二地支) 배경 장식 */
+    .myeongri-backdrop-wheel {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes slowCelestialRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .celestial-spin-slow {
+      transform-origin: 400px 400px;
+      animation: slowCelestialRotate 180s linear infinite;
+    }
+
+    .celestial-spin-reverse {
+      transform-origin: 400px 400px;
+      animation: slowCelestialRotate 240s linear infinite reverse;
+    }
+
+    h1, h2, h3, h4, .font-myeongri {
+      font-family: 'Gowun Batang', serif;
+    }
+
+    .card-shadow {
+      box-shadow: 0 16px 36px -18px rgba(2, 6, 18, 0.55), 0 0 0 1px rgba(229, 193, 88, 0.14);
+    }
+
+    /* 사주 원국표(천간·지지) 오행 고유 배경색 — 차분한 다크 톤 안에 목·화·토·금·수 색감 살림 */
+    .pillar-cell-wood {
+      background: linear-gradient(160deg, rgba(16, 68, 52, 0.72) 0%, rgba(13, 38, 36, 0.88) 100%) !important;
+      border-color: rgba(52, 211, 153, 0.42) !important;
+      color: #A7F3D0 !important;
+    }
+
+    .pillar-cell-fire {
+      background: linear-gradient(160deg, rgba(108, 26, 46, 0.72) 0%, rgba(44, 17, 29, 0.88) 100%) !important;
+      border-color: rgba(251, 113, 133, 0.42) !important;
+      color: #FECDD3 !important;
+    }
+
+    .pillar-cell-earth {
+      background: linear-gradient(160deg, rgba(110, 74, 20, 0.72) 0%, rgba(44, 31, 14, 0.88) 100%) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+      color: #FDE68A !important;
+    }
+
+    .pillar-cell-metal {
+      background: linear-gradient(160deg, rgba(71, 85, 105, 0.72) 0%, rgba(28, 35, 48, 0.88) 100%) !important;
+      border-color: rgba(203, 213, 225, 0.42) !important;
+      color: #F1F5F9 !important;
+    }
+
+    .pillar-cell-water {
+      background: linear-gradient(160deg, rgba(24, 58, 112, 0.75) 0%, rgba(14, 26, 49, 0.88) 100%) !important;
+      border-color: rgba(96, 165, 250, 0.42) !important;
+      color: #BFDBFE !important;
+    }
+
+    /* 카드·칸 배경은 절제된 차분한 다크 톤으로 통일 */
+    #singleInputCard,
+    #compatInputCard,
+    #singleDetailedSections > div,
+    #singleDetailedSections > div > div,
+    #singleCycleSection,
+    #compatAPillarCard,
+    #compatBPillarCard,
+    #compatModeSection #compatResultSection > div {
+      background: rgba(16, 23, 38, 0.88);
+      border-color: rgba(229, 193, 88, 0.18);
+      color: #F5F2EB;
+    }
+
+    /* 내부 칸·서브카드도 과하지 않게 은은한 차이만 부여 */
+    .bg-hanji-50 {
+      background-color: rgba(18, 26, 42, 0.88) !important;
+      border-color: rgba(229, 193, 88, 0.16) !important;
+      color: #F5F2EB !important;
+    }
+
+    .bg-hanji-100 {
+      background-color: rgba(23, 32, 51, 0.86) !important;
+      border-color: rgba(229, 193, 88, 0.14) !important;
+      color: #E7E5E4 !important;
+    }
+
+    .bg-hanji-200,
+    .bg-hanji-200\/75 {
+      background-color: rgba(27, 38, 60, 0.82) !important;
+      border-color: rgba(229, 193, 88, 0.16) !important;
+    }
+
+    .border-hanji-200,
+    .border-hanji-300 {
+      border-color: rgba(229, 193, 88, 0.16) !important;
+    }
+
+    .bg-white,
+    .bg-white\/95,
+    .bg-white\/80 {
+      background-color: rgba(13, 19, 32, 0.82) !important;
+      border-color: rgba(229, 193, 88, 0.14) !important;
+      color: #E7E5E4 !important;
+    }
+
+    .section-heading-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #E5C158;
+    }
+
+    .section-heading-title {
+      font-family: 'Gowun Batang', serif;
+      font-weight: 700;
+      color: #FDF8EC;
+      letter-spacing: -0.015em;
+    }
+
+    /* 다크 배경 위 텍스트 가독성 보정 */
+    .text-stone-800,
+    .text-stone-900,
+    .text-stone-950 {
+      color: #F5F2EB !important;
+    }
+
+    .text-stone-700 {
+      color: #D6D3D1 !important;
+    }
+
+    .text-stone-600 {
+      color: #A8A29E !important;
+    }
+
+    .text-stone-500,
+    .text-stone-400 {
+      color: #94A3B8 !important;
+    }
+
+    .text-royal-navy {
+      color: #FDE68A !important;
+    }
+
+    .text-amber-900,
+    .text-amber-900\/75,
+    .text-amber-900\/80 {
+      color: #FCD34D !important;
+    }
+
+    .bg-amber-100,
+    .bg-amber-50,
+    .bg-amber-50\/90,
+    .bg-amber-50\/95 {
+      background-color: rgba(180, 130, 35, 0.16) !important;
+      border-color: rgba(229, 193, 88, 0.28) !important;
+      color: #FDE68A !important;
+    }
+
+    .bg-rose-50 {
+      background-color: rgba(159, 18, 57, 0.18) !important;
+      border-color: rgba(251, 113, 133, 0.28) !important;
+      color: #FECDD3 !important;
+    }
+
+    .text-rose-800,
+    .text-rose-900 {
+      color: #FDA4AF !important;
+    }
+
+    .text-emerald-800 {
+      color: #6EE7B7 !important;
+    }
+
+    /* 심층 풀이 섹션 및 단락 간격 직접 제어 */
+    .deep-dive-section {
+      display: block;
+      margin-top: 28px;
+      margin-bottom: 28px;
+    }
+
+    .deep-dive-section:first-child {
+      margin-top: 0;
+    }
+
+    .deep-dive-pill {
+      display: inline-block;
+      padding: 6px 16px;
+      margin-bottom: 12px;
+      border-radius: 9999px;
+      background-color: rgba(217, 158, 43, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      color: #FDE68A;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .deep-dive-p {
+      display: block;
+      margin-top: 0;
+      margin-bottom: 0;
+      font-size: 15px;
+      line-height: 1.88;
+      color: #F5F2EB !important;
+    }
+  
