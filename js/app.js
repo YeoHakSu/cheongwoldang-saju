@@ -748,8 +748,31 @@
           const label = p === analysis.yearPillar ? '연주' : p === analysis.monthPillar ? '월주' : p === analysis.dayPillar ? '일주' : '시주';
           return `<span class="px-2.5 py-1 rounded-lg bg-hanji-100 border border-hanji-200 text-xs font-semibold text-stone-800">${label}(${p.branch.ko}): ${p.twelveStage} · ${p.shinsal}</span>`;
         });
+        // 일간 기준 천을귀인: 해당 귀인 지지가 원국 지지에 있는지 확인
+        const nobleBranchesByStem = {
+          0: [1, 7], 5: [1, 7], 6: [1, 7], // 갑·무·경: 축, 미
+          1: [0, 8], 4: [0, 8], // 을·기: 자, 신
+          2: [9, 11], 3: [9, 11], // 병·정: 유, 해
+          7: [2, 6], // 신: 인, 오
+          8: [5, 3], 9: [5, 3] // 임·계: 사, 묘
+        };
+        const nobleIdxs = nobleBranchesByStem[analysis.dayPillar.stem.idx] || [];
+        const foundNobles = analysis.pillars.filter(p => nobleIdxs.includes(p.branch.idx));
+        const nobleNames = nobleIdxs.map(idx => BRANCHES[idx].ko + '(' + BRANCHES[idx].hj + ')');
+        const nobleText = foundNobles.length
+          ? foundNobles.map(p => {
+              const label = p === analysis.yearPillar ? '연지' : p === analysis.monthPillar ? '월지' : p === analysis.dayPillar ? '일지' : '시지';
+              return label + ' ' + p.branch.ko + '(' + p.branch.hj + ')';
+            }).join(', ')
+          : '원국에서 확인되지 않음';
         shinsalBox.innerHTML = `
           <div class="flex flex-wrap gap-2">${items.join('')}</div>
+          <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="text-sm font-bold text-amber-900">천을귀인</div>
+            <div class="text-xs text-stone-700 mt-1">일간 기준 귀인 지지: ${nobleNames.join(', ')}</div>
+            <div class="text-sm font-semibold text-stone-800 mt-1">${nobleText}</div>
+            <p class="text-xs text-stone-600 leading-relaxed mt-2">천을귀인은 전통 명리에서 도움과 보호, 어려움 속 조력의 상징으로 풀이합니다. 이 표시는 일간 기준 천을귀인 지지가 원국에 있는지를 단순 확인한 것이며, 학파별 적용 기준이나 해석은 다를 수 있습니다.</p>
+          </div>
           <p class="text-xs text-stone-600 leading-relaxed mt-2">
             12운성과 12신살은 기운이 발현되는 방식과 환경적 포인트를 보여줍니다. 자신의 강점인 신살은 적극 활용하고, 과열되기 쉬운 기운은 호흡을 늦추어 다스리세요.
           </p>
