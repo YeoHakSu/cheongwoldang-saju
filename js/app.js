@@ -819,6 +819,45 @@
           `;
         }).join('');
       }
+      // 흥미 요소: 다음 대운 전환점 미리보기
+      const transitionBox = document.getElementById('lifeTurningPointBox');
+      if (transitionBox) {
+        const startAge = 3;
+        const currentAge = new Date().getFullYear() - Number(analysis.year) + 1;
+        const nextAge = startAge + (Math.max(0, Math.floor((currentAge - startAge) / 10)) + 1) * 10;
+        const yearsLeft = Math.max(0, nextAge - currentAge);
+        const transitionYear = Number(analysis.year) + nextAge - 1;
+        transitionBox.innerHTML = `
+          <div class="rounded-2xl border border-amber-300 bg-gradient-to-br from-[#17243A] to-[#293B58] p-4 sm:p-5 text-white shadow-sm">
+            <div class="text-xs font-bold tracking-wide text-amber-200">NEXT LIFE CYCLE · 대운 미리보기</div>
+            <div class="mt-2 text-xl sm:text-2xl font-bold">${nextAge}세 전후, 새로운 대운 구간</div>
+            <p class="mt-2 text-sm leading-relaxed text-slate-100">현재 표시 기준으로 약 ${yearsLeft}년 후인 ${transitionYear}년 무렵 다음 10년 주기로 넘어가는 시점입니다.</p>
+            <div class="mt-3 rounded-xl bg-white/10 p-3 text-xs leading-relaxed text-slate-200">대운의 전환은 삶의 흐름을 돌아보는 참고 지표입니다. 실제 시작 시점은 출생 시각·절기와 순행/역행 계산에 따라 달라질 수 있습니다.</div>
+          </div>`;
+      }
+
+      // 흥미 요소: 나와 잘 맞는 사람의 성향 미리보기
+      const partnerBox = document.getElementById('idealPartnerTraitsBox');
+      if (partnerBox) {
+        const partnerTraits = {
+          wood: ['함께 성장하려는 마음이 있는 사람', '새로운 시도를 응원하고 대화를 통해 방향을 찾는 사람', '자율성과 배려를 함께 존중하는 사람'],
+          fire: ['표현이 따뜻하고 반응을 잘 나누는 사람', '관계에 활력을 더하되 감정 기복을 조절할 줄 아는 사람', '서로의 열정을 건강하게 응원하는 사람'],
+          earth: ['약속과 신뢰를 꾸준히 지키는 사람', '생활 리듬이 안정적이고 현실 감각이 있는 사람', '서두르지 않고 관계를 차근차근 쌓는 사람'],
+          metal: ['기준이 분명하고 말과 행동이 일치하는 사람', '서로의 경계와 독립성을 존중하는 사람', '솔직하게 의견을 나누되 표현은 부드러운 사람'],
+          water: ['상대의 이야기를 잘 듣고 공감하는 사람', '유연하게 상황을 바라보며 여유를 주는 사람', '깊은 대화와 정서적 교감을 소중히 여기는 사람']
+        };
+        const elementName = (ELEMENT_META[analysis.yongsinElement] || ELEMENT_META.water).name;
+        const traits = partnerTraits[analysis.yongsinElement] || partnerTraits.water;
+        partnerBox.innerHTML = `
+          <div class="rounded-2xl border border-amber-200 bg-white p-4 sm:p-5 shadow-sm">
+            <div class="text-xs font-bold tracking-wide text-amber-800">YOUR RELATIONSHIP MATCH</div>
+            <h4 class="mt-1 text-lg font-bold text-royal-navy">나와 좋은 균형을 만들어 줄 사람</h4>
+            <p class="mt-1 text-xs leading-relaxed text-stone-600">용신으로 보는 ${elementName} 기운의 상징을 바탕으로 정리한 관계 성향입니다.</p>
+            <ul class="mt-3 space-y-2">${traits.map((trait, index) => `<li class="flex gap-2 text-sm text-stone-800"><span class="font-bold text-amber-700">${index + 1}.</span><span>${trait}</span></li>`).join('')}</ul>
+            <p class="mt-3 text-[11px] leading-relaxed text-stone-500">특정 오행의 사람과 반드시 잘 맞는다는 뜻은 아닙니다. 실제 궁합은 두 사람의 사주 전체와 관계 경험을 함께 살펴야 합니다.</p>
+          </div>`;
+      }
+
       switchTab(activeTabKey || 'personality');
     }
 
