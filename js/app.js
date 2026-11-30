@@ -437,13 +437,13 @@
         <div class="grid grid-cols-4 gap-2 text-center">
           ${columns.map((col) => `
             <div class="space-y-2">
-              <div class="py-1.5 rounded-xl text-xs font-bold ${col.isDay ? 'bg-amber-100 text-royal-navy border border-amber-400' : 'bg-hanji-100 text-stone-700 border border-hanji-200'}">
-                ${col.label} <span class="hidden sm:inline text-[10px] opacity-75">(${col.sub})</span>
+              <div class="pillar-column-heading ${col.isDay ? 'pillar-day-heading' : ''}">
+                ${col.label} <span class="hidden sm:inline text-[10px] opacity-80">(${col.sub})</span>
               </div>
               ${renderCell(col.data, 'stem')}
               ${renderCell(col.data, 'branch')}
-              <div class="py-1.5 px-1 rounded-xl bg-white border border-hanji-200 text-[11px] text-stone-600 leading-tight">
-                ${col.data ? `${col.data.twelveStage} · ${col.data.shinsal}` : '-'}
+              <div class="pillar-stage-badge">
+                ${col.data ? `${col.data.twelveStage === '목욕' ? '<strong class="pillar-stage-highlight">목욕</strong>' : col.data.twelveStage} · ${col.data.shinsal}` : '-'}
               </div>
             </div>
           `).join('')}
