@@ -1795,29 +1795,53 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function shareWithFriendFromSingle() {
-      switchMode('compat');
-      if (currentAnalysisData) {
-        const aNameInput = document.getElementById('compatAName');
-        const aGenderSelect = document.getElementById('compatAGender');
-        if (aNameInput && currentAnalysisData.name !== '회원') {
-          aNameInput.value = currentAnalysisData.name;
-        }
-        if (aGenderSelect) {
-          aGenderSelect.value = currentAnalysisData.gender;
-        }
-        populateYearMonthDay(
-          'compatAYear',
-          'compatAMonth',
-          'compatADay',
-          currentAnalysisData.year,
-          currentAnalysisData.month,
-          currentAnalysisData.day
-        );
-        const aHourSelect = document.getElementById('compatABirthHour');
-        if (aHourSelect) aHourSelect.value = String(currentAnalysisData.birthHour);
+    async function shareWithFriendFromSingle() {
+      if (!currentAnalysisData) {
+        showToast('먼저 사주 분석을 완료해 주세요.', 'error');
+        return;
       }
-      showToast('첫 번째 분(A)에 방금 분석한 사주 정보가 반영되었습니다. 두 번째 분(B) 정보를 입력해 궁합을 확인해 보세요.', 'info');
+
+      const a = currentAnalysisData;
+      const title = '청월당 만세력 · 내 사주 결과';
+      const summary = `[${a.name}님의 청월당 사주]
+${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · ${a.strengthScore}점 · 용신 ${ELEMENT_META[a.yongsinElement].name}(${ELEMENT_META[a.yongsinElement].hanja})`;
+      const shareText = `${summary}
+내 사주도 청월당에서 확인해 보세요!`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title,
+            text: shareText,
+            url: CHEONGWOLDANG_URL
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(`${shareText}
+${CHEONGWOLDANG_URL}`);
+        } else {
+          const textarea = document.createElement('textarea');
+          textarea.value = `${shareText}
+${CHEONGWOLDANG_URL}`;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (!copied) throw new Error('copy failed');
+        }
+        showToast('공유 기능을 지원하지 않아 공유 문구와 링크를 복사했습니다.', 'info');
+      } catch (err) {
+        showToast('공유를 열거나 링크를 복사하지 못했습니다. 사이트 주소를 직접 전달해 주세요.', 'error');
+      }
     }
 
     function copyShareSummary(mode) {
