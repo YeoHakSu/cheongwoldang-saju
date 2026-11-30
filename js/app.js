@@ -1398,7 +1398,7 @@
         const bMeta = ELEMENT_META[b.dayPillar.stem.element] || ELEMENT_META.earth;
         const aTopGod = [...TEN_GOD_LIST].sort((x, y) => (b.tenGodCounts[y] || 0) - (b.tenGodCounts[x] || 0))[0] || '정재';
         const bTopGod = [...TEN_GOD_LIST].sort((x, y) => (a.tenGodCounts[y] || 0) - (a.tenGodCounts[x] || 0))[0] || '비견';
-        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#F5F2EB;';
+        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#292524;';
 
         const makeSection = (title, paragraphs, isFirst = false) => {
           const secStyle = isFirst
