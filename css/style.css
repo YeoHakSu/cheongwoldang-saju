@@ -160,23 +160,31 @@
       color: #94A3B8 !important;
     }
 
+    /* 노란색 계열은 배경과 글자색이 겹치지 않도록 명도 차이를 크게 둠 */
     .text-royal-navy {
-      color: #FDE68A !important;
+      color: #F8FAFC !important;
     }
 
     .text-amber-900,
     .text-amber-900\/75,
     .text-amber-900\/80 {
-      color: #FCD34D !important;
+      color: #FFF7ED !important;
     }
 
     .bg-amber-100,
     .bg-amber-50,
     .bg-amber-50\/90,
     .bg-amber-50\/95 {
-      background-color: rgba(180, 130, 35, 0.16) !important;
-      border-color: rgba(229, 193, 88, 0.28) !important;
-      color: #FDE68A !important;
+      background-color: rgba(92, 64, 18, 0.94) !important;
+      border-color: rgba(245, 196, 81, 0.55) !important;
+      color: #FFF7ED !important;
+    }
+
+    /* 밝은 금색 버튼 위에는 어두운 글자를 유지 */
+    .bg-amber-500.text-royal-navy,
+    .bg-amber-600.text-white,
+    .from-amber-300.to-amber-400.text-royal-navy {
+      color: #172033 !important;
     }
 
     .bg-rose-50 {
