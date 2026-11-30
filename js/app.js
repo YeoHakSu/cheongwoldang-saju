@@ -522,18 +522,52 @@
         const tg2 = topGods[1] || '정재';
         const tgProf1 = TEN_GOD_PROFILES[tg1] || TEN_GOD_PROFILES.비견;
         const tgProf2 = TEN_GOD_PROFILES[tg2] || TEN_GOD_PROFILES.정재;
+        const domMeta = ELEMENT_META[analysis.dominantElement] || ELEMENT_META.wood;
+        const weakMeta = ELEMENT_META[analysis.weakestElement] || ELEMENT_META.water;
+        const yongMeta = ELEMENT_META[analysis.yongsinElement] || ELEMENT_META.water;
+        const topGodSummary = topGods.slice(0, 3).map((god) => `
+          <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-950">${god} <span class="text-amber-700">${analysis.tenGodCounts[god] || 0}</span></span>
+        `).join('');
+        const strengthDescription = analysis.isStrong
+          ? '자기 주도성과 추진력을 발휘하기 좋은 구조로 해석합니다. 다만 힘을 한 방향으로 과하게 몰기보다 주변 흐름과 균형을 맞추는 것이 중요합니다.'
+          : '주변의 도움과 환경의 뒷받침을 활용할 때 역량이 잘 살아나는 구조로 해석합니다. 혼자 모든 것을 감당하기보다 협력과 회복의 여지를 두는 편이 좋습니다.';
         coreTraitsBox.innerHTML = `
-          <div class="p-4 rounded-xl bg-white border border-hanji-200 leading-relaxed">
-            <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                ${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주 · ${stemProf.title}
-              </span>
-              <span class="text-xs text-stone-500">주요 십성: <strong>${tg1}</strong> · <strong>${tg2}</strong></span>
+          <div class="rounded-2xl border border-amber-200 bg-gradient-to-br from-white to-[#fbf7ed] p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-950">${analysis.dayPillar.stem.ko}${analysis.dayPillar.branch.ko} 일주 · ${stemProf.title}</span>
+              <span class="rounded-full bg-royal-navy px-3 py-1 text-xs font-bold text-white">${analysis.strengthScore}점 · ${analysis.isStrong ? '신강' : '신약'} 경향</span>
             </div>
-            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
-              <strong>${stemProf.focus}</strong>이 돋보이며, ${tg1}(${tgProf1.trait})과 ${tg2}(${tgProf2.trait})의 기운이 어우러집니다. 균형을 해칠 수 있는 <strong>${stemProf.caution}</strong>을 다스릴 때 본연의 강점이 더욱 선명해집니다.
+            <p class="mt-3 text-sm sm:text-[15px] leading-7 text-stone-800">
+              당신의 중심 기질은 <strong>${stemProf.title}</strong>입니다. 특히 <strong>${stemProf.focus}</strong>이 강점으로 드러날 수 있으며, ${tg1}과 ${tg2}의 십성 기운이 함께 나타납니다. 반면 <strong>${stemProf.caution}</strong>은 중요한 선택에서 한 번 더 살펴볼 지점입니다.
             </p>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-hanji-200 bg-white p-4">
+              <div class="text-xs font-extrabold tracking-wide text-amber-900">PERSONALITY · 타고난 성향</div>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-700">${stemProf.focus}을 바탕으로 상황을 파악하고 움직이는 성향으로 풀이합니다. 강점이 지나치게 발휘되면 ${stemProf.caution}으로 이어질 수 있어 균형이 중요합니다.</p>
+            </div>
+            <div class="rounded-xl border border-hanji-200 bg-white p-4">
+              <div class="text-xs font-extrabold tracking-wide text-amber-900">WEALTH · 재물 스타일</div>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-700">${stemProf.wealthStyle}에 강점을 발휘하기 쉬운 기질로 해석합니다. 큰 수익을 단정하기보다 본인에게 맞는 방식과 지속 가능한 관리 습관을 찾는 것이 핵심입니다.</p>
+            </div>
+            <div class="rounded-xl border border-hanji-200 bg-white p-4">
+              <div class="text-xs font-extrabold tracking-wide text-amber-900">RELATIONSHIP · 연애·대인관계</div>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-700">${stemProf.loveStyle}이 관계에서 드러날 수 있습니다. 상대와 표현 방식이 다를 때는 마음을 추측하기보다 말로 확인하는 태도가 도움이 됩니다.</p>
+            </div>
+            <div class="rounded-xl border border-hanji-200 bg-white p-4">
+              <div class="text-xs font-extrabold tracking-wide text-amber-900">BALANCE · 오행의 균형</div>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed text-stone-700">원국에서는 ${domMeta.name} 기운이 상대적으로 두드러지고 ${weakMeta.name} 기운이 적게 나타납니다. 균형을 살피는 기준으로 ${yongMeta.name} 기운을 참고합니다.</p>
+            </div>
+          </div>
+          <div class="rounded-xl border border-hanji-200 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <strong class="text-sm text-stone-900">주요 십성 분포</strong>
+              <span class="text-[10px] text-stone-500">원국에 나타난 개수 기준</span>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">${topGodSummary}</div>
+            <p class="mt-3 text-xs leading-relaxed text-stone-600">${tg1}은 ${tgProf1.trait}의 상징으로, ${tg2}는 ${tgProf2.trait}의 상징으로 풀이합니다. ${strengthDescription}</p>
+          </div>
+          <p class="px-1 text-[11px] leading-relaxed text-stone-500">이 요약은 입력된 사주 원국의 구성 요소를 쉽게 이해하도록 정리한 참고 해석입니다. 실제 삶의 결과나 재물·관계의 성패를 확정하는 예언은 아닙니다.</p>
         `;
       }
 
