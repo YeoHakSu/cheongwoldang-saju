@@ -752,10 +752,10 @@
         <!-- 궁합 심층 분석 10탭 -->
         <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4">
           <div class="pb-2.5 border-b border-hanji-200/80">
-            <span class="section-heading-kicker block">10가지 시선으로 읽는 두 사람의 인연</span>
+            <span class="section-heading-kicker block">15가지 시선으로 읽는 두 사람의 인연</span>
             <h4 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
               <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-              청월당 궁합 심층 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(10대 영역 상세 풀이)</span>
+              청월당 궁합 심층 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(15개 영역 상세 풀이)</span>
             </h4>
           </div>
 
@@ -800,6 +800,11 @@
               class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
               10. 궁합 총평
             </button>
+            <button type="button" onclick="switchCompatTab('relations')" id="compat-tab-relations" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">11. 합·충 관계</button>
+            <button type="button" onclick="switchCompatTab('elements')" id="compat-tab-elements" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">12. 오행 보완</button>
+            <button type="button" onclick="switchCompatTab('spouse')" id="compat-tab-spouse" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">13. 배우자궁</button>
+            <button type="button" onclick="switchCompatTab('tenGods')" id="compat-tab-tenGods" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">14. 십성 관계</button>
+            <button type="button" onclick="switchCompatTab('advice')" id="compat-tab-advice" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">15. 관계 조언</button>
           </div>
 
           <div id="compatTabSwipeStage" class="relative bg-white border border-hanji-300 rounded-2xl p-5 sm:px-16 sm:py-7 min-h-[300px] leading-relaxed text-stone-700 text-sm sm:text-base overflow-hidden">
