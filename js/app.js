@@ -782,17 +782,21 @@
       const daeunList = document.getElementById('daeunList');
       if (daeunList) {
         const startAge = 3;
+        const currentAge = new Date().getFullYear() - Number(analysis.year) + 1;
+        const currentDaeunIdx = Math.floor((currentAge - startAge) / 10);
         const baseCycle = ((analysis.yearPillar.stem.idx * 6 + analysis.yearPillar.branch.idx) % 60 + 60) % 60;
         daeunList.innerHTML = Array.from({ length: 8 }, (_, idx) => {
           const cIdx = (baseCycle + idx + 1) % 60;
           const st = STEMS[cIdx % 10];
           const br = BRANCHES[cIdx % 12];
           const ageFrom = startAge + idx * 10;
+          const isCurrent = idx === currentDaeunIdx;
           return `
-            <div class="p-2.5 rounded-xl bg-white border border-hanji-200 text-center">
-              <div class="text-[11px] font-bold text-amber-900">${ageFrom}~${ageFrom + 9}세</div>
-              <div class="font-myeongri text-base font-bold text-royal-navy mt-0.5">${st.hj}${br.hj}</div>
-              <div class="text-xs text-stone-600">${st.ko}${br.ko}대운</div>
+            <div class="p-2.5 rounded-xl text-center border-2 shadow-sm ${isCurrent ? 'bg-royal-navy border-amber-400 ring-2 ring-amber-300/50' : 'bg-white border-slate-300'}">
+              ${isCurrent ? '<div class="text-[10px] font-extrabold text-amber-300 mb-1">현재 대운</div>' : ''}
+              <div class="text-[11px] font-bold ${isCurrent ? 'text-amber-100' : 'text-stone-700'}">${ageFrom}~${ageFrom + 9}세</div>
+              <div class="font-myeongri text-base font-bold mt-0.5 ${isCurrent ? 'text-white' : 'text-royal-navy'}">${st.hj}${br.hj}</div>
+              <div class="text-xs font-semibold ${isCurrent ? 'text-amber-200' : 'text-slate-700'}">${st.ko}${br.ko}대운</div>
             </div>
           `;
         }).join('');
@@ -806,15 +810,15 @@
           const yIdx = (((targetY - 1984) % 60) + 60) % 60;
           const st = STEMS[yIdx % 10];
           const br = BRANCHES[yIdx % 12];
+          const isCurrent = idx === 0;
           return `
-            <div class="p-2.5 rounded-xl bg-white border border-hanji-200 flex items-center justify-between text-xs">
-              <span class="font-bold text-stone-800">${targetY}년</span>
-              <span class="font-myeongri font-bold text-royal-navy">${st.ko}${br.ko}(${st.hj}${br.hj})</span>
+            <div class="p-2.5 rounded-xl border-2 shadow-sm flex items-center justify-between text-xs ${isCurrent ? 'bg-royal-navy border-amber-400 ring-2 ring-amber-300/50' : 'bg-white border-slate-300'}">
+              <span class="font-bold ${isCurrent ? 'text-amber-100' : 'text-stone-700'}">${targetY}년 ${isCurrent ? '<span class="text-[10px] text-amber-300 ml-1">현재</span>' : ''}</span>
+              <span class="font-myeongri font-bold ${isCurrent ? 'text-white' : 'text-royal-navy'}">${st.ko}${br.ko}(${st.hj}${br.hj})</span>
             </div>
           `;
         }).join('');
       }
-
       switchTab(activeTabKey || 'personality');
     }
 
