@@ -235,3 +235,44 @@
       color: #F5F2EB !important;
     }
   
+
+/* 일주 머리글과 십이운성 목욕 표기의 가독성 강화 */
+.pillar-column-heading {
+  padding: 7px 4px;
+  border-radius: 12px;
+  background: rgba(55, 65, 81, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.28);
+  color: #F8FAFC !important;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.pillar-column-heading.pillar-day-heading {
+  background: linear-gradient(135deg, #F6C453 0%, #D99A24 100%) !important;
+  border: 2px solid #FFE7A3 !important;
+  color: #1F2937 !important;
+  box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.18);
+}
+.pillar-day-heading span { color: #374151 !important; }
+.pillar-stage-badge {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.96) !important;
+  border: 1px solid rgba(148, 163, 184, 0.38) !important;
+  color: #F8FAFC !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pillar-stage-highlight {
+  color: #FCD34D !important;
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-color: rgba(252, 211, 77, 0.65);
+  text-underline-offset: 3px;
+}
