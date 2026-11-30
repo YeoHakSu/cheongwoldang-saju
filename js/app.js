@@ -49,7 +49,7 @@
     const TWELVE_STAGES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
     const TWELVE_SHINSAL = ['지살', '년살(도화)', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살', '겁살', '재살', '천살'];
     const TAB_KEYS = ['personality', 'wealth', 'love', 'luck', 'career', 'health', 'family', 'social', 'cycle', 'blueprint'];
-    const COMPAT_TAB_KEYS = ['personality', 'communication', 'conflict', 'wealth', 'romance', 'marriage', 'chemistry', 'roles', 'timing', 'summary'];
+    const COMPAT_TAB_KEYS = ['personality', 'communication', 'conflict', 'wealth', 'romance', 'marriage', 'chemistry', 'roles', 'timing', 'summary', 'relations', 'elements', 'spouse', 'tenGods', 'advice'];
 
     // 일간(0~9)별 고유 성향·인생 무대 메타데이터
     const DAY_STEM_PROFILES = {
@@ -1574,6 +1574,86 @@
           ]
         };
 
+        const aPillars = a.pillars || [a.yearPillar, a.monthPillar, a.dayPillar, a.hourPillar].filter(Boolean);
+        const bPillars = b.pillars || [b.yearPillar, b.monthPillar, b.dayPillar, b.hourPillar].filter(Boolean);
+        const stemPairs = [[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']];
+        const sixCombines = [[0,1,'자축합'],[2,11,'인해합'],[3,10,'묘술합'],[4,9,'진유합'],[5,8,'사신합'],[6,7,'오미합']];
+        const clashes = [[0,6,'자오충'],[1,7,'축미충'],[2,8,'인신충'],[3,9,'묘유충'],[4,10,'진술충'],[5,11,'사해충']];
+        const harms = [[0,未,'자미해']];
+        const branchRelations = [];
+        aPillars.forEach((pa, ai) => bPillars.forEach((pb, bi) => {
+          const si = stemPairs.find(x => (x[0]===pa.stem.idx && x[1]===pb.stem.idx) || (x[1]===pa.stem.idx && x[0]===pb.stem.idx));
+          const br = sixCombines.find(x => (x[0]===pa.branch.idx && x[1]===pb.branch.idx) || (x[1]===pa.branch.idx && x[0]===pb.branch.idx));
+          const cl = clashes.find(x => (x[0]===pa.branch.idx && x[1]===pb.branch.idx) || (x[1]===pa.branch.idx && x[0]===pb.branch.idx));
+          if(si) branchRelations.push({type:'천간합',name:si[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
+          if(br) branchRelations.push({type:'지지 육합',name:br[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
+          if(cl) branchRelations.push({type:'지지충',name:cl[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
+        }));
+        const relationRows = branchRelations.length
+          ? branchRelations.map(r => `<div class="p-3 rounded-xl bg-white border border-hanji-200"><b class="text-amber-900">${r.name} · ${r.type}</b><p class="text-sm text-stone-700 mt-1">A의 ${r.a}와 B의 ${r.b} 사이에서 확인됩니다.</p></div>`).join('')
+          : '<p class="text-sm text-stone-600">현재 계산된 네 기둥 사이에서 천간합·지지 육합·정충 조합이 확인되지 않았습니다. 합이나 충이 없다는 것이 궁합이 나쁘거나 좋다는 뜻은 아닙니다.</p>';
+        const elementNames = {wood:'목(木)',fire:'화(火)',earth:'토(土)',metal:'금(金)',water:'수(水)'};
+        const aWeak = elementNames[a.weakestElement], bWeak = elementNames[b.weakestElement];
+        const aNeed = elementNames[a.yongsinElement], bNeed = elementNames[b.yongsinElement];
+        const elementCards = ELEMENT_ORDER.map(el => {
+          const av=a.elementCounts[el]||0, bv=b.elementCounts[el]||0;
+          return `<div class="p-3 rounded-xl bg-white border border-hanji-200"><div class="font-bold text-stone-800">${elementNames[el]}</div><div class="text-sm text-stone-600 mt-1">A ${av} · B ${bv}</div><div class="h-2 bg-stone-100 rounded-full mt-2 overflow-hidden"><div class="h-full bg-amber-500" style="width:${Math.max(0,Math.min(100,av/8*100))}%"></div></div><div class="h-2 bg-stone-100 rounded-full mt-1 overflow-hidden"><div class="h-full bg-indigo-500" style="width:${Math.max(0,Math.min(100,bv/8*100))}%"></div></div></div>`;
+        }).join('');
+        const aSpouse = a.dayPillar.branch, bSpouse = b.dayPillar.branch;
+        const aTen = a.dayPillar.branchTenGod, bTen = b.dayPillar.branchTenGod;
+        const newBodies = {
+          relations: [
+            makeSection('1. 천간합·지지 육합·충의 실제 조합', [
+              branchRelations.length ? `두 사람의 연주·월주·일주·시주를 교차 비교했을 때 총 ${branchRelations.length}개의 합·충 관계가 확인됩니다.` : '현재 비교한 기둥에서는 대표적인 천간합·지지 육합·정충이 확인되지 않았습니다.',
+              '합은 서로 끌리거나 결합하는 상징으로, 충은 변화와 자극·의견 차이를 상징하는 전통 명리 해석입니다. 어느 한쪽만으로 관계의 성패를 판단하지 않습니다.'
+            ], true),
+            makeSection('2. 발견된 관계와 해석의 균형', [
+              branchRelations.length ? branchRelations.map(r=>`${r.name}(${r.type})이 ${r.a}와 ${r.b} 사이에서 나타납니다.`).join(' ') : '합·충이 적더라도 성향과 생활 방식이 잘 맞을 수 있습니다. 다른 오행과 일지, 실제 관계 경험을 함께 살펴야 합니다.',
+              '이번 결과는 현재 사이트가 산출한 네 기둥의 글자 조합을 기준으로 한 1차 비교이며, 삼합·방합·형·파·해와 합화 조건까지 모두 판정한 완전한 명식 분석은 아닙니다.'
+            ])
+          ],
+          elements: [
+            makeSection('1. 두 사람의 오행 분포 비교', [
+              `A의 가장 약한 오행은 ${aWeak}, 용신으로 표시된 오행은 ${aNeed}입니다. B의 가장 약한 오행은 ${bWeak}, 용신으로 표시된 오행은 ${bNeed}입니다.`,
+              '아래 분포는 각 명식의 천간과 지지를 같은 비중으로 세어 단순 비교한 값입니다. 지장간의 세력이나 계절의 왕쇠를 반영한 정밀한 오행 강약과는 차이가 있습니다.'
+            ], true),
+            makeSection('2. 서로에게 보완이 될 수 있는 부분', [
+              `A가 필요로 하는 ${aNeed} 기운을 B가 얼마나 가지고 있는지, B가 필요로 하는 ${bNeed} 기운을 A가 얼마나 가지고 있는지 함께 살펴보세요.`,
+              '오행이 많다고 무조건 좋은 것은 아니며, 각자의 용신과 전체 명식의 균형에 따라 의미가 달라집니다.'
+            ])
+          ],
+          spouse: [
+            makeSection('1. 배우자궁으로 보는 관계의 기본 자리', [
+              `A의 일지는 ${aSpouse.ko}(${aSpouse.hj})이고, B의 일지는 ${bSpouse.ko}(${bSpouse.hj})입니다. 전통 명리에서 일지는 배우자궁으로 불리며 친밀한 관계에서의 생활 감각과 내면의 반응을 살피는 자리입니다.`,
+              `A의 일지 지장간 기준 십성은 ${aTen}, B는 ${bTen}으로 계산됩니다. 이는 각자의 일간을 기준으로 배우자궁 안의 기운을 읽는 참고 요소입니다.`
+            ], true),
+            makeSection('2. 일지 관계를 현실의 언어로 읽기', [
+              `두 사람의 일지 조합은 ${aSpouse.ko}와 ${bSpouse.ko}입니다. 일지 하나만으로 결혼 성패나 배우자 성격을 단정하지 않고, 전체 명식과 실제 생활 습관을 함께 살펴야 합니다.`,
+              '서로가 편안함을 느끼는 생활 리듬, 개인 시간, 돈과 집안일의 기준을 대화로 확인하는 것이 가장 현실적인 궁합 점검입니다.'
+            ])
+          ],
+          tenGods: [
+            makeSection('1. 서로의 일간 기준으로 본 상대의 천간 십성', [
+              `A의 일간 ${a.dayPillar.stem.ko}을 기준으로 B의 일간 ${b.dayPillar.stem.ko}은 ${getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx)}에 해당합니다. 반대로 B의 일간을 기준으로 A의 일간은 ${getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx)}입니다.`,
+              '십성은 상대방의 실제 인격을 규정하는 이름이 아니라, 나의 일간과 상대 기운의 오행·음양 관계를 설명하는 명리 용어입니다.'
+            ], true),
+            makeSection('2. 관계에서 나타날 수 있는 상호작용', [
+              `A가 B를 바라보는 십성은 ${getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx)}, B가 A를 바라보는 십성은 ${getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx)}입니다. 서로에게 부여되는 십성의 방향이 다를 수 있다는 점이 핵심입니다.`,
+              '실제 관계에서는 한 가지 십성보다 각자의 전체 십성 분포와 배우자궁, 대화 습관을 함께 해석해야 균형 잡힌 풀이가 됩니다.'
+            ])
+          ],
+          advice: [
+            makeSection('1. 두 명식에서 읽는 관계의 강점', [
+              `A의 일간 오행은 ${elementNames[a.dayPillar.stem.element]}, B의 일간 오행은 ${elementNames[b.dayPillar.stem.element]}입니다. 서로의 차이를 이해하면 한쪽이 놓치는 관점을 다른 쪽이 보완할 여지가 있습니다.`,
+              `A의 강점 키워드는 ${aProf.focus}, B의 강점 키워드는 ${bProf.focus}입니다. 각자의 장점을 역할로 나누고 인정하는 방식이 관계의 자산이 될 수 있습니다.`
+            ], true),
+            makeSection('2. 조심할 수 있는 상황과 실천 조언', [
+              `A는 ${aProf.caution}, B는 ${bProf.caution}이 관계에서 과해지지 않도록 살피는 것이 좋습니다.`,
+              '서로의 말을 추측하기보다 확인하고, 갈등이 생기면 한 번에 한 가지 주제만 다루며, 돈·가사·시간 배분은 미리 합의해 두세요. 사주 결과는 참고 자료이며 실제 관계를 대신 판단하지 않습니다.'
+            ])
+          ]
+        };
+        Object.assign(bodies, newBodies);
         const sections = bodies[tabKey] || bodies.personality;
         return sections.join('');
       } catch (err) {
@@ -1594,7 +1674,8 @@
         chemistry: '7. 속궁합·결 심층 풀이',
         roles: '8. 역할·시너지 심층 풀이',
         timing: '9. 운의 타이밍 심층 풀이',
-        summary: '10. 궁합 총평 심층 풀이'
+        summary: '10. 궁합 총평 심층 풀이',
+        relations: '11. 합·충 관계 분석', elements: '12. 오행 상호 보완', spouse: '13. 배우자궁 분석', tenGods: '14. 십성 상호작용', advice: '15. 관계 강점·주의점'
       };
 
       COMPAT_TAB_KEYS.forEach((key) => {
