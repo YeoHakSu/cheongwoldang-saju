@@ -344,3 +344,30 @@
 @media (prefers-reduced-motion: reduce) {
   .saju-submit-button { transition: none; }
 }
+
+
+/* 핵심 성향 요약: 밝은 카드 안의 글자는 짙은 색으로 고정해 가독성 확보 */
+#coreTraitsSummaryBox .text-stone-800,
+#coreTraitsSummaryBox .text-stone-900,
+#coreTraitsSummaryBox .text-stone-950,
+#coreTraitsSummaryBox .text-stone-700 {
+  color: #292524 !important;
+}
+#coreTraitsSummaryBox .text-stone-600 {
+  color: #57534E !important;
+}
+#coreTraitsSummaryBox .text-stone-500 {
+  color: #78716C !important;
+}
+#coreTraitsSummaryBox .text-amber-900,
+#coreTraitsSummaryBox .text-amber-900\/80 {
+  color: #78350F !important;
+}
+#coreTraitsSummaryBox .text-amber-950 {
+  color: #451A03 !important;
+}
+#coreTraitsSummaryBox .bg-amber-50 {
+  background-color: #FFF4D6 !important;
+  color: #451A03 !important;
+  border-color: #E7C77A !important;
+}
