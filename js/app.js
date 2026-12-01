@@ -2055,13 +2055,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   const group=E('div','cwh-nav-group cwh-nav-'+groupKey),heading=E('span','cwh-nav-group-label',label),actions=E('div','cwh-nav-group-actions');group.setAttribute('role','group');group.setAttribute('aria-label',label);heading.setAttribute('aria-hidden','true');
   for(const [k,t] of items){
    const b=E('button','cwh-group-link',t);b.type='button';b.addEventListener('click',()=>{
-    if(k==='single'){
-     const wasResult=!$('singleResultSection').classList.contains('hidden');
-     if(wasResult){$('singleName').value='';$('singleBirthHour').value='-1';generatedCardDataUrl='';}
-     if(view==='single'&&!wasResult)return;
-     formSingle();$('singleDetailedSections').classList.add('hidden');return;
-    }
-    if(k==='compat'){if(view==='compat'&&!$('compatInputCard').classList.contains('hidden'))return;go('compat',{top:true});backToCompatForm();return;}
+    if(k==='single'){newSingleLookup();return;}
+    if(k==='compat'){newCompatLookup();return;}
     go(k,{top:view!==k});
    });navs[k]=b;actions.append(b);
   }
@@ -2087,6 +2082,21 @@ window.addEventListener('DOMContentLoaded',()=>{
   window.scrollTo({top:top?0:(scrolls[k]||0),behavior:'instant'});
  }
  switchMode=function(mode){go(mode==='compat'?'compat':'single');};
+ function resetLookupDate(prefix,day){
+  const solar=document.querySelector('input[name="'+prefix+'CalendarType"][value="solar"]');if(solar)solar.checked=true;
+  const leap=$(prefix+'Leap');if(leap)leap.checked=false;
+  $(prefix+'Name').value='';$(prefix+'Year').value='1991';$(prefix+'Month').value='10';cwUpdateDate(prefix,day);$(prefix+'BirthHour').value='-1';
+ }
+ function newSingleLookup(){
+  currentAnalysisData=null;activeProfile=null;generatedCardDataUrl='';
+  resetLookupDate('single',8);setSingleGender('male');
+  formSingle();$('singleDetailedSections').classList.add('hidden');
+ }
+ function newCompatLookup(){
+  currentCompatData=null;currentPair=null;selectedA='';selectedB='';relation='연인·배우자';manualRelation.value=relation;
+  resetLookupDate('compatA',8);resetLookupDate('compatB',15);$('compatAGender').value='male';$('compatBGender').value='female';
+  go('compat',{top:true});backToCompatForm();
+ }
  function loadSingle(p,navigate=true){
   if(!p)return;activeProfile=p.id||null;fillSingleForm(p);const a=analyzeSajuInput(p);renderSingleResult(a);
   $('singleInputCard').classList.add('hidden');$('singleResultSection').classList.remove('hidden');$('singleDetailedSections').classList.remove('hidden');
@@ -2119,14 +2129,14 @@ window.addEventListener('DOMContentLoaded',()=>{
   settings.append(field('백업 복원',file),button('저장 정보 전체 삭제',()=>{if(confirm('이 브라우저의 모든 청월당 저장 정보를 삭제할까요?')){try{localStorage.removeItem(CW_HOME_KEY);state=cwCleanState(null);currentAnalysisData=null;currentCompatData=null;currentPair=null;activeProfile=null;groupIds.clear();selectedA='';selectedB='';generatedCardDataUrl='';$('singleName').value='';$('compatAName').value='';$('compatBName').value='';for(const id of ['singleBirthHour','compatABirthHour','compatBBirthHour'])$(id).value='-1';backToSingleForm();backToCompatForm();unlocked=false;syncNavigation();document.querySelector('input[name="singleCalendarType"][value="solar"]').checked=true;sy.value='1991';sm.value='10';cwUpdateDate('single',8);sd.value='8';$('singleBirthHour').value='3';setSingleGender('male');go('single',{top:true});}catch{showToast('삭제에 실패했습니다.','error');}}}));home.append(settings);
  }
  function renderPeople(){
-  people.replaceChildren();people.append(title('나의 인맥'),note('나와 주변 사람들의 사주를 보관하고 비교하세요. 저장하려는 사람의 동의를 먼저 확인해 주세요.'));
-  if(me())people.append(savedPersonCard(me()));else people.append(button('내 사주 먼저 저장하기',()=>formSingle(),true));
-  people.append(button('＋ 새로운 인연 추가',()=>personDialog(),true));
-  const filter=card(),search=E('input','cwh-field');search.type='search';search.placeholder='이름 또는 별명 검색';search.value=query;
-  const categories=select(['전체',...CW_RELATIONS].map(t=>[t,t]),category);filter.append(field('인물 찾기',search),field('관계',categories));people.append(filter);
-  const list=E('div');people.append(list);
-  function display(){list.replaceChildren();const ps=state.people.filter(p=>p.id!==state.self&&(category==='전체'||p.relation===category)&&p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'ko'));if(!ps.length)list.append(note('표시할 인연이 없습니다.'));for(const p of ps)list.append(savedPersonCard(p));}
-  search.addEventListener('input',()=>{query=search.value;display();});categories.addEventListener('change',()=>{category=categories.value;display();});display();
+  people.replaceChildren();people.append(title('저장한 인물'),note('저장한 나와 주변 사람의 사주를 다시 볼 수 있습니다.'));
+  const self=card();self.append(title('내 사주'));const p=me();
+  if(p){self.append(note(p.name+' · '+fmt(p)),button('내 사주 보기',()=>loadSingle(p),true),button('내 정보 수정',()=>personDialog(p)));}
+  else self.append(note('아직 본인 사주가 저장되지 않았습니다.'),button('내 사주 등록하기',newSingleLookup,true));
+  people.append(self);
+  const list=card();list.append(title('다른 사람의 사주'),button('＋ 다른 사람 추가하기',()=>personDialog(),true),note('저장하려는 사람의 동의를 먼저 확인해 주세요.'));
+  const ps=state.people.filter(p=>p.id!==state.self).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'ko'));
+  if(!ps.length)list.append(note('아직 저장한 인물이 없습니다.'));for(const p of ps)list.append(savedPersonCard(p));people.append(list);
   if(me()&&state.people.length>1)people.append(mapCard());
   if(state.people.length>=3){const c=card();groupIds=new Set([...groupIds].filter(id=>get(id)));c.append(title('세 사람 함께 비교'),note('3명을 선택해 오행과 성향을 한눈에 확인하세요.'));for(const p of state.people){const l=E('label','cwh-row');const chk=E('input');chk.type='checkbox';chk.checked=groupIds.has(p.id);chk.addEventListener('change',()=>{if(chk.checked&&groupIds.size>=3){chk.checked=false;showToast('3명까지 선택할 수 있습니다.','info');return;}if(chk.checked)groupIds.add(p.id);else groupIds.delete(p.id);});l.append(chk,E('span','',p.name+' · '+fmt(p)));c.append(l);}c.append(button('선택한 인물 비교',()=>{const ps=[...groupIds].map(get).filter(Boolean);if(ps.length!==3){showToast('세 사람을 선택해 주세요.','info');return;}groupResult(ps);},true));people.append(c);}
  }
@@ -2135,7 +2145,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const records=E('section','cwh-card');records.id='cwhNotes';records.append(title('나의 기록 보관함'),note('기록 '+state.notes.length+'개 · 이 브라우저에 저장됩니다.'));
   const memo=E('textarea','cwh-field');memo.placeholder='기억하고 싶은 이야기';memo.maxLength=1000;records.append(memo,button('메모 보관하기',()=>{if(!memo.value.trim()){showToast('보관할 내용을 입력해 주세요.','info');memo.focus();return;}if(saveNote('나의 메모',memo.value.trim()))renderRecords();},true));
   for(const n of state.notes){const c=E('div','cwh-person');c.append(E('strong','',n.title),note(n.date),E('p','cwh-note',n.text),button('삭제',()=>{if(confirm('이 기록을 삭제할까요?')&&change(v=>{v.notes=v.notes.filter(q=>q.id!==n.id);}))renderRecords();}));records.append(c);}if(!state.notes.length)records.append(note('아직 저장된 기록이 없습니다. 사주나 궁합 결과에서 마음에 드는 풀이를 보관해 보세요.'));recordsPage.append(records);
-  const next=card();next.append(title('다음 이야기'),button('새 개인 사주 조회',()=>{formSingle();$('singleDetailedSections').classList.add('hidden');},true),button('인연과 궁합 알아보기',()=>go('compat',{top:true})));recordsPage.append(next);
+  const next=card();next.append(title('다음 이야기'),button('새 개인 사주 조회',newSingleLookup,true),button('인연과 궁합 알아보기',newCompatLookup));recordsPage.append(next);
  }
  function mapCard(){const c=card();c.append(title('나의 인연 지도'),note('최근 등록한 인연 최대 6명 · 인물을 누르면 비교합니다.'));const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 340 300');svg.setAttribute('class','cwh-map');const ns=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};const ps=state.people.filter(x=>x.id!==state.self).slice(-6);
   for(const [i,p] of ps.entries()){const t=2*Math.PI*i/ps.length-Math.PI/2,x=170+112*Math.cos(t),y=150+109*Math.sin(t);svg.append(ns('line',{x1:170,y1:150,x2:x,y2:y,stroke:'#8a7957','stroke-opacity':'.65'}));const g=ns('g',{role:'button',tabindex:'0','aria-label':p.name+'와 비교'});g.append(ns('circle',{cx:x,cy:y,r:30,fill:'#263449',stroke:'#c9ac71'}));const t1=ns('text',{x,y:y-2,fill:'#f5f2eb','font-size':11,'text-anchor':'middle'});t1.textContent=p.name.slice(0,5);const t2=ns('text',{x,y:y+12,fill:'#e8c878','font-size':10,'text-anchor':'middle'});t2.textContent=fmt(p);g.append(t1,t2);const click=()=>startPair(state.self,p.id,p.relation);g.addEventListener('click',click);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}});svg.append(g);}
