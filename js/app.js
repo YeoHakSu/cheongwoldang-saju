@@ -1313,6 +1313,15 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function cwResultShareUrl(analysis) {
+      const url = new URL('share/result.html', CHEONGWOLDANG_URL);
+      const pillar = analysis?.dayPillar;
+      if (pillar?.stem?.ko && pillar?.branch?.ko) {
+        url.searchParams.set('pillar', pillar.stem.ko + pillar.branch.ko);
+      }
+      return url.href;
+    }
+
     async function shareWithFriendFromSingle() {
       if (!currentAnalysisData) {
         showToast('먼저 사주 분석을 완료해 주세요.', 'error');
@@ -1320,17 +1329,18 @@
       }
 
       const a = currentAnalysisData;
-      const title = '청월당 만세력 · 내 사주 결과';
+      const title = '청월당 | 내 사주 결과';
+      const resultUrl = cwResultShareUrl(a);
       const summary = `[${a.name}님의 청월당 사주]
 ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · 전통 명리 참고 해석`;
-      const shareText = `[청월당 사주] ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · ${DAY_STEM_PROFILES[a.dayPillar.stem.idx].title}\n내 사주도 청월당에서 확인해 보세요!`;
+      const shareText = `[청월당 사주] ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · ${DAY_STEM_PROFILES[a.dayPillar.stem.idx].title}\n당신의 사주도 청월당에서 무료로 확인해 보세요!`;
 
       if (navigator.share) {
         try {
           await navigator.share({
             title,
             text: shareText,
-            url: CHEONGWOLDANG_URL
+            url: resultUrl
           });
           return;
         } catch (err) {
@@ -1341,11 +1351,11 @@ ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · 전통 명리 참고 �
       try {
         if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(`${shareText}
-${CHEONGWOLDANG_URL}`);
+${resultUrl}`);
         } else {
           const textarea = document.createElement('textarea');
           textarea.value = `${shareText}
-${CHEONGWOLDANG_URL}`;
+${resultUrl}`;
           textarea.setAttribute('readonly', '');
           textarea.style.position = 'fixed';
           textarea.style.left = '-9999px';
@@ -1768,7 +1778,7 @@ ${CHEONGWOLDANG_URL}`;
             title: '청월당 만세력 · 내 사주 카드',
             text: '청월당 사주 결과 카드',
             files: [file],
-            url: CHEONGWOLDANG_URL
+            url: cwResultShareUrl(currentAnalysisData)
           });
           showToast('공유 메뉴가 열렸습니다.', 'info');
           return;
@@ -1780,7 +1790,7 @@ ${CHEONGWOLDANG_URL}`;
       }
 
       downloadSajuCardPng();
-      if(await cwCopyText(CHEONGWOLDANG_URL))showToast('기기 공유 미지원: 이미지 저장 요청 및 사이트 링크 복사 완료.', 'info');
+      if(await cwCopyText(cwResultShareUrl(currentAnalysisData)))showToast('기기 공유 미지원: 이미지 저장 요청 및 사이트 링크 복사 완료.', 'info');
       else showToast('기기 공유 미지원: 이미지 저장을 요청했습니다. 링크 복사는 지원되지 않습니다.', 'info');
     }
 
