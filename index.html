@@ -3,22 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>청월당 만세력 · 정통 사주팔자 & 궁합 분석</title>
-  <meta name="description" content="청월당 만세력에서 생년월일시로 사주팔자와 사주 원국을 확인하고, 오늘의 운세와 사주 궁합을 알아보세요. 전통 명리학 기반 분석 서비스." />
+  <title>청월당 만세력 | 사주팔자·오행·사주 궁합</title>
+  <meta name="description" content="생년월일시로 사주 원국, 오행 분포, 십성, 오늘의 일진과 사주 궁합을 확인하세요. 한국 음력과 윤달을 지원하며 전통 명리학의 참고 해석을 제공합니다." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://cheongwoldang-saju.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:title" content="청월당 만세력 · 사주팔자 & 궁합 분석" />
-  <meta property="og:description" content="생년월일시로 사주 원국과 오늘의 운세, 사주 궁합을 확인해 보세요." />
+  <meta property="og:description" content="사주 원국과 오행 분포, 일진, 두 사람의 사주 비교를 확인하세요. 전통 명리학 참고 해석입니다." />
   <meta property="og:url" content="https://cheongwoldang-saju.vercel.app/" />
   <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"청월당 만세력","url":"https://cheongwoldang-saju.vercel.app/","inLanguage":"ko-KR"}</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="./js/config.js"></script>
   <link rel="stylesheet" href="./css/style.css" />
+<!-- Korean lunar calendar data derived from KoreanLunarCalendar, MIT license.
+Copyright (c) 2018-2020 Jinil Lee <usingsky@gmail.com>
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 </head>
 <body class="min-h-screen flex flex-col relative">
   <!-- 사주명리학 천문 원반 & 금빛 기하학 배경 레이어 -->
@@ -70,7 +89,7 @@
           <span class="font-myeongri font-bold text-base sm:text-lg tracking-wide text-amber-100 group-hover:text-amber-300 transition">
             청월당 만세력
           </span>
-          <span class="hidden md:inline-block ml-2 text-xs text-amber-300/80">정통 명리 · 사주 원국 &amp; 궁합</span>
+          <span class="hidden md:inline-block ml-2 text-xs text-amber-300/80">전통 명리 · 사주 원국 &amp; 궁합</span>
         </div>
       </button>
 
@@ -123,6 +142,8 @@
           <p class="text-xs text-stone-500 mt-1">정확한 생년월일과 태어난 시간을 입력할수록 분석이 세밀해집니다.</p>
         </div>
 
+        <p class="text-xs text-stone-300 leading-relaxed mb-3">한국 음력·윤달 지원 (1930~2040년). 절입 경계일에는 출생 시각에 따라 원국이 달라질 수 있습니다. 전통 명리 참고 해석이며 미래를 확정하지 않습니다.</p>
+        <noscript><p>사주 계산을 이용하려면 자바스크립트를 활성화해 주세요.</p></noscript>
         <form id="singleSajuForm" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -236,7 +257,7 @@
         </div>
 
         <!-- 검색 화면 광고 슬롯 (나중에 애드센스 코드 교체 영역) -->
-        <div id="singleInputAdSlot" class="mt-6 pt-4 border-t border-hanji-200">
+        <div id="singleInputAdSlot" hidden class="mt-6 pt-4 border-t border-hanji-200">
           <div class="rounded-xl border border-dashed border-amber-400/50 bg-white/80 px-4 py-5 text-center">
             <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 mb-1">
               AD SLOT · SEARCH
@@ -267,18 +288,9 @@
               class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-hanji-50 border border-hanji-200/30 text-xs font-bold transition cursor-pointer">
               &larr; 다시 입력하기
             </button>
-            <button type="button" onclick="openShareCardModal()"
-              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-200 hover:to-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
-              내 사주 카드 만들기
-            </button>
-            <button type="button" onclick="shareWithFriendFromSingle()"
-              class="px-3.5 py-2 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-royal-navy border border-amber-200 text-xs font-bold shadow-xs transition cursor-pointer">
-              친구에게 알려주기
-            </button>
-            <button type="button" onclick="copyShareSummary('single')"
-              class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/35 text-xs font-bold transition cursor-pointer">
-              결과 요약 복사
-            </button>
+            
+            
+            
           </div>
           </div>
         </div>
@@ -412,10 +424,10 @@
           <!-- 6. 10대 심층 풀이 -->
           <div id="singleDeepDiveSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow">
             <div class="mb-4 pb-3 border-b border-hanji-200/80">
-              <span class="section-heading-kicker block">10가지 시선으로 읽는 내 이야기</span>
+              <span class="section-heading-kicker block">일간과 십성 참고 해석</span>
               <h3 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
                 <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-                청월당 명리 10대 심층 풀이 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(10大 領域 詳細 解說)</span>
+                전통 명리 상세 풀이 (5개 영역)
               </h3>
             </div>
 
@@ -432,40 +444,25 @@
                 class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
                 3. 연애·인연
               </button>
-              <button type="button" onclick="switchTab('luck')" id="tab-luck"
-                class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-                4. 개운법
-              </button>
+              
               <button type="button" onclick="switchTab('career')" id="tab-career"
                 class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
                 5. 직업·관운
               </button>
-              <button type="button" onclick="switchTab('health')" id="tab-health"
-                class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-                6. 건강·체질
-              </button>
-              <button type="button" onclick="switchTab('family')" id="tab-family"
-                class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-                7. 가정·부모덕
-              </button>
+              
+              
               <button type="button" onclick="switchTab('social')" id="tab-social"
                 class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
                 8. 대인·귀인운
               </button>
-              <button type="button" onclick="switchTab('cycle')" id="tab-cycle"
-                class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-                9. 대운·세운흐름
-              </button>
-              <button type="button" onclick="switchTab('blueprint')" id="tab-blueprint"
-                class="saju-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-                10. 인생총평
-              </button>
+              
+              
             </div>
 
             <div id="sajuTabSwipeStage" class="relative bg-white border border-hanji-300 rounded-2xl p-5 sm:px-16 sm:py-7 min-h-[300px] leading-relaxed text-stone-700 text-sm sm:text-base overflow-hidden">
               <div class="sm:hidden flex items-center justify-between mb-3.5 pb-2.5 border-b border-hanji-200/90 text-xs text-stone-500 select-none">
                 <span id="mobileSlideIndicator" class="font-bold text-royal-navy bg-hanji-100 border border-hanji-300 px-2.5 py-0.5 rounded-full">
-                  1 / 10
+                  1 / 5
                 </span>
                 <span class="inline-flex items-center gap-1.5 font-semibold text-amber-900 bg-amber-50/95 border border-amber-300/90 px-3 py-1 rounded-full">
                   <span>&larr;</span>
@@ -526,7 +523,7 @@
 
           <!-- 흥미 요소: 인생 전환점과 관계 성향 -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <section id="lifeTurningPointSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 sm:p-5 card-shadow">
+            <section id="lifeTurningPointSection" hidden class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 sm:p-5 card-shadow">
               <div class="mb-3">
                 <span class="section-heading-kicker block">LIFE TURNING POINT</span>
                 <h3 class="section-heading-title text-lg mt-0.5">내 인생의 다음 전환점</h3>
@@ -534,7 +531,7 @@
               </div>
               <div id="lifeTurningPointBox"></div>
             </section>
-            <section id="idealPartnerSection" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 sm:p-5 card-shadow">
+            <section id="idealPartnerSection" hidden class="bg-hanji-50 border border-hanji-200 rounded-2xl p-4 sm:p-5 card-shadow">
               <div class="mb-3">
                 <span class="section-heading-kicker block">RELATIONSHIP INSIGHT</span>
                 <h3 class="section-heading-title text-lg mt-0.5">나와 잘 맞는 사람의 특징</h3>
@@ -545,7 +542,7 @@
           </div>
 
           <!-- 광고 슬롯 영역 (개인 사주 결과 하단) -->
-          <div id="singleAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
+          <div id="singleAdSlot" hidden class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
             <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
             <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
               <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
@@ -564,7 +561,7 @@
         <div class="pb-4 mb-5 border-b border-hanji-200 text-center">
           <span class="section-heading-kicker block">COMPATIBILITY ANALYSIS</span>
           <h2 class="section-heading-title text-xl sm:text-2xl mt-0.5">두 사람의 사주 궁합 보기</h2>
-          <p class="text-xs text-stone-500 mt-1">두 분의 생년월일과 성별을 입력하시면 일간·일지 조화와 궁합 점수를 분석해 드립니다.</p>
+          <p class="text-xs text-stone-500 mt-1">두 분의 생년월일과 성별을 입력하시면 일간·일지 관계와 오행 분포를 비교합니다.</p>
         </div>
 
         <form id="compatForm" class="space-y-6">
@@ -747,15 +744,15 @@
         <div id="compatMatchHighlightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
         <!-- 궁합 영역별 세부 지수 & 산출 기준 -->
-        <div id="compatScoreBreakdownCard" class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4"></div>
+        <div id="compatScoreBreakdownCard" hidden class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4"></div>
 
         <!-- 궁합 심층 분석 10탭 -->
         <div class="bg-hanji-50 border border-hanji-200 rounded-2xl p-5 sm:p-7 card-shadow space-y-4">
           <div class="pb-2.5 border-b border-hanji-200/80">
-            <span class="section-heading-kicker block">15가지 시선으로 읽는 두 사람의 인연</span>
+            <span class="section-heading-kicker block">두 사람의 차이를 이해하는 전통 명리 참고 풀이</span>
             <h4 class="section-heading-title text-lg sm:text-xl flex items-center gap-2 mt-0.5">
               <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-royal-navy to-royal-indigo"></span>
-              청월당 궁합 심층 분석 <span class="text-xs sm:text-sm font-semibold text-amber-900/75">(15개 영역 상세 풀이)</span>
+              청월당 궁합 상세 분석 (8개 영역)
             </h4>
           </div>
 
@@ -768,10 +765,7 @@
               class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
               2. 대화·소통
             </button>
-            <button type="button" onclick="switchCompatTab('conflict')" id="compat-tab-conflict"
-              class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-              3. 갈등·화해법
-            </button>
+            
             <button type="button" onclick="switchCompatTab('wealth')" id="compat-tab-wealth"
               class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
               4. 재물·경제관
@@ -784,33 +778,24 @@
               class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
               6. 결혼·가정운
             </button>
-            <button type="button" onclick="switchCompatTab('chemistry')" id="compat-tab-chemistry"
-              class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-              7. 속궁합·결
-            </button>
-            <button type="button" onclick="switchCompatTab('roles')" id="compat-tab-roles"
-              class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-              8. 역할·시너지
-            </button>
-            <button type="button" onclick="switchCompatTab('timing')" id="compat-tab-timing"
-              class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
-              9. 운의 타이밍
-            </button>
+            
+            
+            
             <button type="button" onclick="switchCompatTab('summary')" id="compat-tab-summary"
               class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">
               10. 궁합 총평
             </button>
             <button type="button" onclick="switchCompatTab('relations')" id="compat-tab-relations" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">11. 합·충 관계</button>
             <button type="button" onclick="switchCompatTab('elements')" id="compat-tab-elements" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">12. 오행 보완</button>
-            <button type="button" onclick="switchCompatTab('spouse')" id="compat-tab-spouse" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">13. 배우자궁</button>
-            <button type="button" onclick="switchCompatTab('tenGods')" id="compat-tab-tenGods" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">14. 십성 관계</button>
-            <button type="button" onclick="switchCompatTab('advice')" id="compat-tab-advice" class="compat-tab-btn py-2 sm:py-2.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold bg-white/95 hover:bg-amber-50/90 text-stone-700 hover:text-stone-950 border border-hanji-300 hover:border-amber-400 shadow-xs transition text-center leading-tight cursor-pointer break-keep">15. 관계 조언</button>
+            
+            
+            
           </div>
 
           <div id="compatTabSwipeStage" class="relative bg-white border border-hanji-300 rounded-2xl p-5 sm:px-16 sm:py-7 min-h-[300px] leading-relaxed text-stone-700 text-sm sm:text-base overflow-hidden">
             <div class="sm:hidden flex items-center justify-between mb-3.5 pb-2.5 border-b border-hanji-200/90 text-xs text-stone-500 select-none">
               <span id="compatMobileSlideIndicator" class="font-bold text-royal-navy bg-hanji-100 border border-hanji-300 px-2.5 py-0.5 rounded-full">
-                1 / 10
+                1 / 8
               </span>
               <span class="inline-flex items-center gap-1.5 font-semibold text-amber-900 bg-amber-50/95 border border-amber-300/90 px-3 py-1 rounded-full">
                 <span>&larr;</span>
@@ -833,7 +818,7 @@
         </div>
 
         <!-- 광고 슬롯 영역 (사주 궁합 결과 하단) -->
-        <div id="compatAdSlot" class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
+        <div id="compatAdSlot" hidden class="bg-hanji-50/90 border border-dashed border-hanji-300 rounded-2xl p-4 sm:p-5 text-center card-shadow">
           <span class="block text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-1">ADVERTISEMENT</span>
           <div class="min-h-[84px] rounded-xl bg-white/80 border border-hanji-200 flex flex-col items-center justify-center px-4 py-3 text-xs text-stone-500">
             <span class="font-semibold text-stone-600">애드센스 디스플레이 광고 영역</span>
@@ -846,7 +831,8 @@
 
   <footer class="relative z-10 bg-royal-navy/95 text-hanji-200/75 border-t border-amber-500/20 py-6 px-4 text-center text-xs">
     <p class="font-myeongri text-amber-200 text-sm mb-1">청월당 만세력 (淸月堂 萬歲曆)</p>
-    <p>전통 명리학 원리를 바탕으로 한 참고용 운세·궁합 풀이 서비스입니다.</p>
+    <p>전통 명리학의 참고 해석이며 과학적으로 검증된 미래 예측이 아닙니다.</p>
+    <p class="mt-2">음력 자료: <a class="underline" href="https://github.com/usingsky/korean_lunar_calendar_py" rel="noopener noreferrer">KoreanLunarCalendar</a> (MIT)</p>
   </footer>
 
   <!-- 내 사주 결과 이미지 카드 미리보기·저장·공유 모달 -->
