@@ -379,3 +379,178 @@
 #coreTraitsSummaryBox > p:last-child {
   color: #D6D3D1 !important;
 }
+
+
+/* CW Hanji light theme */
+:root {
+  color-scheme: light;
+  --cw-paper: #F5F1E8;
+  --cw-card: #FFFEFA;
+  --cw-ink: #302A22;
+  --cw-muted: #6E6255;
+  --cw-accent: #886A40;
+  --cw-accent-deep: #75572E;
+  --cw-line: #E5DCCD;
+  --cw-field-line: #B6A58D;
+  --cw-soft: #EEE6D8;
+}
+html body {
+  background: var(--cw-paper) !important;
+  color: var(--cw-ink) !important;
+  background-attachment: scroll !important;
+  font-size: 15px;
+  line-height: 1.65;
+}
+html body .myeongri-backdrop-wheel,
+html body .saju-entry-orbit,
+html body .saju-entry-hero::before,
+html body .saju-entry-hero::after { display: none !important; animation: none !important; }
+html body .celestial-spin-slow, html body .celestial-spin-reverse { animation: none !important; }
+html body header, html body footer {
+  background: var(--cw-card) !important;
+  color: var(--cw-muted) !important;
+  border-color: var(--cw-line) !important;
+  backdrop-filter: none !important;
+}
+html body header { position: relative !important; }
+html body header button > span:first-child {
+  background: var(--cw-accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+html body header [class*="text-amber"], html body footer [class*="text-amber"] { color: var(--cw-accent-deep) !important; }
+html body header button div > span:first-child { color: var(--cw-ink) !important; }
+html body main { max-width: 64rem; }
+html body .card-shadow { box-shadow: 0 1px 3px rgba(70,50,24,.045) !important; }
+html body main .shadow, html body main .shadow-xs, html body main .shadow-sm, html body main .shadow-md, html body main .shadow-lg { box-shadow: none !important; }
+html body #singleInputCard,
+html body #compatInputCard,
+html body #singleDetailedSections > div,
+html body #singleDetailedSections > div > div,
+html body #singleCycleSection,
+html body #compatAPillarCard,
+html body #compatBPillarCard,
+html body #compatModeSection #compatResultSection > div,
+html body main [class~="bg-hanji-50"],
+html body main [class~="bg-hanji-50/90"],
+html body main [class~="bg-white"],
+html body main [class~="bg-white/95"],
+html body main [class~="bg-white/80"] {
+  background: var(--cw-card) !important;
+  border-color: var(--cw-line) !important;
+  color: var(--cw-ink) !important;
+}
+html body main [class~="bg-hanji-100"],
+html body main [class~="bg-hanji-100/70"],
+html body main [class~="bg-hanji-200"],
+html body main [class~="bg-hanji-200/75"] { background: var(--cw-soft) !important; border-color: var(--cw-line) !important; color: var(--cw-ink) !important; }
+html body main [class*="border-hanji-"], html body main [class*="border-amber-"] { border-color: var(--cw-line) !important; }
+html body main [class~="text-stone-800"], html body main [class~="text-stone-900"], html body main [class~="text-stone-950"],
+html body main [class~="text-stone-700"], html body main [class~="text-royal-navy"], html body main [class~="text-slate-700"] { color: var(--cw-ink) !important; }
+html body main [class~="text-stone-600"], html body main [class~="text-stone-500"], html body main [class~="text-stone-400"], html body main [class~="text-stone-300"], html body main [class~="text-slate-200"], html body main [class~="text-slate-100"] { color: var(--cw-muted) !important; }
+html body main [class*="text-amber-"], html body main .section-heading-kicker { color: var(--cw-accent-deep) !important; }
+html body main .section-heading-title, html body main h1, html body main h2, html body main h3, html body main h4 { color: var(--cw-ink); }
+html body main [class*="bg-amber-50"], html body main [class*="bg-amber-100"], html body main [class~="bg-amber-400/20"], html body main [class~="bg-amber-500/20"] {
+  background: var(--cw-soft) !important; color: var(--cw-accent-deep) !important; border-color: var(--cw-line) !important;
+}
+html body main .bg-rose-50 { background: #F9E7E5 !important; color: #8C353B !important; border-color: #E8C7C7 !important; }
+html body main .text-rose-800, html body main .text-rose-900 { color: #8C353B !important; }
+html body main .text-emerald-800, html body main .text-emerald-300 { color: #28624C !important; }
+html body main [class*="from-royal-navy"], html body main [class*="from-[#17243A]"], html body main [class*="from-white"] { background: var(--cw-card) !important; border-color: var(--cw-line) !important; color: var(--cw-ink) !important; }
+html body main [class*="from-royal-navy"].w-1\.5 { background: var(--cw-accent) !important; }
+html body main #resultHeadline, html body main #compatHeadline { color: var(--cw-ink) !important; }
+html body main #resultSubline, html body main #compatSubline { color: var(--cw-muted) !important; }
+html body main button[class~="bg-white/10"], html body main button[class~="bg-amber-500/20"] {
+  background: var(--cw-paper) !important; color: var(--cw-accent-deep) !important; border: 1px solid var(--cw-field-line) !important;
+}
+html body main [class~="bg-royal-navy"] { background: var(--cw-accent) !important; color: #fff !important; border-color: var(--cw-accent) !important; }
+html body main [class~="bg-royal-navy"] [class*="text-"] { color: #fff !important; }
+html body main [class~="bg-amber-600"], html body main [class~="bg-amber-500"], html body main button.saju-submit-button,
+html body main button[type="submit"], html body main button.cw-gold, html body main .cw-active {
+  background: var(--cw-accent) !important; color: #fff !important; border-color: var(--cw-accent) !important; box-shadow: none !important;
+}
+html body main button[type="submit"]:hover, html body main button.saju-submit-button:hover { background: var(--cw-accent-deep) !important; transform: none !important; filter: none !important; }
+html body main .saju-entry-hero {
+  min-height: auto; background: var(--cw-paper) !important; border: 1px solid var(--cw-line) !important; box-shadow: none !important;
+}
+html body main .saju-entry-hero h1 { color: var(--cw-ink) !important; }
+html body main .saju-entry-hero p { color: var(--cw-muted) !important; }
+html body main .saju-entry-hero [class~="bg-white/10"] { background: var(--cw-card) !important; border-color: var(--cw-line) !important; color: var(--cw-accent-deep) !important; }
+html body main .saju-entry-hero [class~="bg-amber-300"] { background: var(--cw-accent) !important; }
+html body main input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+html body main select, html body main textarea,
+html body .cwh-dialog .cwh-field {
+  color: var(--cw-ink) !important; background: var(--cw-card) !important; border-color: var(--cw-field-line) !important;
+  color-scheme: light; font-size: 16px;
+}
+html body main input::placeholder, html body main textarea::placeholder, html body .cwh-dialog input::placeholder { color: #75695A !important; opacity: 1; }
+html body main label:has(input[id$="Leap"]) { color: var(--cw-accent-deep) !important; }
+html body input[type="radio"], html body input[type="checkbox"] { accent-color: var(--cw-accent); }
+html body main input:focus-visible, html body main select:focus-visible, html body main textarea:focus-visible,
+html body .cwh-dialog :is(input, select, textarea):focus-visible, html body button:focus-visible { outline: 2px solid var(--cw-accent) !important; outline-offset: 2px; box-shadow: none !important; }
+html body main .pillar-cell-wood { background: #E2EFE5 !important; color: #25563A !important; border-color: #B4CEBC !important; }
+html body main .pillar-cell-fire { background: #F6E1E0 !important; color: #913E3E !important; border-color: #E3B9B6 !important; }
+html body main .pillar-cell-earth { background: #F3E8C9 !important; color: #73551F !important; border-color: #DCC68F !important; }
+html body main .pillar-cell-metal { background: #ECEAE5 !important; color: #46433F !important; border-color: #CCC8BF !important; }
+html body main .pillar-cell-water { background: #E1EAF3 !important; color: #315775 !important; border-color: #B6CBDE !important; }
+html body main .pillar-column-heading, html body main .pillar-stage-badge { background: var(--cw-paper) !important; color: var(--cw-ink) !important; border: 1px solid var(--cw-line) !important; }
+html body main .pillar-column-heading.pillar-day-heading { background: #E9DAC1 !important; color: var(--cw-accent-deep) !important; border: 1px solid #B8A07B !important; box-shadow: none !important; }
+html body main .pillar-day-heading span, html body main .pillar-stage-highlight { color: var(--cw-accent-deep) !important; text-decoration-color: var(--cw-accent); }
+html body main .deep-dive-pill { background: var(--cw-soft) !important; color: var(--cw-accent-deep) !important; border-color: var(--cw-line) !important; }
+html body main .deep-dive-p { color: var(--cw-ink) !important; line-height: 1.8; }
+/* The previous versions inject component CSS during initialization.
+   These selectors intentionally have higher specificity than those rules. */
+html body main .cw-block, html body main .cw-panel, html body main .cw-bars,
+html body main #yongsinRationaleCard, html body main #singleElementSection .bg-white, html body main #singleStrengthYongsinSection .bg-white {
+  background: var(--cw-card) !important; color: var(--cw-ink) !important; border-color: var(--cw-line) !important;
+}
+html body main .cw-block { padding: 14px 16px; border-radius: 12px; }
+html body main .cw-block strong, html body main .cw-panel summary, html body main .cw-panel label { color: var(--cw-accent-deep) !important; }
+html body main .cw-block p { color: var(--cw-ink) !important; line-height: 1.8; font-size: 15px; }
+html body main .cw-note, html body main #coreTraitsSummaryBox > p:last-child { color: var(--cw-muted) !important; }
+html body main .cw-help { background: var(--cw-soft) !important; color: var(--cw-accent-deep) !important; border-color: var(--cw-field-line) !important; }
+html body .cw-pop { background: var(--cw-card) !important; color: var(--cw-ink) !important; border-color: var(--cw-field-line) !important; box-shadow: 0 5px 20px #302a221a !important; }
+html body main .cw-track { background: #E5DCCD !important; }
+html body main .cw-track i[style*="#34d399"] { background: #4C936A !important; }
+html body main .cw-track i[style*="#fb7185"] { background: #C46C6B !important; }
+html body main .cw-track i[style*="#fbbf24"] { background: #B68C3C !important; }
+html body main .cw-track i[style*="#cbd5e1"] { background: #8B8780 !important; }
+html body main .cw-track i[style*="#60a5fa"] { background: #6086AE !important; }
+html body main .saju-tab-btn:not(.cw-active), html body main .compat-tab-btn:not(.cw-active) { background: var(--cw-card) !important; color: var(--cw-muted) !important; border-color: var(--cw-line) !important; box-shadow: none !important; }
+html body main .saju-tab-btn.cw-active, html body main .compat-tab-btn.cw-active { background: var(--cw-accent) !important; color: #fff !important; border-color: var(--cw-accent) !important; }
+html body .cwh-page, html body .cwh-card, html body .cwh-person, html body .cwh-dialog { color: var(--cw-ink) !important; }
+html body .cwh-card, html body .cwh-dialog { background: var(--cw-card) !important; border-color: var(--cw-line) !important; }
+html body .cwh-card { padding: 20px; margin: 14px 0; box-shadow: none !important; }
+html body .cwh-person { background: var(--cw-paper) !important; border-color: var(--cw-line) !important; }
+html body .cwh-title, html body .cwh-card h3, html body .cwh-person strong { color: var(--cw-ink) !important; }
+html body .cwh-hero { color: var(--cw-accent-deep) !important; }
+html body .cwh-note { color: var(--cw-muted) !important; font-size: 13px; line-height: 1.75; }
+html body .cwh-primary { background: var(--cw-accent) !important; color: #fff !important; border-color: var(--cw-accent) !important; }
+html body .cwh-primary:hover { background: var(--cw-accent-deep) !important; }
+html body .cwh-secondary { background: var(--cw-card) !important; color: var(--cw-accent-deep) !important; border-color: var(--cw-field-line) !important; }
+html body .cwh-secondary:hover { background: var(--cw-soft) !important; }
+html body .cwh-label, html body .cwh-settings summary { color: var(--cw-accent-deep) !important; }
+html body .cwh-chip { color: var(--cw-accent-deep) !important; background: var(--cw-soft) !important; border-color: transparent !important; }
+html body .cwh-divider { border-color: var(--cw-line) !important; }
+html body .cwh-meter { background: var(--cw-soft) !important; }
+html body .cwh-meter i[style*="rgb(232, 200, 120)"] { background: #886A40 !important; }
+html body .cwh-dialog::backdrop { background: #302a2255 !important; }
+html body .cwh-map circle { fill: var(--cw-card) !important; stroke: #B49A72 !important; }
+html body .cwh-map circle[r="36"] { fill: var(--cw-soft) !important; stroke: var(--cw-accent) !important; }
+html body .cwh-map text { fill: var(--cw-ink) !important; }
+html body .cwh-map text[font-size="10"] { fill: var(--cw-muted) !important; }
+html body .cwh-nav { background: var(--cw-card) !important; border-color: var(--cw-line) !important; box-shadow: 0 -2px 8px #302a2208 !important; }
+html body .cwh-nav button { color: var(--cw-muted) !important; }
+html body .cwh-nav button[aria-current="page"] { color: var(--cw-accent-deep) !important; background: var(--cw-soft) !important; font-weight: 700; }
+html body #sajuCardModal { color: var(--cw-ink); }
+html body #sajuCardModal > div { background: var(--cw-card) !important; color: var(--cw-ink) !important; border-color: var(--cw-line) !important; }
+html body #sajuCardModal [class*="text-amber-"], html body #sajuCardModal .text-stone-200, html body #sajuCardModal .text-stone-400 { color: var(--cw-muted) !important; }
+html body #sajuCardModal #sajuCardModalTitle { color: var(--cw-ink) !important; }
+html body #sajuCardModal #sajuCardRenderingNotice { color: #E7E5E4 !important; }
+html body #sajuCardModal button { background: var(--cw-paper) !important; color: var(--cw-accent-deep) !important; border-color: var(--cw-field-line) !important; }
+html body #sajuCardModal button[onclick="shareSajuCard()"] { background: var(--cw-accent) !important; color: #fff !important; border-color: var(--cw-accent) !important; }
+html body #sajuCardModal [class*="border-amber-"] { border-color: var(--cw-line) !important; }
+@media (max-width: 640px) {
+  html body .cwh-card { padding: 16px; }
+  html body .saju-entry-hero { padding: 16px; }
+}
