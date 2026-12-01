@@ -556,16 +556,16 @@ html body #sajuCardModal [class*="border-amber-"] { border-color: var(--cw-line)
 }
 
 /* Result cards: saturated mineral colors and a shallow raised surface. */
-html body.cw-bronze main .pillar-cell-wood,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-wood{background:linear-gradient(150deg,#278363,#21755A)!important;color:#FFFFFF!important;border:1px solid #195F49!important;box-shadow:0 3px 0 #195F49,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-wood span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-fire,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-fire{background:linear-gradient(150deg,#C34552,#A42D40)!important;color:#FFFFFF!important;border:1px solid #8C2638!important;box-shadow:0 3px 0 #8C2638,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-fire span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-earth,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-earth{background:linear-gradient(150deg,#F3D378,#E8B94D)!important;color:#30210B!important;border:1px solid #B88B32!important;box-shadow:0 3px 0 #B88B32,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-earth span{color:#30210B!important;opacity:1!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-metal,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-metal{background:linear-gradient(150deg,#F8FAFC,#D5E1ED)!important;color:#243247!important;border:1px solid #A0B2C5!important;box-shadow:0 3px 0 #A0B2C5,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-metal span{color:#243247!important;opacity:1!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-water,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-water{background:linear-gradient(150deg,#3679B5,#245A94)!important;color:#FFFFFF!important;border:1px solid #204A7D!important;box-shadow:0 3px 0 #204A7D,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
-html body.cw-bronze main .pillar-cell-water span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-wood,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-wood{background:linear-gradient(150deg,#49DE78,#28C75C)!important;color:#082D16!important;border:1px solid #209F48!important;box-shadow:0 3px 0 #209F48,0 5px 9px #18283e20,inset 0 1px 0 #ffffff85!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-wood span{color:#082D16!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-fire,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-fire{background:linear-gradient(150deg,#FF3B35,#F51D20)!important;color:#220505!important;border:1px solid #D31C1D!important;box-shadow:0 3px 0 #D31C1D,0 5px 9px #18283e20,inset 0 1px 0 #ffffff85!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-fire span{color:#220505!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-earth,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-earth{background:linear-gradient(150deg,#FFE66E,#FFD02D)!important;color:#392500!important;border:1px solid #D5A71D!important;box-shadow:0 3px 0 #D5A71D,0 5px 9px #18283e20,inset 0 1px 0 #ffffff85!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-earth span{color:#392500!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-metal,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-metal{background:linear-gradient(150deg,#FFFFFF,#E4EAF1)!important;color:#253446!important;border:1px solid #B7C3D0!important;box-shadow:0 3px 0 #B7C3D0,0 5px 9px #18283e20,inset 0 1px 0 #ffffff85!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-metal span{color:#253446!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-water,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-water{background:linear-gradient(150deg,#65C2FF,#3297F5)!important;color:#071D36!important;border:1px solid #247AC8!important;box-shadow:0 3px 0 #247AC8,0 5px 9px #18283e20,inset 0 1px 0 #ffffff85!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-water span{color:#071D36!important;opacity:1!important;text-shadow:none!important}
 html body.cw-bronze main .cw-block[data-cw-tone="indigo"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="indigo"]{--cw-tile-a:#E2E7FC;--cw-tile-b:#BAC8EF;--cw-tile-edge:#879ACD;--cw-tile-title:#243765;--cw-tile-ink:#1F2C4A}
 html body.cw-bronze main .cw-block[data-cw-tone="jade"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="jade"]{--cw-tile-a:#DDF3E6;--cw-tile-b:#AFDCC7;--cw-tile-edge:#73B49A;--cw-tile-title:#195642;--cw-tile-ink:#18392F}
 html body.cw-bronze main .cw-block[data-cw-tone="amber"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="amber"]{--cw-tile-a:#FAE9C7;--cw-tile-b:#EBC78B;--cw-tile-edge:#C79B57;--cw-tile-title:#75471D;--cw-tile-ink:#46321F}
@@ -615,3 +615,13 @@ html body.cw-bronze main :is(#singleResultSection,#singleDetailedSections,#compa
 html body.cw-bronze main #compatResultSection .cwh-compare-tile{background:linear-gradient(145deg,#fcfaf5,#f0ece5);border-color:#d8cdbc;box-shadow:0 2px 4px #2933400d}
 html body.cw-bronze .cwh-topnav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 0 8px}
 html body.cw-bronze main :is(section,div,details)[id]{scroll-margin-top:125px}
+
+html body.cw-bronze main .cw-track i[style*="#34d399"]{background:linear-gradient(150deg,#49DE78,#28C75C)!important}
+
+html body.cw-bronze main .cw-track i[style*="#fb7185"]{background:linear-gradient(150deg,#FF3B35,#F51D20)!important}
+
+html body.cw-bronze main .cw-track i[style*="#fbbf24"]{background:linear-gradient(150deg,#FFE66E,#FFD02D)!important}
+
+html body.cw-bronze main .cw-track i[style*="#cbd5e1"]{background:linear-gradient(150deg,#FFFFFF,#E4EAF1)!important}
+
+html body.cw-bronze main .cw-track i[style*="#60a5fa"]{background:linear-gradient(150deg,#65C2FF,#3297F5)!important}
