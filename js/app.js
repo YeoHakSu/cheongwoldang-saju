@@ -1834,7 +1834,7 @@ ${resultUrl}`;
         // 궁합 A 기본값: 1991년 10월 8일 묘시(3)
         populateYearMonthDay('compatAYear', 'compatAMonth', 'compatADay', 1991, 10, 8);
 
-        // 궁합 B 기본값: 1991년 10월 15일 진시(4)
+        // 궁합 B 기본값: 1991년 10월 15일 묘시(3)
         populateYearMonthDay('compatBYear', 'compatBMonth', 'compatBDay', 1991, 10, 15);
 
         const singleForm = document.getElementById('singleSajuForm');
@@ -1888,7 +1888,7 @@ ${resultUrl}`;
               year: resB.year,
               month: resB.month,
               day: resB.day,
-              birthHour: Number(document.getElementById('compatBBirthHour')?.value ?? 4)
+              birthHour: Number(document.getElementById('compatBBirthHour')?.value ?? 3)
             });
 
             const compat = analyzeCompatibility(analysisA, analysisB);
@@ -1961,7 +1961,7 @@ for(const id of ['singlePillarSection','singleCoreTraitsSection','singleKeyAreas
 function fold(id,label){const n=$(id);if(n){const d=el('details');d.className='cw-panel';d.append(el('summary',label));n.before(d);d.append(n);}}fold('singleDeepDiveSection','전문 상세 풀이 더 보기');fold('singleShinsalSection','신살·귀인 더 보기');fold('singleCycleSection','대운·세운 더 보기');fold('sangsaengSanggeukBox','상생·상극 더 보기');
 for(const id of ['lifeTurningPointSection','idealPartnerSection','singleAdSlot','compatAdSlot'])if($(id))$(id).hidden=true;
 const panel=el('section');panel.className='cw-panel';panel.append(el('h3','나와 친구는 어떻게 다를까?'),el('p','일주·오행과 성향을 나란히 비교해 보세요.'));const open=el('button','친구와 사주 비교하기');open.id='cwFriendOpen';open.type='button';open.className='cw-gold';open.setAttribute('aria-expanded','false');panel.append(open);
-const inner=el('div');inner.id='cwFriendPanel';inner.hidden=true;const form=el('form');form.id='cwFriendForm';form.innerHTML='<label for="friendName">이름 또는 별명 (선택)</label><input id="friendName" maxlength="40" placeholder="친구"><label for="friendGender">성별</label><select id="friendGender"><option value="male">남성</option><option value="female">여성</option></select><label>달력 기준</label><label><input type="radio" name="friendCalendarType" value="solar" checked> 양력</label><label><input type="radio" name="friendCalendarType" value="lunar"> 음력</label><label>생년월일</label><div class="cw-date"><select id="friendYear" aria-label="연도"></select><select id="friendMonth" aria-label="월"></select><select id="friendDay" aria-label="일"></select></div><label for="friendBirthHour">태어난 시진</label><select id="friendBirthHour"><option value="-1">시간 모름</option>'+HOUR_LABELS.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select><button class="cw-gold" type="submit">비교 결과 보기</button>';inner.append(form);const out=el('div');out.id='cwFriendOutput';out.setAttribute('aria-live','polite');inner.append(out);panel.append(inner);details.append(panel);
+const inner=el('div');inner.id='cwFriendPanel';inner.hidden=true;const form=el('form');form.id='cwFriendForm';form.innerHTML='<label for="friendName">이름 또는 별명 (선택)</label><input id="friendName" maxlength="40" placeholder="친구"><label for="friendGender">성별</label><select id="friendGender"><option value="male">남성</option><option value="female">여성</option></select><label>달력 기준</label><label><input type="radio" name="friendCalendarType" value="solar" checked> 양력</label><label><input type="radio" name="friendCalendarType" value="lunar"> 음력</label><label>생년월일</label><div class="cw-date"><select id="friendYear" aria-label="연도"></select><select id="friendMonth" aria-label="월"></select><select id="friendDay" aria-label="일"></select></div><label for="friendBirthHour">태어난 시진</label><select id="friendBirthHour"><option value="-1">시간 모름</option>'+HOUR_LABELS.map((v,i)=>'<option value="'+i+'"'+(i===3?' selected':'')+'>'+v+'</option>').join('')+'</select><button class="cw-gold" type="submit">비교 결과 보기</button>';inner.append(form);const out=el('div');out.id='cwFriendOutput';out.setAttribute('aria-live','polite');inner.append(out);panel.append(inner);details.append(panel);
 populateYearMonthDay('friendYear','friendMonth','friendDay',1991,1,1);leap('friend');for(const id of ['friendYear','friendMonth'])$(id).addEventListener('change',()=>cwUpdateDate('friend'));form.querySelectorAll('[name=friendCalendarType]').forEach(n=>n.addEventListener('change',()=>cwUpdateDate('friend')));
 open.addEventListener('click',()=>{inner.hidden=!inner.hidden;open.setAttribute('aria-expanded',String(!inner.hidden));open.textContent=inner.hidden?'친구와 사주 비교하기':'비교 입력창 닫기';if(!inner.hidden)$('friendName').focus();});
 form.addEventListener('submit',e=>{e.preventDefault();const d=getResolvedSolarDateFromSelects('friendYear','friendMonth','friendDay','friendCalendarType');if(!d||!currentAnalysisData)return;const a=currentAnalysisData,b=analyzeSajuInput({...d,name:$('friendName').value||'친구',gender:$('friendGender').value,birthHour:Number($('friendBirthHour').value)}),ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx],pair=(t,x,y)=>'<div class="cw-block"><strong>'+t+'</strong><div class="cw-pair"><p>'+x+'</p><p>'+y+'</p></div></div>';out.innerHTML=pair('일주',cwEscape(a.name)+' · '+a.dayPillar.stem.ko+a.dayPillar.branch.ko,cwEscape(b.name)+' · '+b.dayPillar.stem.ko+b.dayPillar.branch.ko)+cwBars(a,b)+pair('성향',ap.title,bp.title)+pair('강점',ap.focus,bp.focus)+pair('재물 성향',ap.wealthStyle,bp.wealthStyle)+pair('관계 성향',ap.loveStyle,bp.loveStyle)+'<p class="cw-note">오행은 입력된 글자 수 기준이며 시주 미입력 시 6글자 기준입니다. 성향은 참고 해석입니다.'+((a.termUncertain||b.termUncertain)?' 절입 경계일은 원국이 달라질 수 있습니다.':'')+'</p>';out.scrollIntoView({behavior:'smooth',block:'nearest'});});
@@ -2068,7 +2068,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  function unlockNavigation(){unlocked=true;syncNavigation();}
  syncNavigation();
  const oldMode=switchMode;
- for(const id of ['singleBirthHour','compatABirthHour','compatBBirthHour']){const n=$(id);if(n)n.value='-1';}
+ for(const id of ['singleBirthHour','compatABirthHour','compatBBirthHour']){const n=$(id);if(n)n.value='3';}
  for(const id of ['singleName','compatAName','compatBName']){const n=$(id);if(n)n.maxLength=40;}
  function go(k,{top=false}={}){
   if(!['home','single','compat','people','records'].includes(k))return;if(!unlocked&&k!=='single')k='single';
@@ -2085,7 +2085,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  function resetLookupDate(prefix,day){
   const solar=document.querySelector('input[name="'+prefix+'CalendarType"][value="solar"]');if(solar)solar.checked=true;
   const leap=$(prefix+'Leap');if(leap)leap.checked=false;
-  $(prefix+'Name').value='';$(prefix+'Year').value='1991';$(prefix+'Month').value='10';cwUpdateDate(prefix,day);$(prefix+'BirthHour').value='-1';
+  $(prefix+'Name').value='';$(prefix+'Year').value='1991';$(prefix+'Month').value='10';cwUpdateDate(prefix,day);$(prefix+'BirthHour').value='3';
  }
  function newSingleLookup(){
   currentAnalysisData=null;activeProfile=null;generatedCardDataUrl='';
@@ -2126,7 +2126,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   const settings=E('details','cwh-card cwh-settings');settings.id='cwhSettings';settings.append(E('summary','','설정 · 개인정보 및 백업'),note('사주와 기록은 이 브라우저에만 저장합니다. 다른 기기와 자동 동기화되지 않으며 브라우저 데이터를 지우면 사라질 수 있습니다. 백업 파일에는 생년월일이 포함됩니다.'));
   settings.append(button('백업 파일 저장',()=>{const a=E('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}));a.href=url;a.download='cheongwoldang-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
   const file=E('input','cwh-field');file.type='file';file.accept='.json,application/json';file.addEventListener('change',async()=>{try{const f=file.files[0];if(!f||f.size>500000)throw Error();const x=JSON.parse(await f.text());if(x.version!==1||!Array.isArray(x.people))throw Error();const n=cwCleanState(x);if(x.people.length!==n.people.length||!Array.isArray(x.notes)||!Array.isArray(x.recent)||x.notes.length!==n.notes.length||x.recent.length!==n.recent.length||(x.self!=null&&n.self!==x.self))throw Error();if(confirm('현재 저장된 인연과 기록을 백업 파일의 내용으로 교체할까요?')){if(persist(n)){currentAnalysisData=null;currentCompatData=null;activeProfile=null;currentPair=null;groupIds.clear();selectedA='';selectedB='';backToSingleForm();backToCompatForm();document.querySelector('dialog[data-cw-restore]')?.close();unlockNavigation();go('home',{top:true});showToast('백업을 복원했습니다.','info');}}}catch{showToast('올바른 청월당 백업 파일을 선택해 주세요.','error');}finally{file.value='';}});
-  settings.append(field('백업 복원',file),button('저장 정보 전체 삭제',()=>{if(confirm('이 브라우저의 모든 청월당 저장 정보를 삭제할까요?')){try{localStorage.removeItem(CW_HOME_KEY);state=cwCleanState(null);currentAnalysisData=null;currentCompatData=null;currentPair=null;activeProfile=null;groupIds.clear();selectedA='';selectedB='';generatedCardDataUrl='';$('singleName').value='';$('compatAName').value='';$('compatBName').value='';for(const id of ['singleBirthHour','compatABirthHour','compatBBirthHour'])$(id).value='-1';backToSingleForm();backToCompatForm();unlocked=false;syncNavigation();document.querySelector('input[name="singleCalendarType"][value="solar"]').checked=true;sy.value='1991';sm.value='10';cwUpdateDate('single',8);sd.value='8';$('singleBirthHour').value='3';setSingleGender('male');go('single',{top:true});}catch{showToast('삭제에 실패했습니다.','error');}}}));home.append(settings);
+  settings.append(field('백업 복원',file),button('저장 정보 전체 삭제',()=>{if(confirm('이 브라우저의 모든 청월당 저장 정보를 삭제할까요?')){try{localStorage.removeItem(CW_HOME_KEY);state=cwCleanState(null);currentAnalysisData=null;currentCompatData=null;currentPair=null;activeProfile=null;groupIds.clear();selectedA='';selectedB='';generatedCardDataUrl='';$('singleName').value='';$('compatAName').value='';$('compatBName').value='';for(const id of ['singleBirthHour','compatABirthHour','compatBBirthHour'])$(id).value='3';backToSingleForm();backToCompatForm();unlocked=false;syncNavigation();document.querySelector('input[name="singleCalendarType"][value="solar"]').checked=true;sy.value='1991';sm.value='10';cwUpdateDate('single',8);sd.value='8';$('singleBirthHour').value='3';setSingleGender('male');go('single',{top:true});}catch{showToast('삭제에 실패했습니다.','error');}}}));home.append(settings);
  }
  function renderPeople(){
   people.replaceChildren();people.append(title('저장한 인물'),note('저장한 나와 주변 사람의 사주를 다시 볼 수 있습니다.'));
@@ -2188,7 +2188,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   function dates(pref){const y=+year.value,m=+month.value,ms=cal.value==='lunar'?cwLunarMonths(y):[];leapLabel.hidden=!ms.some(x=>x.m===m&&x.leap);if(leapLabel.hidden)leap.checked=false;const max=cal.value==='lunar'?(ms.find(x=>x.m===m&&x.leap===leap.checked)?.days||29):getDaysInMonth(y,m);const prev=Number(pref||day.value||1);day.replaceChildren();for(let i=1;i<=max;i++){const o=E('option','',i+'일');o.value=i;day.append(o);}day.value=String(Math.min(max,prev));}
   const dateRow=E('div','cwh-date');dateRow.append(year,month,day);year.setAttribute('aria-label','출생 연도');month.setAttribute('aria-label','출생 월');day.setAttribute('aria-label','출생 일');
   [year,month,cal,leap].forEach(n=>n.addEventListener('change',()=>dates()));dates(p?.day);
-  const hour=select([['-1','시간 모름'],...HOUR_LABELS.map((v,i)=>[String(i),v])],String(p?.birthHour??-1));
+  const hour=select([['-1','시간 모름'],...HOUR_LABELS.map((v,i)=>[String(i),v])],String(p?.birthHour??3));
   const asSelf=p?.id===state.self&&!!state.self;
   form.append(field('이름 또는 별명',name),field('성별',gender),field('관계',rel),field('달력 기준',cal),dateRow,leapLabel,field('출생시간',hour),note('사주 정보는 이 기기의 브라우저에 보관합니다.'));
   const save=E('button','cwh-primary',imported?'내 인연에 저장하기':'저장하기');save.type='submit';form.append(save);
