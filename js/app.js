@@ -1969,3 +1969,219 @@ const share=el('section');share.className='cw-panel';share.append(el('h3','내 �
 }
 const note=el('p','전통 명리학의 참고 해석이며 과학적으로 검증된 성격·미래 예측이 아닙니다. 음력은 한국 음력 자료(1930–2040년), 연·월주는 한국 표준시와 태양 황경 근사 절기 기준입니다. 시진 대표 시각으로 계산하므로 절입 경계일·자시·출생지 보정에 따라 달라질 수 있습니다.');note.className='cw-note';$('singleResultSection')?.prepend(note);const c=el('p','관계의 성패나 성공 확률을 예측하지 않습니다.');c.id='cwCompatWarning';c.className='cw-note';$('compatResultSection')?.prepend(c);
 });
+
+/* CW personal home v1 */
+const CW_HOME_KEY='cw.personal.v1';
+const CW_RELATIONS=['연인·배우자','친구','가족','직장','기타'];
+const CW_TAGS=[['개척','추진','기획'],['유연','적응','조율'],['표현','활력','아이디어'],['집중','통찰','섬세'],['신뢰','안정','책임'],['실속','현실감각','운영'],['결단','원칙','돌파'],['분석','분별','정교함'],['통찰','포용','기획'],['직관','기록','꾸준함']];
+function cwProfile(raw){
+ if(!raw||typeof raw!=='object')return null;
+ const {year:y,month:m,day:d,birthHour:h}=raw;
+ if(![y,m,d,h].every(Number.isInteger)||y<1930||y>2041||m<1||m>12||d<1||d>getDaysInMonth(y,m)||h< -1||h>11||!['male','female'].includes(raw.gender))return null;
+ if(y===2041&&(m!==1||d>31))return null;
+ const name=String(raw.name||'인연').trim().replace(/[<>&"']/g,'').slice(0,40)||'인연';
+ return {name,gender:raw.gender,year:y,month:m,day:d,birthHour:h};
+}
+function cwNewId(){return typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);}
+function cwCleanState(v){
+ const empty={self:null,people:[],recent:[],notes:[]};if(!v||typeof v!=='object')return empty;
+ const ids=new Set();
+ for(const p of Array.isArray(v.people)?v.people.slice(0,150):[]){
+  const q=cwProfile(p);if(!q||typeof p.id!=='string'||! /^[A-Za-z0-9_-]{1,80}$/.test(p.id)||ids.has(p.id))continue;
+  ids.add(p.id);empty.people.push({...q,id:p.id,relation:CW_RELATIONS.includes(p.relation)?p.relation:'기타',favorite:!!p.favorite});
+ }
+ empty.self=ids.has(v.self)?v.self:null;
+ for(const r of Array.isArray(v.recent)?v.recent.slice(0,30):[])if(r&&ids.has(r.a)&&ids.has(r.b)&&r.a!==r.b)empty.recent.push({a:r.a,b:r.b,relation:CW_RELATIONS.includes(r.relation)?r.relation:'기타'});
+ for(const n of Array.isArray(v.notes)?v.notes.slice(0,100):[])if(n&&typeof n.text==='string'&&typeof n.title==='string')empty.notes.push({id:cwNewId(),title:n.title.slice(0,100),text:n.text.slice(0,2000),date:typeof n.date==='string'?n.date.slice(0,10):''});
+ return empty;
+}
+function cwLinkFor(p){const q=cwProfile(p);if(!q)throw Error('invalid profile');return CHEONGWOLDANG_URL+'#connect='+encodeURIComponent(JSON.stringify({v:1,...q,name:'친구'}));}
+function cwReadLink(hash){try{if(!hash.startsWith('#connect=')||hash.length>2000)return null;const v=JSON.parse(decodeURIComponent(hash.slice(9)));return v.v===1?cwProfile(v):null;}catch{return null;}}
+function cwRelInsight(a,b,relation){
+ const x=ELEMENT_ORDER.indexOf(a.dayPillar.stem.element),y=ELEMENT_ORDER.indexOf(b.dayPillar.stem.element),an=ELEMENT_META[ELEMENT_ORDER[x]].name,bn=ELEMENT_META[ELEMENT_ORDER[y]].name;
+ const ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx];
+ const mode=x===y?'same':(x+1)%5===y?'ab':(y+1)%5===x?'ba':'control';
+ const head=mode==='same'?'비슷한 기운을 나누는 인연':mode==='control'?'서로 다른 기준을 살펴보는 인연':'서로의 기운을 이어 주는 인연';
+ const explain=mode==='same'?'두 일간이 모두 '+an+'에 해당합니다. 전통 명리에서는 비슷한 기운으로 읽지만 실제 성격이 같다는 뜻은 아닙니다.':mode==='control'?an+'과 '+bn+'은 전통 오행의 상극 관계입니다. 차이를 조율하는 상징으로 참고할 수 있으며 나쁜 관계라는 뜻은 아닙니다.':(mode==='ab'?an+'에서 '+bn:bn+'에서 '+an)+'으로 이어지는 상생 관계입니다. 전통적으로 서로 돕는 흐름을 상징하며 실제 관계의 성공을 보장하지 않습니다.';
+ const advice={'연인·배우자':'각자가 편안하게 느끼는 애정 표현, 혼자만의 시간, 생활비 기준을 이야기해 보세요.','친구':'함께 즐기는 활동과 서로 존중할 개인 시간을 정해 보세요. 조언이 필요한지 공감이 필요한지 먼저 물어보세요.','가족':'각자의 생활 방식과 부탁의 범위를 확인하고, 기대하는 역할을 당연하게 여기지 마세요.','직장':'업무의 책임 범위, 마감 시점, 의사결정 방식부터 합의하고 피드백은 행동 중심으로 나누세요.','기타':'서로의 기대와 경계를 확인하고, 중요한 결정은 직접 대화해 정하세요.'}[relation]||'서로의 기대와 경계를 직접 확인하세요.';
+ const gods=[getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx),getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx)];
+ const distinct=ELEMENT_ORDER.filter(k=>a.elementCounts[k]===0&&b.elementCounts[k]>0).map(k=>ELEMENT_META[k].name);
+ const reverse=ELEMENT_ORDER.filter(k=>b.elementCounts[k]===0&&a.elementCounts[k]>0).map(k=>ELEMENT_META[k].name);
+ return {head,explain,advice,ap,bp,gods,distinct,reverse,mode};
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id);
+ const E=(tag,cls='',txt='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
+ const button=(txt,fn,primary=false)=>{const b=E('button',primary?'cwh-primary':'cwh-secondary',txt);b.type='button';b.addEventListener('click',fn);return b;};
+ const title=(txt)=>E('h2','cwh-title',txt),note=(txt)=>E('p','cwh-note',txt);
+ const card=()=>E('section','cwh-card'),row=()=>E('div','cwh-row');
+ const select=(opts,val)=>{const n=E('select','cwh-field');for(const [v,t] of opts){const o=E('option','',t);o.value=v;n.append(o);}if(val!=null)n.value=val;return n;};
+ const field=(label,input)=>{const l=E('label','cwh-label',label);l.append(input);return l;};
+ const fmt=p=>{const a=analyzeSajuInput(p);return a.dayPillar.stem.ko+a.dayPillar.branch.ko+'일주';};
+ let state;try{state=cwCleanState(JSON.parse(localStorage.getItem(CW_HOME_KEY)||'null'));}catch{state=cwCleanState(null);}
+ let relation='연인·배우자',selectedA='',selectedB='',currentPair=null,view='home',query='',category='전체',scrolls={},activeProfile=null,groupIds=new Set();
+ const get=id=>state.people.find(p=>p.id===id),me=()=>get(state.self);
+ function persist(next){try{localStorage.setItem(CW_HOME_KEY,JSON.stringify(next));state=next;return true;}catch{showToast('이 브라우저에 저장할 수 없습니다. 저장 공간이나 개인정보 설정을 확인해 주세요.','error');return false;}}
+ function change(fn){const n=JSON.parse(JSON.stringify(state));fn(n);return persist(n);}
+ function put(raw,rel,asSelf=false,id=null){const p=cwProfile(raw);if(!p){showToast('유효한 생년월일을 입력해 주세요.','error');return null;}
+  const old=get(id)||(!asSelf?state.people.find(x=>x.id!==state.self&&x.name===p.name&&x.gender===p.gender&&x.year===p.year&&x.month===p.month&&x.day===p.day&&x.birthHour===p.birthHour):me());
+  const key=old?.id||cwNewId();
+  if(!old&&state.people.length>=150){showToast('최대 150명까지 저장할 수 있습니다.','error');return null;}
+  if(!change(n=>{const r={...p,id:key,relation:CW_RELATIONS.includes(rel)?rel:(old?.relation||'기타'),favorite:!!old?.favorite};n.people=n.people.filter(x=>x.id!==key);n.people.push(r);if(asSelf)n.self=key;}))return null;
+  return key;
+ }
+ function record(a,b,r){if(!a||!b||a===b||!get(a)||!get(b))return;change(n=>{n.recent=[{a,b,relation:r},...n.recent.filter(v=>!(v.a===a&&v.b===b&&v.relation===r))].slice(0,30);});}
+ function saveNote(t,txt){if(!change(n=>{n.notes=[{id:cwNewId(),title:t.slice(0,100),text:txt.slice(0,2000),date:new Date(Date.now()+32400000).toISOString().slice(0,10)},...n.notes].slice(0,100);}))return;showToast('나의 기록에 보관했습니다.','info');}
+ const css=E('style');css.textContent=
+ '.cwh-page{color:#f5f2eb;min-width:0}.cwh-card{padding:18px;background:#172338;border:1px solid #45536a;border-radius:16px;margin:12px 0;overflow-wrap:anywhere}.cwh-card h3,.cwh-title{font-weight:800;color:#f2d590!important;font-size:19px;margin:0 0 8px}.cwh-hero{font-size:38px;color:#f1d48b;line-height:1.2;font-weight:800;letter-spacing:.03em}.cwh-note{font-size:13px;line-height:1.65;color:#cbd5e1!important;margin:6px 0}.cwh-primary,.cwh-secondary{font-weight:700;border-radius:11px;min-height:44px;padding:10px 13px;cursor:pointer;text-align:center;line-height:1.4}.cwh-primary{background:#e8c878!important;color:#172033!important;border:1px solid #d5af62;width:100%;margin:9px 0 0}.cwh-secondary{background:#253249!important;color:#e2e8f0!important;border:1px solid #526179}.cwh-primary:disabled,.cwh-secondary:disabled{opacity:.45;cursor:default}.cwh-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.cwh-row>*{min-width:0}.cwh-grow{flex:1;min-width:0}.cwh-field{display:block;width:100%;min-width:0;min-height:44px;background:#101a2b!important;color:#f5f2eb!important;border:1px solid #64748b;border-radius:10px;padding:8px;font-size:16px;box-sizing:border-box}.cwh-label{display:block;color:#e8c878!important;font-size:13px;margin:10px 0}.cwh-label .cwh-field{margin-top:5px}.cwh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cwh-3{grid-template-columns:repeat(3,minmax(0,1fr))}.cwh-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#101827;border-top:1px solid #8c7444;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 5px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #0005}.cwh-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#a9b6c7!important;padding:7px 2px;font-size:12px;min-height:53px;border:0;background:transparent;border-radius:10px}.cwh-nav button[aria-current=page]{color:#f2d590!important;background:#253249}.cwh-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}body header{position:relative!important}#cwhHome,#cwhPeople{scroll-margin-top:10px}.cwh-chip{display:inline-block;border:1px solid #54647a;border-radius:20px;padding:4px 9px;font-size:12px;color:#e8c878;margin:4px}.cwh-dialog{border:1px solid #9b8250;border-radius:16px;background:#111827;color:#f5f2eb;width:min(480px,calc(100% - 24px));max-height:85dvh;overflow:auto;padding:18px;position:fixed;margin:auto;inset:0;z-index:60}.cwh-dialog::backdrop{background:#020617c9}.cwh-dialog h2{margin:0 0 12px}.cwh-person{padding:12px;background:#1e293b;border-radius:12px;border:1px solid #46536a;margin:8px 0}.cwh-person strong{color:#f2d590}.cwh-divider{border-top:1px solid #45536a;margin:16px 0}.cwh-date{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}.cwh-nav button:focus-visible,.cwh-primary:focus-visible,.cwh-secondary:focus-visible{outline:2px solid #f3d68e;outline-offset:2px}.cwh-map{width:100%;max-width:380px;display:block;margin:auto}.cwh-map text{pointer-events:none}.cwh-map g[role=button]{cursor:pointer}.cwh-map g:focus circle{stroke-width:3}.cwh-section{scroll-margin-top:12px}.cwh-mini{font-size:12px}.cwh-settings summary{cursor:pointer;color:#e8c878;font-weight:700;padding:8px 0}.cwh-bars{display:grid;gap:7px}.cwh-meter{height:7px;background:#344155;border-radius:6px;overflow:hidden}.cwh-meter i{display:block;height:100%}@media(min-width:1100px){.cwh-nav{top:0;bottom:0;right:auto;width:168px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px;border-top:0;border-right:1px solid #8c7444}.cwh-nav button{flex-direction:row;justify-content:flex-start;padding:12px;font-size:14px;gap:10px}body{padding-left:168px!important;padding-bottom:0!important}}';
+ document.head.append(css);
+ const main=document.querySelector('main');if(!main)return;
+ const header=document.querySelector('header nav');if(header)header.hidden=true;
+ const home=E('section','cwh-page');home.id='cwhHome';main.prepend(home);
+ const people=E('section','cwh-page');people.id='cwhPeople';people.hidden=true;main.append(people);
+ const nav=E('nav','cwh-nav');nav.setAttribute('aria-label','청월당 주요 메뉴');
+ const icons={home:'<path d="M3 10 12 3l9 7v10H4V10"/><path d="M9 20v-7h6v7"/>',single:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',compat:'<path d="M20.8 8.5c0 4.5-8.8 11-8.8 11s-8.8-6.5-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.5z"/>',people:'<circle cx="9" cy="7" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 6v2"/>'};
+ const navs={};for(const [k,t] of [['home','홈'],['single','내 사주'],['compat','궁합'],['people','나의 인맥']]){const b=E('button');b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg><span>'+t+'</span>';b.addEventListener('click',()=>go(k));navs[k]=b;nav.append(b);}document.body.append(nav);
+ const oldMode=switchMode;
+ function go(k,{top=false}={}){
+  if(!['home','single','compat','people'].includes(k))return;
+  if(view!==k)scrolls[view]=window.scrollY;
+  view=k;home.hidden=k!=='home';people.hidden=k!=='people';
+  $('singleModeSection').classList.toggle('hidden',k!=='single');$('compatModeSection').classList.toggle('hidden',k!=='compat');
+  Object.entries(navs).forEach(([v,b])=>{if(v===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(k==='home')renderHome();if(k==='people')renderPeople();if(k==='compat')refreshPicker();
+  if(k==='single'&&me()&&!currentAnalysisData){loadSingle(me(),false);}
+  window.scrollTo({top:top?0:(scrolls[k]||0),behavior:'instant'});
+ }
+ switchMode=function(mode){go(mode==='compat'?'compat':'single');};
+ function loadSingle(p,navigate=true){
+  if(!p)return;activeProfile=p.id||null;const a=analyzeSajuInput(p);renderSingleResult(a);
+  $('singleInputCard').classList.add('hidden');$('singleResultSection').classList.remove('hidden');$('singleDetailedSections').classList.remove('hidden');
+  if(navigate)go('single',{top:true});refreshSingleActions(a);
+ }
+ function formSingle(p){activeProfile=null;go('single',{top:true});backToSingleForm();if(p){$('singleName').value=p.name;setSingleGender(p.gender);const rad=document.querySelector('input[name="singleCalendarType"][value="solar"]');if(rad)rad.checked=true;$('singleYear').value=p.year;$('singleMonth').value=p.month;cwUpdateDate('single',p.day);$('singleBirthHour').value=p.birthHour;}}
+ const oldBack=backToSingleForm;backToSingleForm=function(){activeProfile=null;oldBack();};
+ function savedPersonCard(p,{compact=false}={}){
+  const c=E('div','cwh-person'),r=row(),text=E('div','cwh-grow');text.append(E('strong','',p.name+(p.id===state.self?' · 나':'')),note(fmt(p)+' · '+(p.id===state.self?'기준 인물':p.relation)));r.append(text,button(p.favorite?'★':'☆',()=>{if(change(n=>{const q=n.people.find(x=>x.id===p.id);q.favorite=!q.favorite;}))renderPeople();}));c.append(r);
+  const actions=row();actions.append(button('사주 보기',()=>loadSingle(p)));
+  if(p.id!==state.self&&me())actions.append(button('나와 비교',()=>startPair(state.self,p.id,p.relation)));
+  if(!compact)actions.append(button('수정',()=>personDialog(p)));
+  c.append(actions);return c;
+ }
+ function renderHome(){
+  home.replaceChildren();const p=me(),hero=card();hero.append(title(p?'나의 청월당':'청월당에 오신 것을 환영합니다'));
+  if(p){const a=analyzeSajuInput(p),profile=DAY_STEM_PROFILES[a.dayPillar.stem.idx];hero.append(E('p','cwh-note',p.name+'님의 기질'),E('p','cwh-hero',a.dayPillar.stem.hj+a.dayPillar.branch.hj),E('h3','',fmt(p)+' · '+profile.title));for(const t of CW_TAGS[a.dayPillar.stem.idx])hero.append(E('span','cwh-chip','#'+t));hero.append(button('내 사주 다시 보기',()=>loadSingle(p),true));const r=row();r.append(button('오늘의 일진',()=>{loadSingle(p);document.getElementById('singleDailySection')?.scrollIntoView({block:'start'});}),button('내 카드 공유',()=>{loadSingle(p);openShareCardModal();}));hero.append(r);}
+  else{hero.append(note('나의 사주를 알아보고, 주변 사람들과의 인연을 하나씩 기록해 보세요. 가입 없이 이용할 수 있습니다.'),button('내 사주 알아보기',()=>formSingle(),true));}
+  home.append(hero);
+  const next=card();next.append(title(p?'나의 인연':'두 사람의 인연'));if(p){const other=state.people.filter(q=>q.id!==p.id).length;next.append(note(other+'명의 인연 · '+state.recent.length+'개의 비교 기록 · '+state.notes.length+'개의 보관 기록'),button(other?'저장한 인연과 비교하기':'새로운 인연 추가하기',()=>other?openPicker():personDialog(),true));}else next.append(note('회원가입 없이 두 사람의 사주를 비교할 수 있습니다.'),button('궁합 알아보기',()=>go('compat',{top:true})));home.append(next);
+  if(state.recent.length){const c=card();c.append(title('이어서 알아보기'));for(const r of state.recent.slice(0,3)){const a=get(r.a),b=get(r.b);if(a&&b)c.append(button(a.name+' · '+b.name+'  |  '+r.relation,()=>startPair(a.id,b.id,r.relation)));}home.append(c);}
+  if(state.notes.length){const c=card();c.append(title('나의 기록'),note(state.notes[0].title+' · '+state.notes[0].date),button('기록 보관함 열기',()=>{go('people',{top:true});$('cwhNotes')?.scrollIntoView({block:'start'});}));home.append(c);}
+  const settings=E('details','cwh-card cwh-settings');settings.append(E('summary','','설정 · 개인정보 및 백업'),note('사주와 기록은 이 브라우저에만 저장합니다. 다른 기기와 자동 동기화되지 않으며 브라우저 데이터를 지우면 사라질 수 있습니다. 백업 파일에는 생년월일이 포함됩니다.'));
+  settings.append(button('백업 파일 저장',()=>{const a=E('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,...state},null,2)],{type:'application/json'}));a.href=url;a.download='cheongwoldang-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));
+  const file=E('input','cwh-field');file.type='file';file.accept='.json,application/json';file.addEventListener('change',async()=>{try{const f=file.files[0];if(!f||f.size>500000)throw Error();const x=JSON.parse(await f.text());if(x.version!==1||!Array.isArray(x.people))throw Error();const n=cwCleanState(x);if(x.people.length!==n.people.length)throw Error();if(confirm('현재 저장된 인연과 기록을 백업 파일의 내용으로 교체할까요?')){if(persist(n)){currentAnalysisData=null;currentCompatData=null;activeProfile=null;currentPair=null;backToSingleForm();backToCompatForm();renderHome();showToast('백업을 복원했습니다.','info');}}}catch{showToast('올바른 청월당 백업 파일을 선택해 주세요.','error');}finally{file.value='';}});
+  settings.append(field('백업 복원',file),button('저장 정보 전체 삭제',()=>{if(confirm('이 브라우저의 모든 청월당 저장 정보를 삭제할까요?')){try{localStorage.removeItem(CW_HOME_KEY);state=cwCleanState(null);currentAnalysisData=null;currentCompatData=null;currentPair=null;activeProfile=null;groupIds.clear();backToSingleForm();backToCompatForm();renderHome();}catch{showToast('삭제에 실패했습니다.','error');}}}));home.append(settings);
+ }
+ function renderPeople(){
+  people.replaceChildren();people.append(title('나의 인맥'),note('나와 주변 사람들의 사주를 보관하고 비교하세요. 저장하려는 사람의 동의를 먼저 확인해 주세요.'));
+  if(me())people.append(savedPersonCard(me()));else people.append(button('내 사주 먼저 저장하기',()=>formSingle(),true));
+  people.append(button('＋ 새로운 인연 추가',()=>personDialog(),true));
+  const filter=card(),search=E('input','cwh-field');search.type='search';search.placeholder='이름 또는 별명 검색';search.value=query;
+  const categories=select(['전체',...CW_RELATIONS].map(t=>[t,t]),category);filter.append(field('인물 찾기',search),field('관계',categories));people.append(filter);
+  const list=E('div');people.append(list);
+  function display(){list.replaceChildren();const ps=state.people.filter(p=>p.id!==state.self&&(category==='전체'||p.relation===category)&&p.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'ko'));if(!ps.length)list.append(note('표시할 인연이 없습니다.'));for(const p of ps)list.append(savedPersonCard(p));}
+  search.addEventListener('input',()=>{query=search.value;display();});categories.addEventListener('change',()=>{category=categories.value;display();});display();
+  if(me()&&state.people.length>1)people.append(mapCard());
+  if(state.people.length>=3){const c=card();c.append(title('세 사람 함께 비교'),note('3명을 선택해 오행과 성향을 한눈에 확인하세요.'));for(const p of state.people){const l=E('label','cwh-row');const chk=E('input');chk.type='checkbox';chk.checked=groupIds.has(p.id);chk.addEventListener('change',()=>{if(chk.checked&&groupIds.size>=3){chk.checked=false;showToast('3명까지 선택할 수 있습니다.','info');return;}if(chk.checked)groupIds.add(p.id);else groupIds.delete(p.id);});l.append(chk,E('span','',p.name+' · '+fmt(p)));c.append(l);}c.append(button('선택한 인물 비교',()=>{const ps=[...groupIds].map(get).filter(Boolean);if(ps.length!==3){showToast('세 사람을 선택해 주세요.','info');return;}groupResult(ps);},true));people.append(c);}
+  const records=E('details','cwh-card cwh-settings');records.id='cwhNotes';records.open=true;records.append(E('summary','','나의 기록 보관함'),note('마음에 든 풀이와 짧은 메모를 이곳에 보관하세요.'));
+  const memo=E('textarea','cwh-field');memo.placeholder='기억하고 싶은 이야기';memo.maxLength=1000;records.append(memo,button('메모 보관하기',()=>{if(memo.value.trim()){saveNote('나의 메모',memo.value.trim());renderPeople();}}));
+  for(const n of state.notes){const c=E('div','cwh-person');c.append(E('strong','',n.title),note(n.date),E('p','cwh-note',n.text),button('삭제',()=>{if(confirm('이 기록을 삭제할까요?')&&change(v=>{v.notes=v.notes.filter(q=>q.id!==n.id);}))renderPeople();}));records.append(c);}people.append(records);
+ }
+ function mapCard(){const c=card();c.append(title('나의 인연 지도'),note('최근 등록한 인연 최대 6명 · 인물을 누르면 비교합니다.'));const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 340 300');svg.setAttribute('class','cwh-map');const ns=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};const ps=state.people.filter(x=>x.id!==state.self).slice(-6);
+  for(const [i,p] of ps.entries()){const t=2*Math.PI*i/ps.length-Math.PI/2,x=170+112*Math.cos(t),y=150+109*Math.sin(t);svg.append(ns('line',{x1:170,y1:150,x2:x,y2:y,stroke:'#8a7957','stroke-opacity':'.65'}));const g=ns('g',{role:'button',tabindex:'0','aria-label':p.name+'와 비교'});g.append(ns('circle',{cx:x,cy:y,r:30,fill:'#263449',stroke:'#c9ac71'}));const t1=ns('text',{x,y:y-2,fill:'#f5f2eb','font-size':11,'text-anchor':'middle'});t1.textContent=p.name.slice(0,5);const t2=ns('text',{x,y:y+12,fill:'#e8c878','font-size':10,'text-anchor':'middle'});t2.textContent=fmt(p);g.append(t1,t2);const click=()=>startPair(state.self,p.id,p.relation);g.addEventListener('click',click);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}});svg.append(g);}
+  svg.append(ns('circle',{cx:170,cy:150,r:36,fill:'#263449',stroke:'#e8c878','stroke-width':2}));const t=ns('text',{x:170,y:154,fill:'#e8c878','font-size':18,'text-anchor':'middle'});t.textContent='나';svg.append(t);c.append(svg);return c;}
+ function groupResult(ps){const d=dialog('세 사람의 오행 비교');const as=ps.map(analyzeSajuInput),colors=['#e8c878','#60a5fa','#f472b6'];for(const [i,p] of ps.entries())d.append(E('p','cwh-note',p.name+' · '+fmt(p)+' · '+DAY_STEM_PROFILES[as[i].dayPillar.stem.idx].title));for(const k of ELEMENT_ORDER){const c=card();c.append(E('strong','',ELEMENT_META[k].name));for(const [i,a] of as.entries()){const m=E('div','cwh-meter'),bar=E('i');bar.style.width=a.elementPercents[k]+'%';bar.style.background=colors[i];m.append(bar);c.append(note(ps[i].name+' '+a.elementPercents[k]+'%'),m);}d.append(c);}d.append(note('입력된 글자의 개수 비율이며 우열이나 실제 기운의 강도를 나타내지 않습니다.'));showDialog(d);}
+ function dialog(t){const d=E('dialog','cwh-dialog');const r=row();r.append(E('h2','cwh-title cwh-grow',t),button('닫기',()=>d.close()));d.append(r);d.addEventListener('close',()=>d.remove());document.body.append(d);return d;}
+ function showDialog(d){if(typeof d.showModal==='function')d.showModal();else{d.setAttribute('open','');d.querySelector('button')?.addEventListener('click',()=>d.remove());}}
+ function personDialog(p=null,imported=false){const d=dialog(imported?'친구의 사주 연결':p?'인연 수정':'새로운 인연 등록');if(imported)d.append(note('상대가 공유한 생년월일·출생 시진입니다. 저장은 선택 사항입니다.'));
+  const form=E('form');const name=E('input','cwh-field');name.placeholder='이름 또는 별명';name.maxLength=40;name.required=true;name.value=p?.name||'';
+  const gender=select([['male','남성'],['female','여성']],p?.gender||'male'),rel=select(CW_RELATIONS.map(t=>[t,t]),p?.relation||'친구');
+  const cal=select([['solar','양력'],['lunar','음력']], 'solar');
+  const year=select(Array.from({length:112},(_,i)=>[String(2041-i),(2041-i)+'년']),String(p?.year||1991)),month=select(Array.from({length:12},(_,i)=>[String(i+1),(i+1)+'월']),String(p?.month||1)),day=select([]);
+  const leap=E('input');leap.type='checkbox';const leapLabel=E('label','cwh-label');leapLabel.append(leap,' 윤달');leapLabel.hidden=true;
+  function dates(pref){const y=+year.value,m=+month.value,ms=cal.value==='lunar'?cwLunarMonths(y):[];leapLabel.hidden=!ms.some(x=>x.m===m&&x.leap);if(leapLabel.hidden)leap.checked=false;const max=cal.value==='lunar'?(ms.find(x=>x.m===m&&x.leap===leap.checked)?.days||29):getDaysInMonth(y,m);const prev=Number(pref||day.value||1);day.replaceChildren();for(let i=1;i<=max;i++){const o=E('option','',i+'일');o.value=i;day.append(o);}day.value=String(Math.min(max,prev));}
+  const dateRow=E('div','cwh-date');dateRow.append(year,month,day);year.setAttribute('aria-label','출생 연도');month.setAttribute('aria-label','출생 월');day.setAttribute('aria-label','출생 일');
+  [year,month,cal,leap].forEach(n=>n.addEventListener('change',()=>dates()));dates(p?.day);
+  const hour=select([['-1','시간 모름'],...HOUR_LABELS.map((v,i)=>[String(i),v])],String(p?.birthHour??-1));
+  const asSelf=p?.id===state.self&&!!state.self;
+  form.append(field('이름 또는 별명',name),field('성별',gender),field('관계',rel),field('달력 기준',cal),dateRow,leapLabel,field('출생시간',hour),note('사주 정보는 이 기기의 브라우저에 보관합니다.'));
+  const save=E('button','cwh-primary',imported?'내 인연에 저장하기':'저장하기');save.type='submit';form.append(save);
+  form.addEventListener('submit',e=>{e.preventDefault();const y=+year.value,m=+month.value,dd=+day.value,r=cal.value==='lunar'?lunarToSolarApprox(y,m,dd,leap.checked):{year:y,month:m,day:dd};const q=cwProfile({...r,name:name.value,gender:gender.value,birthHour:+hour.value});if(!q){showToast('지원하는 날짜인지 확인해 주세요.','error');return;}const key=put(q,rel.value,asSelf,p?.id||null);if(!key)return;d.close();if(imported&&me())startPair(state.self,key,rel.value);else{go('people',{top:true});showToast('인연을 저장했습니다.','info');}});
+  d.append(form);if(p?.id)d.append(button('이 인연 삭제',()=>{if(!confirm(p.name+'의 저장 정보와 관련 비교 기록을 삭제할까요?'))return;if(change(n=>{n.people=n.people.filter(x=>x.id!==p.id);n.recent=n.recent.filter(x=>x.a!==p.id&&x.b!==p.id);if(n.self===p.id)n.self=null;})){groupIds.delete(p.id);if(activeProfile===p.id){activeProfile=null;currentAnalysisData=null;backToSingleForm();}if(currentPair?.includes(p.id)){currentPair=null;currentCompatData=null;backToCompatForm();}d.close();go('people',{top:true});}}));
+  if(imported)d.append(button('저장하지 않고 사주 보기',()=>{d.close();loadSingle(p);}));
+  showDialog(d);
+ }
+ const picker=card();picker.id='cwhPicker';const oldForm=$('compatForm');oldForm.before(picker);
+ const manualRelation=select(CW_RELATIONS.map(t=>[t,t]),relation);oldForm.prepend(field('어떤 관계인가요?',manualRelation));manualRelation.addEventListener('change',()=>{relation=manualRelation.value;});
+ function openPicker(){go('compat',{top:true});backToCompatForm();refreshPicker();picker.scrollIntoView({block:'start'});}
+ function refreshPicker(){picker.replaceChildren();picker.append(title('저장한 인연으로 비교'),note('이미 등록한 사람이라면 생년월일을 다시 입력하지 않아도 됩니다.'));if(state.people.length<2){picker.append(button('인연 등록하기',()=>personDialog()));return;}
+  const options=[['','인물 선택'],...state.people.map(p=>[p.id,p.name+(p.id===state.self?' · 나':'')+' · '+fmt(p)])];const a=select(options,get(selectedA)?selectedA:(state.self||state.people[0].id)),b=select(options,get(selectedB)?selectedB:''),r=select(CW_RELATIONS.map(t=>[t,t]),relation);a.setAttribute('aria-label','첫 번째 인물');b.setAttribute('aria-label','두 번째 인물');
+  selectedA=a.value;selectedB=b.value;const both=E('div','cwh-grid');both.append(field('첫 번째 사람',a),field('두 번째 사람',b));picker.append(both,field('관계',r));const launch=button('두 사람 비교하기',()=>startPair(a.value,b.value,r.value),true);
+  function sync(){selectedA=a.value;selectedB=b.value;relation=r.value;launch.disabled=!a.value||!b.value||a.value===b.value;}
+  a.addEventListener('change',sync);b.addEventListener('change',()=>{const p=get(b.value);if(p&&a.value===state.self)r.value=p.relation;sync();});r.addEventListener('change',sync);picker.append(launch,note('또는 아래에서 직접 입력해 비교할 수 있습니다.'));sync();
+ }
+ function startPair(id1,id2,r){const a=get(id1),b=get(id2);if(!a||!b||id1===id2){showToast('서로 다른 두 사람을 선택해 주세요.','info');return;}relation=r;manualRelation.value=r;selectedA=id1;selectedB=id2;currentPair=[id1,id2];go('compat',{top:true});renderCompatResult(analyzeCompatibility(analyzeSajuInput(a),analyzeSajuInput(b)));$('compatInputCard').classList.add('hidden');$('compatResultSection').classList.remove('hidden');record(id1,id2,r);}
+ oldForm.addEventListener('submit',()=>{currentPair=null;relation=manualRelation.value;},{capture:true});
+ const oldSingleForm=$('singleSajuForm');oldSingleForm.addEventListener('submit',()=>{activeProfile=null;},{capture:true});
+ const singleActions=card();singleActions.id='cwhSingleActions';$('singleCoreTraitsSection').after(singleActions);
+ const oldFriend=$('cwFriendOpen')?.closest('section');if(oldFriend)oldFriend.hidden=true;
+ const detail=$('singleDetailedSections');const oldShare=Array.from(detail.children).find(n=>n.tagName==='SECTION'&&n.querySelector('h3')?.textContent==='내 사주 결과 저장 및 공유');if(oldShare)oldShare.hidden=true;
+ const singleEnd=card();detail.append(singleEnd);
+ function refreshSingleActions(a){
+  singleActions.replaceChildren();singleEnd.replaceChildren();const p=cwProfile(a);if(!p)return;
+  const stored=get(activeProfile);singleActions.append(title(stored?'나의 사주 기록':'이 사주를 기억해 둘까요?'),note(stored?'저장된 인연입니다. 다음에도 바로 확인할 수 있습니다.':'가입 없이 이 브라우저에 저장하면 다음에 다시 입력하지 않아도 됩니다.'));
+  if(!stored){singleActions.append(button(me()?'내 사주로 변경하여 저장':'내 사주 저장하기',()=>{if(me()&&!confirm('기존 내 사주를 이 결과로 교체할까요?'))return;const id=put(p,'기타',true);if(id){activeProfile=id;refreshSingleActions(a);showToast('내 사주를 저장했습니다.','info');}},true),button('다른 인연으로 저장',()=>personDialog({...p,relation:'친구'})));}
+  else if(stored.id===state.self)singleActions.append(button('나와 다른 인연 비교하기',()=>state.people.length<2?personDialog():openPicker(),true));
+  else if(me())singleActions.append(button('나와 비교하기',()=>startPair(state.self,stored.id,stored.relation),true));
+  singleEnd.append(title('이 이야기를 간직하고 싶다면'),button('나의 사주 카드 만들기',openShareCardModal,true));
+  const rr=row();rr.append(button('핵심 풀이 보관',()=>saveNote(a.name+' · '+fmt(p),DAY_STEM_PROFILES[a.dayPillar.stem.idx].title+'\n'+DAY_STEM_PROFILES[a.dayPillar.stem.idx].focus)),button('오늘의 일진 보관',()=>saveNote(a.name+' · 오늘의 일진',$('dailyFortuneBox').innerText)),button('일반 공유',shareWithFriendFromSingle));singleEnd.append(rr,button('친구에게 비교용 링크 보내기',()=>shareLink(p)));
+  singleEnd.append(note('비교용 링크에는 양력 생년월일·성별·출생 시진이 포함됩니다. 일반 사주 카드는 생년월일을 표시하지 않습니다.'),button('다른 인연 알아보기',()=>openPicker(),true));
+ }
+ async function shareLink(p){if(!confirm('비교 링크에는 양력 생년월일, 성별, 출생 시진이 포함되며 링크를 가진 누구나 읽을 수 있습니다. 이름은 친구로 바뀝니다. 본인 또는 동의한 상대의 정보만 공유해 주세요. 계속할까요?'))return;const link=cwLinkFor(p);try{if(navigator.share){await navigator.share({title:'청월당 · 우리 인연 비교',text:'나와 사주를 비교해 보세요.',url:link});return;}if(navigator.clipboard){await navigator.clipboard.writeText(link);showToast('비교 링크를 복사했습니다.','info');return;}}catch(e){if(e.name==='AbortError')return;}const d=dialog('비교 링크 복사');const inp=E('input','cwh-field');inp.readOnly=true;inp.value=link;d.append(inp,note('링크를 길게 눌러 복사하세요.'));showDialog(d);inp.select();}
+ const oldRenderSingle=renderSingleResult;renderSingleResult=function(a){oldRenderSingle(a);refreshSingleActions(a);};
+ const oldBuild=buildCompatTabBody;
+ buildCompatTabBody=function(k,c){const base=oldBuild(k,c);if(!c?.a||!c?.b)return base;const x=cwRelInsight(c.a,c.b,relation),a=cwEscape(c.a.name),b=cwEscape(c.b.name);
+  if(k==='relations')return base+cwBlock('합과 충을 읽는 방법','천간합·육합은 결합과 교류를, 충은 변화와 긴장을 상징합니다. 어느 하나만으로 좋고 나쁜 인연을 판단하지 않습니다. 원국 전체의 맥락이 필요합니다.');
+  if(k==='elements')return base+cwBlock('서로에게만 있는 오행',a+'에게 없는 오행 중 '+b+'에게 있는 것: '+(x.distinct.join(' · ')||'없음')+'<br>'+b+'에게 없는 오행 중 '+a+'에게 있는 것: '+(x.reverse.join(' · ')||'없음')+'<br>개수 차이일 뿐 실제 용신이나 상호 보완 여부를 확정하지 않습니다.');
+  if(k==='personality')return base+cwBlock('어떤 차이가 있나요?',x.explain)+cwBlock('상대의 관점',a+' 기준 '+x.gods[0]+' · '+TEN_GOD_PROFILES[x.gods[0]]?.trait+'<br>'+b+' 기준 '+x.gods[1]+' · '+TEN_GOD_PROFILES[x.gods[1]]?.trait);
+  if(k==='communication'||k==='summary')return base+cwBlock(relation+' 관계 조언',x.advice);
+  return base;
+ };
+ const compatOverview=card();$('compatMatchHighlightsGrid').after(compatOverview);const compatEnd=card();$('compatResultSection').append(compatEnd);
+ const baseCompat=renderCompatResult;
+ renderCompatResult=function(c){baseCompat(c);const x=cwRelInsight(c.a,c.b,relation);const h=$('compatHeadline');h.textContent=c.a.name+' · '+c.b.name+' | '+relation;
+  compatOverview.replaceChildren();compatOverview.append(title(x.head),note(x.explain));
+  const strengths=E('div','cwh-grid');for(const [p,q] of [[c.a,x.ap],[c.b,x.bp]]){const n=E('div','cwh-person');n.append(E('strong','',p.name),note(q.focus),note('살펴볼 점: '+q.caution));strengths.append(n);}compatOverview.append(strengths,note(relation+' · '+x.advice));
+  compatOverview.append(button('이 관계의 핵심 풀이 보관',()=>saveNote(c.a.name+' · '+c.b.name+' ('+relation+')',x.head+'\n'+x.explain+'\n'+x.advice)));
+  const tabs=$('compat-tab-personality')?.parentElement;const custom=relation!=='연인·배우자';const rb=$('compat-tab-romance'),mb=$('compat-tab-marriage');if(rb)rb.hidden=custom;if(mb)mb.hidden=custom;
+  compatEnd.replaceChildren();compatEnd.append(title('다른 인연도 알아볼까요?'));
+  if(!currentPair){compatEnd.append(note('직접 입력한 두 사람을 각각 저장할 수 있습니다. 상대방의 동의를 확인해 주세요.'));for(const p of [c.a,c.b])compatEnd.append(button(p.name+' 인연에 저장',()=>personDialog({...cwProfile(p),relation}))); }
+  compatEnd.append(button('다른 사람과 비교하기',()=>openPicker(),true),button('나의 인맥 보기',()=>go('people',{top:true})));switchCompatTab('personality');
+ };
+ // For non-romantic relationships skip hidden tabs when swiping.
+ const oldStep=stepCompatTab;stepCompatTab=function(delta){const keys=COMPAT_TAB_KEYS.filter(k=>!$('compat-tab-'+k)?.hidden);const i=keys.indexOf(activeCompatTabKey);switchCompatTab(keys[(Math.max(i,0)+delta+keys.length)%keys.length]);};
+ const oldSwitchCompat=switchCompatTab;switchCompatTab=function(k){if($('compat-tab-'+k)?.hidden)k='personality';oldSwitchCompat(k);const keys=COMPAT_TAB_KEYS.filter(v=>!$('compat-tab-'+v)?.hidden),ind=$('compatMobileSlideIndicator');if(ind)ind.textContent=(keys.indexOf(activeCompatTabKey)+1)+' / '+keys.length;};
+ // Identity card: no name, date, time, gender, score or unverified yongsin.
+ renderSajuShareCardCanvas=async function(a){
+  const canvas=E('canvas');canvas.width=1080;canvas.height=1350;const c=canvas.getContext('2d');if(!c)throw Error('canvas');
+  const w=1080,mid=540;const bg=c.createLinearGradient(0,0,0,1350);bg.addColorStop(0,'#0b1220');bg.addColorStop(1,'#23334e');c.fillStyle=bg;c.fillRect(0,0,w,1350);
+  c.strokeStyle='#c5a56b';c.lineWidth=3;c.strokeRect(45,45,990,1260);c.strokeRect(60,60,960,1230);
+  c.textAlign='center';c.textBaseline='middle';const text=(t,y,size,color='#f4deb0',font='sans-serif')=>{c.fillStyle=color;c.font='700 '+size+'px '+font;c.fillText(t,mid,y,890);};
+  text('靑 月 堂',155,46,'#e8c878','serif');text('나의 타고난 기질',230,29,'#cbd5e1');for(const r of [185,205,231]){c.beginPath();c.arc(mid,510,r,0,Math.PI*2);c.strokeStyle=r===205?'#e8c878':'#73664b';c.stroke();}
+  for(let i=0;i<12;i++){const t=i*Math.PI/6;c.beginPath();c.arc(mid+248*Math.cos(t),510+248*Math.sin(t),4,0,Math.PI*2);c.fillStyle='#e8c878';c.fill();}
+  text(a.dayPillar.stem.hj+a.dayPillar.branch.hj,505,142,'#e8c878','serif');text(a.dayPillar.stem.ko+a.dayPillar.branch.ko+' 일주',625,34);const p=DAY_STEM_PROFILES[a.dayPillar.stem.idx];text(p.title,830,47);
+  const tags=CW_TAGS[a.dayPillar.stem.idx];text(tags.map(t=>'#'+t).join('    '),930,35,'#e8c878');text('나와 당신은 어떤 인연일까요?',1080,38);text('청월당 만세력 · 전통 명리 참고 해석',1180,27,'#cbd5e1');text('cheongwoldang-saju.vercel.app',1230,24,'#cbd5e1');return canvas.toDataURL('image/png');
+ };
+ // Respect explicit storage and no-login navigation.
+ refreshPicker();go('home',{top:true});
+ const imported=cwReadLink(location.hash);if(imported){history.replaceState(null,'',location.pathname+location.search);personDialog(imported,true);}else if(location.hash.startsWith('#connect=')){showToast('연결 링크를 읽을 수 없습니다.','error');}
+});
