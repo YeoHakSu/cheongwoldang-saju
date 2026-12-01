@@ -554,3 +554,23 @@ html body #sajuCardModal [class*="border-amber-"] { border-color: var(--cw-line)
   html body .cwh-card { padding: 16px; }
   html body .saju-entry-hero { padding: 16px; }
 }
+
+/* Result cards: saturated mineral colors and a shallow raised surface. */
+html body.cw-bronze main .pillar-cell-wood,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-wood{background:linear-gradient(150deg,#2C7355,#164D38)!important;color:#FFFFFF!important;border:1px solid #134B35!important;box-shadow:0 3px 0 #134B35,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-wood span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-fire,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-fire{background:linear-gradient(150deg,#A43B4B,#762638)!important;color:#FFFFFF!important;border:1px solid #74283A!important;box-shadow:0 3px 0 #74283A,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-fire span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-earth,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-earth{background:linear-gradient(150deg,#E8C566,#CFA040)!important;color:#30210B!important;border:1px solid #9F752B!important;box-shadow:0 3px 0 #9F752B,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-earth span{color:#30210B!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-metal,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-metal{background:linear-gradient(150deg,#F0F3F8,#BFCAD8)!important;color:#243247!important;border:1px solid #8997AD!important;box-shadow:0 3px 0 #8997AD,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-metal span{color:#243247!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-water,html body.cw-bronze main [class*="pillar-cell-"].pillar-cell-water{background:linear-gradient(150deg,#325E90,#192F58)!important;color:#FFFFFF!important;border:1px solid #182F56!important;box-shadow:0 3px 0 #182F56,0 5px 9px #18283e30,inset 0 1px 0 #ffffff75!important;text-shadow:none!important}
+html body.cw-bronze main .pillar-cell-water span{color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
+html body.cw-bronze main .cw-block[data-cw-tone="indigo"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="indigo"]{--cw-tile-a:#E2E7FC;--cw-tile-b:#BAC8EF;--cw-tile-edge:#879ACD;--cw-tile-title:#243765;--cw-tile-ink:#1F2C4A}
+html body.cw-bronze main .cw-block[data-cw-tone="jade"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="jade"]{--cw-tile-a:#DDF3E6;--cw-tile-b:#AFDCC7;--cw-tile-edge:#73B49A;--cw-tile-title:#195642;--cw-tile-ink:#18392F}
+html body.cw-bronze main .cw-block[data-cw-tone="amber"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="amber"]{--cw-tile-a:#FAE9C7;--cw-tile-b:#EBC78B;--cw-tile-edge:#C79B57;--cw-tile-title:#75471D;--cw-tile-ink:#46321F}
+html body.cw-bronze main .cw-block[data-cw-tone="slate"],html body.cw-bronze main .cwh-story-content .cw-block[data-cw-tone="slate"]{--cw-tile-a:#E1EDF8;--cw-tile-b:#BFD5E9;--cw-tile-edge:#90AFC9;--cw-tile-title:#2C5173;--cw-tile-ink:#25384C}
+html body.cw-bronze main .cw-block,html body.cw-bronze main .cwh-story-content .cw-block{background:linear-gradient(145deg,var(--cw-tile-a,#E1EDF8),var(--cw-tile-b,#BFD5E9))!important;border:1px solid var(--cw-tile-edge,#90AFC9)!important;border-left:4px solid var(--cw-tile-edge,#90AFC9)!important;color:var(--cw-tile-ink,#25384C)!important;box-shadow:0 3px 0 var(--cw-tile-edge,#90AFC9),0 6px 12px #23375220,inset 0 1px 0 #ffffffb0!important;margin:10px 0 13px!important}
+html body.cw-bronze main .cw-block strong,html body.cw-bronze main .cwh-story-content .cw-block strong{color:var(--cw-tile-title,#2C5173)!important}
+html body.cw-bronze main .cw-block p,html body.cw-bronze main .cwh-story-content .cw-block p{color:var(--cw-tile-ink,#25384C)!important;opacity:1!important}
+html body.cw-bronze .cwh-welcome button.cwh-welcome-share{display:block;width:100%;min-height:44px;margin:10px 0 0;padding:8px 12px;border:1px solid #b6a1d4a0!important;border-radius:11px;background:#252842!important;color:#f0e4ff!important;font-size:13px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff24!important}
