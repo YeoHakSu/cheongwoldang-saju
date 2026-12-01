@@ -3,6 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Prevent a flash of the uninitialized layout before the first view is ready. -->
+  <style>
+    html.cwh-boot {
+      min-height: 100%;
+      background: radial-gradient(ellipse at 52% 27%, #30365b 0, transparent 43%), radial-gradient(ellipse at 0% 60%, #212948 0, transparent 55%), linear-gradient(150deg, #0a1228 0%, #151b36 52%, #20172f 100%) !important;
+      background-attachment: fixed !important;
+    }
+    html.cwh-boot body { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  </style>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function reveal() { root.classList.remove('cwh-boot'); }
+      // Fail open even if app.js fails. The callback runs after synchronous initialization.
+      document.addEventListener('DOMContentLoaded', function () {
+        setTimeout(reveal, 0);
+      }, { once: true });
+      root.classList.add('cwh-boot');
+    })();
+  </script>
   <title>청월당 만세력 | 사주팔자·오행·사주 궁합</title>
   <meta name="description" content="생년월일시로 사주 원국, 오행 분포, 십성, 오늘의 일진과 사주 궁합을 확인하세요. 한국 음력과 윤달을 지원하며 전통 명리학의 참고 해석을 제공합니다." />
   <meta name="robots" content="index, follow" />
@@ -874,5 +894,11 @@ SOFTWARE.
   </div>
 
   <script src="./js/app.js"></script>
+  <script>
+    // Registered after app.js: reveal the initialized view before the next paint.
+    document.addEventListener('DOMContentLoaded', function () {
+      document.documentElement.classList.remove('cwh-boot');
+    }, { once: true });
+  </script>
 </body>
 </html>
