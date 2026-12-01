@@ -48,8 +48,8 @@
     const TEN_GOD_LIST = ['비견', '겁재', '식신', '상관', '편재', '정재', '편관', '정관', '편인', '정인'];
     const TWELVE_STAGES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
     const TWELVE_SHINSAL = ['지살', '년살(도화)', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살', '겁살', '재살', '천살'];
-    const TAB_KEYS = ['personality', 'wealth', 'love', 'luck', 'career', 'health', 'family', 'social', 'cycle', 'blueprint'];
-    const COMPAT_TAB_KEYS = ['personality', 'communication', 'conflict', 'wealth', 'romance', 'marriage', 'chemistry', 'roles', 'timing', 'summary', 'relations', 'elements', 'spouse', 'tenGods', 'advice'];
+    const TAB_KEYS = ['personality','wealth','career','love','social'];
+    const COMPAT_TAB_KEYS = ['personality','communication','wealth','romance','marriage','relations','elements','summary'];
 
     // 일간(0~9)별 고유 성향·인생 무대 메타데이터
     const DAY_STEM_PROFILES = {
@@ -154,67 +154,22 @@
       return 'solar';
     }
 
-    function lunarToSolarApprox(year, month, day) {
-      const baseDate = new Date(Number(year), Number(month) - 1, Number(day));
-      const shifted = new Date(baseDate.getTime() + 30 * 86400000);
-      return {
-        year: shifted.getFullYear(),
-        month: shifted.getMonth() + 1,
-        day: shifted.getDate()
-      };
-    }
+    // Month-length data derived from KoreanLunarCalendar (1930–2040).
+    const CW_LUNAR_DATA='066a60052700a571595600ada006d4137510074917b1300a930052b1651b0096d00b6a14da400ba400b4902d4b00a9507aab0052d00aad15aaa00db200da413ea100d4a08d9500a96005560657500ad5006d20475500ea500e4a0364e00a9b07ad60056a00b5905bb2007520072504b2b00a4b089ab002ad0056b165a900da900d9204d9500d250ae4d00a56002b606aed006d400da905ed200e9200d260352e00a57089b600b5a006d405769007490069304a970052b00a5b02aae0036a07dd500ba400b4905d5300a950052d1352d00aad09baa005d200da505eaa00d4a00a9504a9d0055600ab502ad6006d20676500ea500e4a0565600c9b0055a0356d00b690bf520075200b2516b0b00a4b004ab052bb0056d';
+    function cwLunarMonths(y){if(!Number.isInteger(y)||y<1930||y>2040)return [];const v=parseInt(CW_LUNAR_DATA.slice((y-1930)*5,(y-1929)*5),16),a=[];for(let m=1;m<=12;m++){a.push({m,leap:false,days:29+((v>>(m-1))&1)});if(m===((v>>12)&15))a.push({m,leap:true,days:29+((v>>16)&1)});}return a;}
+    function lunarToSolarApprox(y,m,d,leap=false){const ms=cwLunarMonths(y),t=ms.find(x=>x.m===m&&x.leap===leap);if(!t||!Number.isInteger(d)||d<1||d>t.days)return null;let n=d-1;for(let k=1930;k<y;k++)for(const x of cwLunarMonths(k))n+=x.days;for(const x of ms){if(x===t)break;n+=x.days;}const dt=new Date(Date.UTC(1930,0,30)+n*86400000);return {year:dt.getUTCFullYear(),month:dt.getUTCMonth()+1,day:dt.getUTCDate()};}
 
-    function onCalendarTypeChange(prefix) {
-      const calType = getSelectedCalendarType(prefix);
-      if (calType === 'lunar') {
-        showToast('음력 선택 시 명리 계산 기준일(양력 환산)로 자동 보정하여 풀이합니다.', 'info');
-      } else {
-        hideToast();
-      }
-    }
+    function onCalendarTypeChange(prefix){cwUpdateDate(prefix);hideToast();}
 
-    function getResolvedSolarDateFromSelects(yearId, monthId, dayId, radioName) {
-      const rawYear = Number(document.getElementById(yearId)?.value || 1991);
-      const rawMonth = Number(document.getElementById(monthId)?.value || 10);
-      const rawDay = Number(document.getElementById(dayId)?.value || 8);
-      const calType = document.querySelector(`input[name="${radioName}"]:checked`)?.value || 'solar';
+    function getResolvedSolarDateFromSelects(y,m,d,radio){const rawYear=Number(document.getElementById(y)?.value),rawMonth=Number(document.getElementById(m)?.value),rawDay=Number(document.getElementById(d)?.value),calType=document.querySelector('input[name="'+radio+'"]:checked')?.value||'solar',leap=!!document.getElementById(y.replace(/Year$/,'')+'Leap')?.checked;const r=calType==='lunar'?lunarToSolarApprox(rawYear,rawMonth,rawDay,leap):{year:rawYear,month:rawMonth,day:rawDay};if(!r||!rawYear||!rawMonth||!rawDay){showToast('생년월일과 윤달 여부를 확인해 주세요.','error');return null;}return {...r,calType,rawYear,rawMonth,rawDay,leap};}
+    // Apparent solar longitude, low-precision Meeus approximation, KST.
+    function cwSunLongitude(ms){const T=(ms/86400000+2440587.5-2451545)/36525,r=Math.PI/180,L=280.46646+36000.76983*T+0.0003032*T*T,M=(357.52911+35999.05029*T-0.0001537*T*T)*r,C=(1.914602-0.004817*T-0.000014*T*T)*Math.sin(M)+(0.019993-0.000101*T)*Math.sin(2*M)+0.000289*Math.sin(3*M);return ((L+C-0.00569-0.00478*Math.sin((125.04-1934.136*T)*r))%360+360)%360;}
+    function cwTerm(y,m){const target=(285+(m-1)*30)%360;let lo=Date.UTC(y,m-1,1)-86400000,hi=Date.UTC(y,m-1,12);for(let i=0;i<40;i++){const mid=(lo+hi)/2;if((cwSunLongitude(mid)-target+540)%360-180<0)lo=mid;else hi=mid;}return (lo+hi)/2;}
+    function cwBirthMs(y,m,d,h){return Date.UTC(y,m-1,d)-9*3600000+(h>=0&&h<=11?(h===0?0.5:h*2+0.5):12)*3600000;}
+    function cwKstDate(ms){return new Date(ms+9*3600000).toISOString().slice(0,10);}
+    function cwDaeun(a){const t=cwBirthMs(a.year,a.month,a.day,a.birthHour),forward=(a.yearPillar.stem.idx%2===0)===(a.gender==='male'),terms=[];for(let y=a.year-1;y<=a.year+1;y++)for(let m=1;m<=12;m++)terms.push(cwTerm(y,m));const bound=forward?terms.find(x=>x>t):terms.filter(x=>x<=t).pop(),age=Math.abs(bound-t)/86400000/3;let base=0;while(base%10!==a.monthPillar.stem.idx||base%12!==a.monthPillar.branch.idx)base++;return {forward,age,items:Array.from({length:8},(_,i)=>{const n=(base+(forward?1:-1)*(i+1)+60)%60;return {age:age+10*i,stem:STEMS[n%10],branch:BRANCHES[n%12]};})};}
 
-      if (calType === 'lunar') {
-        const converted = lunarToSolarApprox(rawYear, rawMonth, rawDay);
-        return {
-          calType,
-          rawYear,
-          rawMonth,
-          rawDay,
-          year: converted.year,
-          month: converted.month,
-          day: converted.day
-        };
-      }
-
-      return {
-        calType,
-        rawYear,
-        rawMonth,
-        rawDay,
-        year: rawYear,
-        month: rawMonth,
-        day: rawDay
-      };
-    }
-
-    // =========================================================================
-    // 사주 명식 산출 및 명리 분석 엔진
-    // =========================================================================
-    function getCycleDiffDays(year, month, day) {
-      const anchorUtc = Date.UTC(1984, 1, 2);
-      const targetUtc = Date.UTC(Number(year), Number(month) - 1, Number(day));
-      const rawDiff = Math.floor((targetUtc - anchorUtc) / 86400000);
-      const refDiff = Math.floor((Date.UTC(1991, 9, 8) - anchorUtc) / 86400000);
-      const refMod60 = ((refDiff % 60) + 60) % 60;
-      const offsetToSinHae = (47 - refMod60 + 60) % 60;
-      return rawDiff + offsetToSinHae;
-    }
+    function getCycleDiffDays(y,m,d){return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,7))/86400000);}
 
     function getTenGod(dayStemIdx, targetStemIdx) {
       const dayStem = STEMS[dayStemIdx];
@@ -264,26 +219,12 @@
       const d = Number(day) || 8;
       const h = Number(birthHour);
 
-      const effectiveYear = (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;
-      const yearCycleIdx = (((effectiveYear - 1984) % 60) + 60) % 60;
-      const yearStemIdx = yearCycleIdx % 10;
-      const yearBranchIdx = yearCycleIdx % 12;
-
-      let monthBranchIdx;
-      if (m === 10) {
-        if (y === 1991) {
-          monthBranchIdx = d < 9 ? 9 : 10;
-        } else {
-          monthBranchIdx = d >= 8 ? 10 : 9;
-        }
-      } else {
-        const defaultMonthBranchBySolarMonth = {
-          1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6,
-          7: 7, 8: 8, 9: 9, 11: 11, 12: 0
-        };
-        monthBranchIdx = defaultMonthBranchBySolarMonth[m] ?? 9;
-      }
-
+      const birthMs=cwBirthMs(y,m,d,h);
+      const effectiveYear=birthMs<cwTerm(y,2)?y-1:y;
+      const yearCycleIdx=((effectiveYear-1984)%60+60)%60;
+      const yearStemIdx=yearCycleIdx%10,yearBranchIdx=yearCycleIdx%12;
+      const monthBranchIdx=(m+(birthMs<cwTerm(y,m)?-1:0))%12;
+      const termUncertain=cwKstDate(cwTerm(y,m))===cwKstDate(birthMs);
       const monthIdxFromTiger = (monthBranchIdx - 2 + 12) % 12;
       const monthStartStemMap = { 0: 2, 1: 4, 2: 6, 3: 8, 4: 0, 5: 2, 6: 4, 7: 6, 8: 8, 9: 0 };
       const monthStemIdx = ((monthStartStemMap[yearStemIdx] ?? 2) + monthIdxFromTiger) % 10;
@@ -373,7 +314,7 @@
       const strengthScore = Math.min(95, Math.max(25, Math.round((supportScore / totalChars) * 100 + (isStrong ? 8 : -6))));
 
       const yongsinElement = isStrong ? weakestElement : dominantElement;
-      const displayName = (name || '').trim() || '회원';
+      const displayName = (name || '').trim().replace(/[<>&"']/g,'').slice(0,40) || '회원';
       const genderLabel = gender === 'female' ? '여성(坤命)' : '남성(乾命)';
       const hourText = (!Number.isNaN(h) && h >= 0 && h <= 11) ? HOUR_LABELS[h] : '시간 미상';
 
@@ -398,7 +339,8 @@
         weakestElement,
         yongsinElement,
         isStrong,
-        strengthScore
+        strengthScore,
+        termUncertain
       };
     }
 
@@ -784,8 +726,8 @@
         });
         // 일간 기준 천을귀인: 해당 귀인 지지가 원국 지지에 있는지 확인
         const nobleBranchesByStem = {
-          0: [1, 7], 5: [1, 7], 6: [1, 7], // 갑·무·경: 축, 미
-          1: [0, 8], 4: [0, 8], // 을·기: 자, 신
+          0: [1, 7], 4: [1, 7], 6: [1, 7], // 갑·무·경: 축, 미
+          1: [0, 8], 5: [0, 8], // 을·기: 자, 신
           2: [9, 11], 3: [9, 11], // 병·정: 유, 해
           7: [2, 6], // 신: 인, 오
           8: [5, 3], 9: [5, 3] // 임·계: 사, 묘
@@ -900,324 +842,7 @@
       return `<span class="deep-dive-pill" style="display:inline-block;padding:6px 16px;margin-bottom:12px;border-radius:9999px;background-color:#FEF3C7;border:1px solid #FCD34D;color:#451A03;font-size:13px;font-weight:700;line-height:1.4;">${cleanText}</span>`;
     }
 
-    function buildDetailedTabBody(tabKey, analysis) {
-      try {
-        if (!analysis) return '';
-        const dayStem = analysis.dayPillar.stem;
-        const dayBranch = analysis.dayPillar.branch;
-        const iljuKo = `${dayStem.ko}${dayBranch.ko}`;
-        const iljuHj = `${dayStem.hj}${dayBranch.hj}`;
-        const dayStemProfile = DAY_STEM_PROFILES[dayStem.idx] || DAY_STEM_PROFILES[0];
-        const domMeta = ELEMENT_META[analysis.dominantElement] || ELEMENT_META.wood;
-        const weakMeta = ELEMENT_META[analysis.weakestElement] || ELEMENT_META.water;
-        const yongMeta = ELEMENT_META[analysis.yongsinElement] || ELEMENT_META.water;
-        const isFemale = analysis.gender === 'female';
-
-        const sortedGods = [...TEN_GOD_LIST].sort((a, b) => (analysis.tenGodCounts[b] || 0) - (analysis.tenGodCounts[a] || 0));
-        const topGod1 = sortedGods[0] || '비견';
-        const topGod2 = sortedGods[1] || '정재';
-        const god1 = TEN_GOD_PROFILES[topGod1] || TEN_GOD_PROFILES.비견;
-        const god2 = TEN_GOD_PROFILES[topGod2] || TEN_GOD_PROFILES.정재;
-
-        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.88;color:#292524;';
-        const makeSection = (title, sentences, isFirst = false) => {
-          const secStyle = isFirst ? 'margin-top:0;margin-bottom:28px;' : 'margin-top:28px;margin-bottom:28px;';
-          const joined = sentences.map((s) => String(s || '').trim()).filter(Boolean).join(' ');
-          return `<section class="deep-dive-section" style="${secStyle}">${formatOvalHeading(title)}<div><p class="deep-dive-p" style="${pStyle}">${joined}</p></div></section>`;
-        };
-
-        const strengthModality = analysis.isStrong
-          ? `${iljuKo}의 자생력과 ${domMeta.name}(${domMeta.hanja}) 기운이 앞장서는 구조라 직접 판을 짜고 결단할 때 운이 트입니다.`
-          : `${iljuKo}의 호흡에 ${weakMeta.name}(${weakMeta.hanja}) 보완과 ${yongMeta.name}(${yongMeta.hanja}) 균형이 맞물릴 때, 혼자 짊어지지 않고 좋은 판을 엮어 내며 힘이 붙습니다.`;
-
-        const cycleArcByStem = {
-          0: `초년엔 거친 바람 속에서도 뿌리를 내리고, 중년엔 ${god1.work} 무대에서 판을 키우며, 말년엔 ${yongMeta.name}(${yongMeta.hanja})의 여유로 중심을 잡는 흐름입니다.`,
-          1: `초년엔 환경 변화 속에서 눈치와 적응력을 익히고, 중년엔 ${topGod1}·${topGod2} 인맥과 실속을 엮으며, 말년엔 아껴 둔 정과 복록을 누리는 궤적입니다.`,
-          2: `초년엔 호기심과 이동수로 경험을 넓히고, 중년엔 ${dayStemProfile.focus}을 앞세워 존재감을 세우며, 말년엔 뜨거운 열기를 식히고 덕망을 쌓는 흐름입니다.`,
-          3: `초년엔 깊은 생각과 소수의 인연으로 내공을 다지고, 중년엔 ${god1.work} 전문성으로 승부하며, 말년엔 품격과 안온함을 지키는 사주입니다.`,
-          4: `초년엔 묵직하게 기본기를 다지고, 중년엔 ${dayStemProfile.wealthStyle}로 터전을 넓히며, 말년엔 든든한 신용과 자산 위에서 평안을 누립니다.`,
-          5: `초년엔 성실하게 몫을 해내며 현실 감각을 키우고, 중년엔 ${topGod2}의 운영력으로 실속을 챙기며, 말년엔 일상의 여유를 되찾는 흐름입니다.`,
-          6: `초년엔 부딪히며 원칙과 뚝심을 세우고, 중년엔 ${dayStemProfile.focus}으로 승부수를 띄우며, 말년엔 날카로움을 덜어내고 큰 어른으로 자리 잡습니다.`,
-          7: `초년엔 섬세한 감각과 기준을 다듬고, 중년엔 ${god1.work}·${god2.work} 안목으로 가치를 올리며, 말년엔 품위 있는 여백을 누리는 흐름입니다.`,
-          8: `초년엔 넓은 시야와 이동을 겪으며 판을 읽고, 중년엔 ${dayStemProfile.wealthStyle}로 스케일을 키우며, 말년엔 흐르는 물처럼 자유로운 노년을 맞습니다.`,
-          9: `초년엔 깊은 직관과 내면의 성장을 쌓고, 중년엔 ${god1.trait}으로 신뢰를 얻으며, 말년엔 고요하고 단단한 평온함에 이르는 흐름입니다.`
-        };
-
-        const STEM_NARRATIVES = {
-          0: {
-            core: `거목(甲木)의 기상을 품고 태어나 남의 그늘 아래 머물기보다 스스로 판을 열고 우두머리로 서야 직성이 풀리는 명식입니다. 겉으로는 투박하고 직선적으로 보일 수 있으나 속마음은 누구보다 여리고 의리가 깊어, 한 번 내 사람이라 여기면 끝까지 책임을 지려는 기질이 강합니다.`,
-            shadow: `꺾일지언정 굽히지 않는 자존심 때문에 돌아가면 쉬울 길을 굳이 정면 돌파하다가 남모르는 시련을 자초하곤 합니다. 하지만 그 모진 바람을 견뎌낸 뿌리가 결국 큰 그릇을 빚어내니, 일찍 고생한 만큼 중년 이후의 무게감이 남다릅니다.`,
-            wealth: `남 밑에서 시키는 일만 반복하는 구조에서는 재물 그릇이 커지지 않으며, 기획·개척·사업·조직의 핵심 축을 맡을 때 큰돈의 물꼬가 트입니다. 초기에는 자금 흐름이 들쭉날쭉할 수 있으나 30대 후반을 넘기며 자신만의 영역이 잡히면 재산이 묵직하게 불어납니다.`,
-            love: `연애에서는 밀당이나 계산을 싫어하고 마음이 가면 직진하는 듬직한 스타일입니다. 다만 상대방의 세세한 감정 변화를 놓치고 내 방식대로만 이끌려 할 때 서운함이 쌓이니, 다정한 말 한마디가 인연의 온도를 결정짓습니다.`,
-            early: `초년운에서는 가정의 울타리보다 일찍부터 스스로 앞길을 개척해야 하는 독립심이 먼저 깨어납니다. 10대~20대 초반에는 진로나 학업에서 시행착오를 겪더라도, 20대 중후반에 평생의 방향을 결정지을 귀한 경험과 인연을 만나게 됩니다.`,
-            mid: `중년운(30대~50대 중반)은 사회성이 폭발적으로 확장되며 본격적으로 이름값을 세우는 시기입니다. 30대 초중반에 직업을 바꾸거나 새로운 판에 뛰어드는 전환점을 겪은 뒤, 40대 후반과 50대 초반에 걸쳐 인생의 가장 큰 성취와 재물운을 거머쥐는 흐름입니다.`,
-            late: `말년운(50대 후반 이후)에는 날카롭던 승부욕이 한결 누그러지며 주변 사람들이 조언을 구하러 찾아오는 어른의 자리에 앉게 됩니다. 경제적인 기반이 안정되어 일에 쫓기기보다 여유롭게 삶을 누리는 유유자적한 말년이 펼쳐집니다.`
-          },
-          1: {
-            core: `화초와 덩굴(乙木)처럼 어떤 척박한 환경에서도 끝내 뿌리를 내리고 살아남는 질긴 생명력을 지닌 사주입니다. 겉으로는 부드럽고 상냥해 보여 주변 사람들이 쉽게 다가오지만, 내면에는 누구도 꺾지 못하는 치밀한 계산과 현실 감각이 살아 있습니다.`,
-            shadow: `주변의 눈치를 살피고 관계를 원만히 지키려다 보니 정작 내 속마음을 삭이며 혼자 앓는 날이 많습니다. 남의 부탁을 거절하지 못해 떠안은 짐 때문에 정작 내 것을 놓치는 순간만 경계한다면, 바람이 불어도 부러지지 않는 유연함이 최고의 무기가 됩니다.`,
-            wealth: `한방의 투기보다는 사람과 정보, 네트워크를 엮어 꾸준히 실속을 챙기는 데 탁월한 재주가 있습니다. 중개·기획·콘텐츠·교육·협업 분야에서 여러 갈래의 수익 파이프를 만들어 내며, 티 나지 않게 알짜 자산을 모으는 알부자 명식입니다.`,
-            love: `사랑에 빠지면 상대의 취향과 기분까지 세심하게 챙기는 다정한 연인입니다. 그러나 서운한 감정을 바로 말하지 않고 마음속에 차곡차곡 쌓아 두었다가 한순간에 마음을 닫아버리는 경향이 있어, 솔직한 표현이 인연을 지키는 열쇠가 됩니다.`,
-            early: `초년운에는 환경의 변화나 이동이 잦아 일찍부터 사람 마음을 읽는 눈치가 발달합니다. 20대 초반까지는 흔들림이 있으나 사회에 발을 들이면서 적응력이 빛을 발하고, 20대 후반에 평생을 함께할 지인이나 멘토를 얻게 됩니다.`,
-            mid: `중년운에는 대인관계의 폭이 넓어지면서 주변의 도움과 협업으로 큰 성과를 만들어 냅니다. 40대 초반 한 차례 선택의 기로에서 갈등이 찾아오지만, 현실적인 실리를 택하는 결단을 내리면서 40대 후반부터 재물과 명예가 동시에 안정됩니다.`,
-            late: `말년운에는 그동안 베풀고 가꾸어 온 인연들이 든든한 울타리가 되어 외롭지 않은 노년을 맞이합니다. 자녀와 가정의 평안 속에서 취미와 여행을 즐기며 마음 편히 지내는 복록이 따릅니다.`
-          },
-          2: {
-            core: `하늘에 뜬 태양(丙火)처럼 숨기려 해도 존재감이 드러나고, 어두운 곳을 환하게 밝히는 열정과 추진력을 타고났습니다. 뒤끝이 없고 솔직담백하며, 한 번 마음이 동하면 주저 없이 몸부터 움직이는 호방한 기질의 소유자입니다.`,
-            shadow: `열정이 한꺼번에 타오르는 만큼 관심사가 식거나 체력이 방전되는 속도도 빠른 편입니다. 감정이 앞선 말 한마디로 다 된 밥에 재를 뿌리거나, 남의 일에 지나치게 오지랖을 부리다 손해를 보는 일만 줄이면 사방에서 귀인이 모여듭니다.`,
-            wealth: `돈을 움켜쥐고 아끼기보다 크게 벌어서 크게 쓰는 스케일을 지녔습니다. 대중을 상대하는 일, 브랜딩, 방송·강의, 영업, 유통처럼 얼굴과 이름을 알리는 무대에서 재물운이 폭발하며, 현금 회전이 빠른 사업 구조에서 큰돈을 만집니다.`,
-            love: `사랑할 때 밀고 당기는 법 없이 온 마음을 다해 표현하는 뜨거운 연애 스타일입니다. 금방 불타오르는 만큼 상대의 미지근한 반응에 쉽게 상처받기도 하므로, 감정의 온도가 비슷하고 리액션이 좋은 상대를 만날 때 최고의 궁합을 이룹니다.`,
-            early: `초년운에는 호기심이 왕성해 한곳에 가만히 앉아 있기보다 여러 분야를 기웃거리며 경험을 쌓습니다. 학업 성적과 무관하게 20대부터 남들보다 빠른 사회 경험과 대외 활동으로 두각을 나타내기 시작합니다.`,
-            mid: `중년운에는 사회적인 무대가 넓어지며 책임과 권한이 동시에 커집니다. 30대 중반에 한 번의 큰 이동이나 독립을 거친 뒤, 40대 중후반에 그동안 뿌려 놓은 인맥과 역량이 결실을 맺어 인생의 황금기를 맞이합니다.`,
-            late: `말년운에는 젊은 시절의 조급함이 사라지고 따뜻한 덕망을 갖춘 어른으로 존경받습니다. 재정적인 여유와 함께 사람들과 어울리며 활기차고 당당한 노년을 보내는 운세입니다.`
-          },
-          3: {
-            core: `어둠 속을 비추는 등불과 용광로(丁火)처럼 겉은 고요하고 온화해 보이지만 속에는 뜨거운 집중력과 예리한 통찰을 품은 명식입니다. 남들이 대충 지나치는 디테일을 정확히 짚어내며, 한 분야에 파고들면 끝장을 보는 집념이 있습니다.`,
-            shadow: `생각이 깊고 감수성이 예민한 탓에 사소한 말에도 밤잠을 설칠 만큼 혼자 고민을 키우는 경향이 있습니다. 완벽하게 준비되지 않으면 시작조차 망설이는 완벽주의만 내려놓는다면, 결정적인 순간에 판세를 뒤집는 승부사로 빛납니다.`,
-            wealth: `넓게 벌리는 사업보다 남들이 흉내 내지 못하는 전문 기술, 연구, 디자인, 컨설팅, 금융·기획처럼 깊이로 승부하는 분야에서 높은 부가가치를 올립니다. 한 번 자리 잡으면 쉽게 흔들리지 않는 알찬 재물 복을 지녔습니다.`,
-            love: `겉으로 화려한 이벤트를 하기보다 상대가 필요로 하는 것을 조용히 챙겨 주는 헌신적이고 깊은 사랑을 합니다. 다만 속마음을 잘 드러내지 않아 상대가 오해할 수 있으며, 한 번 신뢰가 깨지면 미련 없이 돌아서는 단호함도 함께 지녔습니다.`,
-            early: `초년운에는 내면의 세계가 깊어 또래보다 조숙하다는 이야기를 들으며 자랍니다. 여러 친구를 두루 사귀기보다 마음이 통하는 소수의 깊은 인연을 맺으며, 20대 중반 이후 전문성을 찾으면서 진가가 드러납니다.`,
-            mid: `중년운에는 쌓아 온 실력과 안목이 인정받아 조직의 핵심 브레인이나 독립 전문가로 우뚝 섭니다. 40대 초반 한 차례 판단의 기로에서 신중함을 발휘하면, 40대 후반부터 50대까지 흔들림 없는 재물과 지위를 누립니다.`,
-            late: `말년운에는 예리하던 신경이 한결 편안해지며 지적·문화적 여유를 즐기는 삶이 펼쳐집니다. 경제적 안정은 물론 주변의 신뢰 속에 품위 있고 안온한 노년을 맞이합니다.`
-          },
-          4: {
-            core: `거대한 태산(戊土)처럼 묵직한 신용과 포용력을 지녀, 주변 사람들이 힘든 일이 생기면 가장 먼저 기대고 싶어 하는 버팀목 같은 사주입니다. 가벼운 농담이나 잔꾀를 싫어하며, 한 번 약속한 일은 어떤 손해를 보더라도 지켜내는 뚝심이 있습니다.`,
-            shadow: `변화를 싫어하고 자기 방식을 고수하려는 고집이 강해, 시대의 흐름이 바뀌는데도 한자리에 버티고 서 있다가 기회를 놓치는 경우가 생깁니다. 남의 속사정을 다 받아주느라 정작 내 속이 곪아가는 줄 모르는 우직함만 덜어내면 천하를 품을 그릇입니다.`,
-            wealth: `단기 시세차익이나 유행 타는 일보다 부동산, 토지, 중장기 투자, 플랫폼·관리 사업처럼 시간이 지날수록 가치가 쌓이는 재물과 인연이 깊습니다. 젊은 시절에는 모이는 속도가 더뎌 보여도 중년 이후 묵직한 자산을 형성합니다.`,
-            love: `연애 초기에는 표현이 서툴고 무뚝뚝해 보일 수 있으나, 시간이 흐를수록 변치 않는 한결같음으로 상대를 안심시키는 타입입니다. 가벼운 만남보다 결혼과 미래를 전제로 한 진지한 관계에서 진가가 발휘됩니다.`,
-            early: `초년운에는 집안의 기대나 책임을 일찍부터 의식하며 성실하게 기본기를 다집니다. 20대에는 남들보다 조금 늦게 빛을 보는 듯 느껴질 수 있으나, 그 시간들이 훗날 무너지지 않는 단단한 토대가 됩니다.`,
-            mid: `중년운(30대~50대)에 접어들며 그동안 쌓아 온 신용이 큰 재물과 직책으로 돌아옵니다. 30대 후반~40대 초반에 주거와 직업의 큰 기반을 다지고, 40대 후반부터는 주도권을 쥐고 사업을 확장하거나 조직을 이끄는 운입니다.`,
-            late: `말년운에는 재산과 가정의 안정이 뚜렷해져 큰 걱정 없이 평안한 노후를 보냅니다. 자식과 후배들에게 든든한 울타리가 되어 주며 존경과 복록을 함께 누리는 말년입니다.`
-          },
-          5: {
-            core: `기름진 전답과 정원(己土)처럼 실속 있고 현실적인 감각이 뛰어나며, 사람을 편안하게 품어 주는 따뜻한 생활력을 타고났습니다. 겉치레보다 내실을 중시하고, 주어진 환경 속에서 어떻게든 결과를 만들어 내는 성실한 실무형 인재입니다.`,
-            shadow: `매사를 꼼꼼하게 챙기려다 보니 걱정이 꼬리를 물고, 가까운 사람들에게 잔소리나 희생으로 마음을 표현하다가 오히려 서운함을 듣는 일이 생깁니다. 남을 챙기는 만큼 나 자신을 먼저 대접할 때 인생의 운기가 크게 트입니다.`,
-            wealth: `큰 모험을 하기보다 꾸준한 현금 흐름과 알뜰한 자산 관리로 부를 일구는 타입입니다. 교육, 부동산 임대, 유통, 요식·생활 서비스, 행정·재무 분야에서 탁월한 수완을 발휘하며, 불황에도 흔들리지 않는 생활 기반을 구축합니다.`,
-            love: `화려한 말보다 따뜻한 밥 한 끼, 세심한 배려로 사랑을 증명하는 현실적이고 다정한 연인입니다. 상대에게 헌신적인 만큼 내가 쏟은 정성에 비해 상대의 반응이 무딜 때 깊은 외로움을 느끼므로, 내 바람을 분명히 요구하는 태도가 필요합니다.`,
-            early: `초년운에는 부모나 주변 환경에 순응하며 성실하게 제 몫을 해내는 편입니다. 20대 중반 이후 사회생활을 하면서 꼼꼼함과 성실성을 인정받아 주변의 신뢰를 얻기 시작합니다.`,
-            mid: `중년운에는 가정과 일터 양쪽에서 중추적인 역할을 맡으며 바쁘게 움직입니다. 40대 초반 한 차례 환경 변화나 이직·창업의 계기를 겪은 뒤, 40대 후반부터 실속 있는 재산 증식과 안정된 생활 궤도에 올라섭니다.`,
-            late: `말년운에는 일에 대한 부담을 내려놓고 가족들과 오붓하게 일상을 즐기는 평온한 시기가 찾아옵니다. 재정적인 안정 속에 마음이 한결 너그러워져 여유로운 노년을 보냅니다.`
-          },
-          6: {
-            core: `단단한 바위와 무쇠(庚金)처럼 옳고 그름이 분명하고, 한 번 결단하면 뒤를 돌아보지 않는 강인한 추진력을 지닌 명식입니다. 위기 상황일수록 냉철하게 중심을 잡으며, 불의나 비효율을 참지 못하는 개혁가적 기질이 살아 있습니다.`,
-            shadow: `원칙과 기준이 너무 칼같아서 본의 아니게 날카로운 말투로 주변 사람들에게 상처를 주거나 고립을 자초하는 순간이 있습니다. 무쇠가 불을 만나 명검이 되듯, 강인함에 부드러운 배려 한 스푼이 더해질 때 비로소 세상을 호령하는 큰 인물이 됩니다.`,
-            wealth: `명확한 성과 보상 체계, 금융, 법무, 기술·엔지니어링, 제조, 조직 관리 분야에서 큰 재물을 이룹니다. 애매한 동업보다 권한과 책임이 분명한 구조에서 수익이 극대화되며, 결단력 있는 투자로 큰 몫을 챙기는 힘이 있습니다.`,
-            love: `겉으로는 무심하고 쿨해 보이지만 내 사람에게는 누구보다 의리가 깊고 책임감이 강한 타입입니다. 감정적인 호소보다 행동과 약속으로 신뢰를 보여 주며, 자존심을 건드리지 않고 존중해 주는 상대를 만날 때 깊은 애정을 쏟습니다.`,
-            early: `초년운에는 승부욕과 독립심이 강해 또래보다 일찍 세상의 냉혹함과 현실을 깨닫습니다. 20대에는 부딪히며 깨지는 시행착오를 겪더라도, 그 과정이 훗날 누구도 넘볼 수 없는 단단한 내공이 됩니다.`,
-            mid: `중년운에는 결단력과 실행력이 빛을 발하며 조직의 핵심 리더나 독자적인 사업가로 자리매김합니다. 40대 중반에 한 번의 큰 승부수를 던져 성공의 발판을 마련하고, 50대 초반까지 재물과 명예가 가파르게 상승합니다.`,
-            late: `말년운에는 날카롭던 칼날이 거두어지고 묵직한 연륜과 여유를 갖춘 어른으로 살아갑니다. 경제적 기반이 확고하여 아랫사람들의 존경을 받으며 당당한 노후를 누립니다.`
-          },
-          7: {
-            core: `제련된 보석과 예리한 조각칼(辛金)처럼 섬세한 심미안과 정교한 분석력을 타고난 사주입니다. 남들이 보지 못하는 허점을 단번에 꿰뚫어 보며, 자존심이 강하고 깔끔해 어디서나 자기만의 품격과 기준을 지키는 사람입니다.`,
-            shadow: `스스로에게도 엄격하고 타인에게도 기준이 높다 보니 마음의 경계심이 쉽게 풀리지 않고 예민해지는 날이 많습니다. 지금까지 삶이 순탄치 않았던 것은 부족해서가 아니라 보석이 빛을 내기 위해 다듬어지는 과정이었으니, 스스로를 다그치기보다 믿어 줄 때 운의 문이 활짝 열립니다.`,
-            wealth: `박리다매보다 고부가가치 전문직, 디자인·미용·패션, 정밀 기획, 의료·컨설팅, 금융 분석처럼 남다른 안목이 필요한 영역에서 큰돈을 법니다. 소수 정예의 고객이나 핵심 프로젝트를 통해 알차고 품격 있는 부를 쌓습니다.`,
-            love: `아무에게나 쉽게 마음을 열지 않지만, 한 번 기준을 통과한 사람에게는 세심하고 지적인 매력을 아낌없이 보여 줍니다. 무례하거나 자기 관리를 소홀히 하는 상대에게는 정이 순식간에 식으므로, 서로의 품격을 지켜 주는 대등한 관계에서 오래 행복합니다.`,
-            early: `초년운에는 감수성과 자존심이 강해 내면의 갈등이 많으나, 일찍부터 자신만의 취향과 재능을 발견합니다. 20대 후반에 접어들며 섬세한 실력을 인정받아 사회적인 발판을 마련하게 됩니다.`,
-            mid: `중년운에는 남다른 전문성과 안목이 빛을 발하며 업계에서 이름 있는 전문가로 자리 잡습니다. 40대 초반 인간관계와 진로의 정리를 한 차례 거친 뒤, 40대 후반부터 50대까지 경제적 안정과 사회적 인정을 동시에 거머쥡니다.`,
-            late: `말년운에는 예민하던 긴장감이 풀리고 삶이 한결 부드럽고 온화해집니다. 경제적 여유 속에서 취향에 맞는 문화생활과 여행을 즐기며 품위 있는 말년을 보냅니다.`
-          },
-          8: {
-            core: `끝없이 흐르는 큰 바다와 대하(壬水)처럼 스케일이 크고 지혜로우며, 어떤 환경에서도 막히면 돌아가고 고이면 넘쳐흐르는 유연한 지략가입니다. 총명하고 임기응변에 능해 큰 판의 흐름을 읽는 눈이 남다릅니다.`,
-            shadow: `생각이 많고 관심사가 넓어 한 곳에 뿌리를 내리기까지 시간이 걸리며, 속마음을 좀처럼 드러내지 않아 주변에서 속을 알 수 없다는 말을 듣기도 합니다. 목표 하나를 정해 끝까지 밀고 나가는 뚝심만 더해진다면 물이 바다를 이루듯 거대한 성취를 이룹니다.`,
-            wealth: `유통, 무역, IT·플랫폼, 기획, 교육, 컨설팅, 해외·이동 관련 분야에서 재물운이 크게 열립니다. 고정된 월급보다 흐름을 타고 확장되는 구조에서 큰돈을 만지며, 중년 이후 재물의 규모가 남다르게 커집니다.`,
-            love: `구속과 집착을 가장 답답해하며, 대화가 통하고 지적 호기심을 자극하는 자유로운 연애를 선호합니다. 상대의 단점까지 넓게 이해하는 포용력이 있으나, 마음이 식으면 파도처럼 조용히 멀어지는 기질도 함께 지녔습니다.`,
-            early: `초년운에는 호기심이 많고 이동수가 있어 한곳에 머물기보다 다양한 세상과 사람을 경험합니다. 20대에는 방황처럼 보였던 경험들이 20대 후반을 지나며 모두 값진 자산으로 연결됩니다.`,
-            mid: `중년운에는 넓은 시야와 인맥이 본격적으로 돈을 벌어다 주는 시기가 찾아옵니다. 30대 후반~40대 초반에 새로운 분야로 확장하거나 독립하여 큰 성취를 이루고, 40대 후반부터는 재물과 명성이 크게 일어납니다.`,
-            late: `말년운에는 깊고 넓은 지혜로 주변 사람들을 이끄는 스승이나 조언자의 역할을 하게 됩니다. 경제적인 풍요와 함께 자유롭게 여행하고 삶을 즐기는 유유자적한 말년입니다.`
-          },
-          9: {
-            core: `조용히 스며드는 봄비와 이슬(癸水)처럼 섬세한 직관과 뛰어난 공감 능력을 지닌 명식입니다. 겉으로 요란하게 드러내지 않으면서도 사람의 마음을 읽고 상황을 유리하게 이끄는 부드러운 카리스마와 지혜가 있습니다.`,
-            shadow: `머릿속으로 시뮬레이션을 너무 많이 돌리다 보니 시작도 전에 걱정부터 앞서거나, 감정의 기복이 내면으로 파고들어 혼자 지치는 때가 있습니다. 작은 물방울이 바위를 뚫듯 당신의 꾸준함은 이미 강력한 무기이니, 생각을 멈추고 한 걸음 내딛는 순간 운명이 빠르게 움직입니다.`,
-            wealth: `기획, 연구, 심리·상담, 교육, 작가·콘텐츠, 재무·세무, 특수 전문직처럼 섬세한 두뇌와 직관을 쓰는 분야에서 꾸준하고 알찬 재물을 모읍니다. 요행을 바라지 않고 실력을 쌓아 30대 중반 이후 안정적인 부를 일구는 타입입니다.`,
-            love: `상대의 작은 표정 변화까지 알아채는 다정하고 로맨틱한 연애를 합니다. 정서적 교감과 대화가 무엇보다 중요하며, 거칠고 무신경한 상대보다 내 마음을 세심하게 헤아려 주는 따뜻한 사람을 만날 때 깊은 행복을 느낍니다.`,
-            early: `초년운에는 감수성이 풍부하고 생각이 깊어 내면의 성장이 빠르게 이루어집니다. 20대에는 주변 환경에 영향을 받기 쉬우나, 20대 후반에 자신만의 확고한 가치관과 전문 영역을 세우게 됩니다.`,
-            mid: `중년운에는 섬세한 통찰력과 성실함이 빛을 발하며 주변의 두터운 신임을 얻습니다. 40대 초반 한 차례 진로나 환경의 변화를 겪은 뒤, 40대 후반부터 50대까지 경제적 안정과 평온한 성취를 누립니다.`,
-            late: `말년운에는 복잡하던 고민이 걷히고 마음이 한결 가벼워지며 평안한 노후를 맞이합니다. 가정의 화목과 경제적 안정 속에서 여유롭게 일상을 누리는 복된 말년입니다.`
-          }
-        };
-
-        const stemStory = STEM_NARRATIVES[dayStem.idx] || STEM_NARRATIVES[0];
-        const strengthText = analysis.isStrong
-          ? `원국 전체의 기운이 일간을 단단히 받쳐 주는 신강(身强, ${analysis.strengthScore}점) 명식이라 남에게 의지하기보다 스스로 결정하고 밀어붙일 때 운이 살아납니다.`
-          : `주변 환경과 기운의 흐름을 민감하게 받아들이는 신약(身弱, ${analysis.strengthScore}점) 명식이라 무리하게 혼자 짊어지기보다 좋은 동료·시스템과 호흡을 맞출 때 훨씬 큰 힘을 발휘합니다.`;
-
-        const elementBalanceInsight = `사주 여덟 글자 중 ${domMeta.name}(${domMeta.hanja}) 기운이 가장 강하게 자리 잡고 ${weakMeta.name}(${weakMeta.hanja}) 기운이 부족한 구조를 띠고 있습니다. ${domMeta.trait}이 남들보다 탁월하게 발휘되는 반면, ${weakMeta.name}(${weakMeta.hanja})의 기운이 비어 있어 ${dayStemProfile.caution}이 나타날 때 균형이 흔들리곤 합니다. 이 원국의 열쇠가 되는 용신은 ${yongMeta.name}(${yongMeta.hanja})이므로, ${yongMeta.trait}이 살아나는 환경(${yongMeta.item})을 가까이 둘 때 막혔던 운의 물꼬가 시원하게 트입니다.`;
-
-        const strengthArc = analysis.isStrong
-          ? `스스로 판을 세우고 주도하는 ${iljuKo}(${iljuHj})의 추진력이 30~40대 중년에 가장 크게 빛나며`
-          : `단단한 기준과 ${topGod1}의 호흡을 다진 뒤 중년 이후에야 진짜 결실의 판이 열리는 ${iljuKo}(${iljuHj})의 흐름으로`;
-        const yongsinFinish = analysis.yongsinElement === 'water' || analysis.yongsinElement === 'wood'
-          ? `${yongMeta.name}(${yongMeta.hanja}) 기운이 뻗어 나갈 때 인생의 계절이 한층 넓게 트입니다.`
-          : `${yongMeta.name}(${yongMeta.hanja}) 기운이 중심을 잡아 줄 때 쌓아 둔 내공이 단단한 성과로 이어집니다.`;
-
-        const tabConfig = {
-          personality: [
-            makeSection('1. 타고난 기질과 내면의 본질', [
-              `${analysis.name}님은 ${iljuKo}(${iljuHj}) 일주를 중심으로 태어나, ${stemStory.core}`,
-              `${strengthText}`,
-              `사회적 얼굴인 월주에 '${analysis.monthPillar.tenGod}', 뿌리인 연주에 '${analysis.yearPillar.tenGod}'이 자리하고 원국 전반에 '${topGod1}'과 '${topGod2}'의 기운이 짙게 배어 있어, 평상시에는 ${god1.trait}으로 중심을 잡다가도 결정적인 순간에는 ${god2.trait}이 발동해 남다른 승부 근성과 분별력을 발휘합니다.`
-            ], true),
-            makeSection('2. 시련 극복의 힘과 오행 기운의 작동 방식', [
-              `${stemStory.shadow}`,
-              `형충과 변화의 바람을 겪으면서도 쉽게 무너지지 않는 이유는 일주 자체에 내재된 자생력 때문이며, 시련을 겪을수록 오히려 판단력이 단단해지는 대기만성형 기질을 품고 있습니다.`,
-              `${elementBalanceInsight}`
-            ]),
-            makeSection('3. 기질·성격 핵심 요약과 방향', [
-              `${iljuKo}(${iljuHj}) 일주 명식은 '${dayStemProfile.title}'의 기상을 지닌 사주로, ${dayStemProfile.focus}이 인생을 이끄는 가장 강력한 무기입니다.`,
-              `남의 시선이나 속도에 휘둘려 스스로를 다그치기보다, 강인한 기준 위에 ${yongMeta.name}(${yongMeta.hanja})의 유연함을 더할 때 비로소 흔들리지 않는 인생의 황금기가 열립니다.`
-            ])
-          ],
-          wealth: [
-            makeSection('1. 재물 그릇의 크기와 돈이 모이는 구조', [
-              `${stemStory.wealth}`,
-              `원국에서 '${topGod1}'과 '${topGod2}'의 기운이 재물의 흐름을 주도하므로, 단순한 반복 노동보다 ${god1.work} 및 ${god2.work} 영역에서 자신의 가치를 높일 때 소득의 단위가 달라집니다.`,
-              `${dayStemProfile.wealthStyle}에 최적화된 명식이라 조직에 몸담더라도 실무자보다 기획·총괄·전문직처럼 권한과 전문성이 보장되는 자리에서 연봉과 인센티브가 크게 상승합니다.`
-            ], true),
-            makeSection('2. 돈을 벌고 지키는 패턴과 시기별 전환점', [
-              `${analysis.isStrong ? '스스로 주도권을 쥐고 판을 설계할 때는 큰 수익을 만들어 내지만, 주변의 부추김에 휩쓸려 무리하게 판을 키우면 한 번에 자금이 묶일 수 있습니다.' : '실속과 안정성을 챙기는 감각이 뛰어나 큰 손실은 피하는 편이나, 결정적인 승부처에서 지나치게 망설이다 좋은 기회를 남에게 넘겨주는 일이 생깁니다.'}`,
-              `특히 ${domMeta.name}(${domMeta.hanja}) 기운이 과열되는 시기에는 감정적인 지출이나 체면치레성 소비가 늘어나므로 문서와 숫자를 먼저 확인하는 습관이 재산을 지킵니다.`,
-              `20대~30대 초반까지는 돈을 모으기보다 실력과 인맥이라는 무형 자산을 쌓는 시기이며, 30대 후반을 기점으로 돈이 돈을 부르는 구조가 잡혀 40대 중후반에는 묵직한 자산으로 결실을 맺습니다.`
-            ]),
-            makeSection('3. 재물·적성 핵심 요약과 방향', [
-              `${iljuKo} 일주의 재물운은 단기 요행이 아닌 '${dayStemProfile.wealthStyle}'에서 나옵니다.`,
-              `${god1.work} 분야에서 전문성을 세우고 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 생활과 일의 구조에 살릴 때 재물 활동의 참고 방향으로 해석할 수 있습니다.`
-            ])
-          ],
-          love: [
-            makeSection('1. 연애 본능과 마음이 끌리는 이성상', [
-              `${stemStory.love}`,
-              `사주에 '${topGod1}'과 '${topGod2}'의 기운이 강하게 작용하여 연애에서도 ${god1.rel}과 ${god2.rel}을 추구합니다.`,
-              `겉모습이 화려한 사람보다 대화가 막힘없이 통하고 내 삶의 기준을 존중해 주는 상대를 만날 때 깊은 애정이 싹트며, 일찍 불타오르는 풋사랑보다 가치관과 생활 리듬이 무르익은 뒤에 만나는 인연이 훨씬 단단하고 오래갑니다.`
-            ], true),
-            makeSection('2. 반복되는 갈등의 원인과 배우자복의 결', [
-              `${isFemale ? '여성(坤命) 명식에서 일주와 십성의 호흡을 보면, 상대에게 의지하고 싶으면서도 동시에 내 자존심과 영역을 지키려는 마음이 공존합니다.' : '남성(乾命) 명식에서 일주와 십성의 호흡을 보면, 내 사람을 책임지려는 마음이 큰 만큼 내 방식대로 관계를 이끌려는 주도성이 강하게 나타납니다.'}`,
-              `갈등이 생길 때는 사랑이 식어서가 아니라 ${dayStemProfile.caution} 때문에 속마음과 다른 말이나 침묵이 먼저 나가면서 오해가 깊어지는 경우가 많습니다.`,
-              `서로의 일과 개인 시간을 존중하면서도 힘든 날 기댈 수 있는 동반자형 배우자와 인연이 깊어, 결혼 후 함께 생활 기반을 키워 가는 복이 따릅니다.`
-            ]),
-            makeSection('3. 연애·인연 핵심 요약과 방향', [
-              `${dayStemProfile.loveStyle}의 매력을 지닌 사주로, 신뢰와 대화가 뒷받침될 때 가장 깊고 따뜻한 사랑을 이룹니다.`,
-              `상대의 행동을 혼자 해석해 단정 짓기보다 서운한 지점을 부드러운 언어로 바로 표현할 때 평생을 함께할 귀한 인연이 곁에 오래 머뭅니다.`
-            ])
-          ],
-          luck: [
-            makeSection('1. 막힌 운을 뚫어 주는 핵심 용신과 공간 개운', [
-              `${analysis.name}님의 원국에서 기운의 균형을 잡아 주는 핵심 열쇠는 ${yongMeta.name}(${yongMeta.hanja}) 기운입니다.`,
-              `원국에 ${domMeta.name}(${domMeta.hanja})이 치우치고 ${weakMeta.name}(${weakMeta.hanja})이 부족해 답답함이 생길 때마다 ${yongMeta.trait}을 보충해 주면 꼬였던 일들이 의외로 쉽게 풀려나갑니다.`,
-              `실생활에서는 ${yongMeta.item}과 연관된 색감·소재·활동을 가까이 두고, 집이나 책상 주변의 묵은 물건을 비워 공기를 환기하는 것만으로도 정체된 기운이 순환하며 새로운 기회가 들어올 자리가 열립니다.`
-            ], true),
-            makeSection('2. 인간관계와 타이밍을 타는 운용 전략', [
-              `운이 상승하는 시기에는 반드시 사람을 통해 좋은 소식이 들어오므로, ${dayStemProfile.caution}이 올라올 때마다 한 박자 숨을 고르고 감사와 인정을 먼저 건네는 태도가 곁에 있던 사람을 든든한 귀인으로 바꿉니다.`,
-              `기운이 뻗어 나가는 상승기에는 주저하지 말고 실행에 옮겨 결실을 거두고, 기운이 잠기는 조정기에는 억지로 판을 벌리기보다 배움과 체력 비축에 집중하는 것이 좋습니다.`,
-              `비움과 채움의 리듬을 정확히 탈 때 인생의 운의 파도가 가장 높게 솟구칩니다.`
-            ]),
-            makeSection('3. 개운법 핵심 요약과 방향', [
-              `균형 용신 ${yongMeta.name}(${yongMeta.hanja})의 기운(${yongMeta.item})을 일상에 들이고, 묵은 습관과 불필요한 긴장을 비워 내는 것이 전통적으로 제안되는 참고 방식입니다.`,
-              `소통의 문을 열고 흐름에 몸을 실을 때 당신의 계절은 가장 찬란하게 피어납니다.`
-            ])
-          ],
-          career: [
-            makeSection('1. 타고난 직업적 무기와 조직·독립의 적합성', [
-              `${analysis.name}님은 '${topGod1}'과 '${topGod2}'의 역량이 결합되어 ${god1.work} 및 ${god2.work} 분야에서 남다른 경쟁력을 발휘합니다.`,
-              `시키는 일만 수동적으로 처리하기보다 일의 전체 맥락을 파악하고 개선점을 찾아낼 때 능력을 인정받습니다.`,
-              `${analysis.isStrong ? '조직 안에서도 독립적인 권한이 주어지는 팀장·기획자·전문직이나 자기 사업을 운영할 때 역량이 100% 발휘되며, 간섭이 심하고 수직적인 환경에서는 답답함을 느껴 이직이나 독립을 결심하기 쉽습니다.' : '체계와 목표가 분명한 조직, 혹은 든든한 파트너와 역할을 나누는 구조에서 안정적으로 큰 성과를 내며, 전문 자격이나 기술을 확보해 두면 나이가 들수록 몸값이 높아집니다.'}`
-            ], true),
-            makeSection('2. 커리어 도약의 결정적 시기와 대인 전략', [
-              `30대 초중반에는 직무나 환경이 한 차례 바뀌면서 진짜 내 적성을 찾아가는 과정을 겪고, 40대에 접어들면서 그동안 쌓아 온 실력과 평판이 직책과 명예로 보상받습니다.`,
-              `중요한 이동수는 감정적인 퇴사가 아니라 다음 자리가 준비된 상태에서 움직일 때 대길하며, 일 처리가 깔끔한 만큼 주변 동료들에게 다소 차갑다는 인상을 줄 수 있으니 성과에 대한 공을 나누고 소통을 부드럽게 이어 가는 것이 유리합니다.`,
-              `윗사람의 신임과 아랫사람의 지지가 동시에 모일 때 조직의 핵심 축으로 자리매김합니다.`
-            ]),
-            makeSection('3. 직업·관운 핵심 요약과 방향', [
-              `${dayStemProfile.focus}과 ${god1.work} 역량이 직업운을 지탱하는 가장 단단한 기둥입니다.`,
-              `남들과 같은 길로 경쟁하기보다 나만의 전문성을 무기로 삼아 중년 이후 확실한 자기 이름 석 자를 세우게 됩니다.`
-            ])
-          ],
-          health: [
-            makeSection('1. 사주 오행으로 읽는 체질과 에너지 소모 패턴', [
-              `원국에 ${domMeta.name}(${domMeta.hanja}) 기운이 강하게 뭉쳐 있고 ${weakMeta.name}(${weakMeta.hanja}) 기운이 약한 편이라, 체력이 떨어질 때 특정 부위로 피로가 집중되는 체질입니다.`,
-              `겉으로는 씩씩해 보여도 속으로 긴장을 놓지 못해 에너지를 과소모하는 경향이 있으며, 업무나 인간관계에서 스트레스가 쌓이면 가장 먼저 수면의 질이 떨어지거나 소화기·신경계·근육의 뻐근함으로 신호가 옵니다.`,
-              `큰 병보다 만성 피로와 예민함이 누적되는 것을 경계해야 하며 몸이 보내는 작은 경고등을 놓치지 않는 세심함이 필요합니다.`
-            ], true),
-            makeSection('2. 몸과 마음의 열기를 식히는 회복 루틴과 관리법', [
-              `균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 살려 호흡을 깊게 내쉬는 유산소 운동, 산책, 반신욕, 규칙적인 수분 섭취를 생활화하면 뭉쳤던 기혈이 빠르게 풀립니다.`,
-              `밤늦게까지 생각을 이어 가는 습관을 줄이는 것만으로도 컨디션이 놀라울 만큼 회복됩니다.`,
-              `30대까지는 체력을 믿고 무리하기 쉬우나 40대 이후부터는 생활 리듬의 불규칙함이 곧바로 체력 저하로 이어지므로, 일과 휴식의 경계를 분명히 긋는 습관이 중·말년의 활력을 좌우합니다.`
-            ]),
-            makeSection('3. 건강·체질 핵심 요약과 방향', [
-              `${domMeta.name}(${domMeta.hanja})의 과열을 식히고 ${yongMeta.name}(${yongMeta.hanja}) 기운으로 일상의 리듬을 채우는 것이 건강 관리의 핵심입니다.`,
-              `충분한 숙면과 규칙적인 이완 루틴이 평생 흔들리지 않는 체력과 맑은 정신을 지켜 줍니다.`
-            ])
-          ],
-          family: [
-            makeSection('1. 원국에 나타난 부모덕과 어린 시절의 공기', [
-              `조상과 부모의 자리를 뜻하는 연주에 '${analysis.yearPillar.tenGod}', 성장기를 뜻하는 월주에 '${analysis.monthPillar.tenGod}'이 자리하고 있습니다.`,
-              `물질적으로 아주 부족하거나 넘치기보다, 일찍부터 스스로 판단하고 책임져야 하는 분위기 속에서 내면의 독립심이 자라난 명식입니다.`,
-              `평소에는 표현이 무뚝뚝하거나 각자의 생활에 집중하는 듯 보여도, 집안에 중요한 일이나 위기가 닥치면 결국 중심에 서서 해결사 역할을 맡게 되는 묵직한 책임감을 지녔습니다.`
-            ], true),
-            makeSection('2. 가까울수록 생기는 갈등과 거리 조절의 지혜', [
-              `가족이라는 이유로 기대치가 높아지거나 말투가 직설적으로 나가면서 서로에게 서운함을 남기는 경우가 종종 생깁니다.`,
-              `적당한 심리적·물리적 거리를 유지하며 서로의 독립된 삶을 인정할 때 오히려 부모·형제·배우자와의 정이 더욱 깊고 애틋하게 유지됩니다.`,
-              `가정 안에서는 옳고 그름을 따지는 논리보다 따뜻한 공감 한마디와 작은 안부가 집안의 기운을 편안하게 안정시키는 열쇠가 됩니다.`
-            ]),
-            makeSection('3. 가정·부모덕 핵심 요약과 방향', [
-              `스스로의 힘으로 가정을 일으키고 지키는 든든한 기둥 같은 명식입니다.`,
-              `부드러운 말투와 적정한 거리 조절을 실천할 때 가족 모두의 평안과 화목이 오래도록 이어집니다.`
-            ])
-          ],
-          social: [
-            makeSection('1. 대인관계의 색깔과 인생에 나타나는 귀인의 모습', [
-              `${analysis.name}님은 겉치레로 수많은 사람을 만나기보다, 한 번 인연을 맺으면 진심과 신용으로 오래 이어 가는 깊이 있는 대인관계를 추구합니다.`,
-              `'${topGod1}'과 '${topGod2}'의 기운이 어우러져 ${god1.rel}과 ${god2.rel}을 자연스럽게 만들어 내며, 이 사주에서 귀인은 멀리 있는 화려한 인물이 아니라 당신의 성실함과 일관된 태도를 묵묵히 지켜보던 선배·동료·전문가의 모습으로 찾아옵니다.`,
-              `혼자 끙끙 앓지 않고 신뢰할 수 있는 사람에게 조언을 구할 때 뜻밖의 해결책과 귀한 기회가 연결됩니다.`
-            ], true),
-            makeSection('2. 인연이 멀어지는 함정과 인맥을 넓히는 소통법', [
-              `상대의 무례함이나 약속 어김을 속으로만 삭이다가 한순간에 마음의 셔터를 내려버리는 단호함이 있어, 때로는 관계가 너무 빠르게 정리되기도 합니다.`,
-              `또한 ${dayStemProfile.caution}이 작동할 때는 상대의 호의마저 경계하며 스스로 외로움을 자초할 수 있으니 마음의 문을 조금 여유롭게 열어 두는 것이 좋습니다.`,
-              `이해관계가 없는 자리에서도 가볍게 안부를 건네고 작은 도움에도 고마움을 분명히 표현할 때 주변에 좋은 사람들이 오래 남습니다.`
-            ]),
-            makeSection('3. 대인·귀인운 핵심 요약과 방향', [
-              `변치 않는 신용과 진정성이 귀인을 부르는 가장 강력한 무기입니다.`,
-              `마음의 벽을 조금만 낮추고 먼저 손을 내밀 때 인생을 함께할 든든한 조력자들이 곁을 채워 줍니다.`
-            ])
-          ],
-          cycle: [
-            makeSection('1. 초년운 (10대 ~ 20대 후반) · 뿌리를 내리는 시기', [
-              `${stemStory.early}`,
-              `이 시기에 겪는 크고 작은 시행착오는 훗날 흔들리지 않는 자기 기준을 세우기 위한 밑거름으로 작동하며, 20대 후반을 지나며 비로소 나에게 맞는 무대의 윤곽이 선명해집니다.`
-            ], true),
-            makeSection('2. 중년운 (30대 ~ 50대 중반) · 판을 키우고 결실을 맺는 시기', [
-              `${stemStory.mid}`,
-              `10년마다 바뀌는 대운과 매년 들어오는 세운에서 균형 용신인 ${yongMeta.name}(${yongMeta.hanja}) 기운을 만날 때는 일과 재물의 확장 가능성을 상징하며, 반대로 기운이 부딪히는 해에는 새로운 확장보다 기존 자산을 지키고 내실을 다지는 수비 전략이 참고할 만한 생활 원칙입니다.`
-            ]),
-            makeSection('3. 말년운 (50대 후반 이후)과 대운·세운 핵심 요약', [
-              `${stemStory.late}`,
-              `${cycleArcByStem[dayStem.idx] || cycleArcByStem[0]} ${strengthArc} ${yongsinFinish} 특히 '${topGod2}' 기운이 맞물리는 시기에 역할과 무대가 확장되며, ${weakMeta.name}(${weakMeta.hanja}) 기운이 채워지는 해에는 정체되었던 일의 해법이 시원하게 열립니다.`
-            ])
-          ],
-          blueprint: [
-            makeSection('1. 당신이라는 사람의 사주 총론과 빛나는 강점', [
-              `${analysis.name}님은 ${iljuKo}(${iljuHj}) 일주에 '${dayStemProfile.title}'의 기상을 품고 태어난 명식입니다.`,
-              `지금까지 삶의 고비마다 쉽게 꺾이지 않고 버텨 온 힘은 당신이 부족해서가 아니라, 그만큼 큰 그릇을 빚어내기 위한 단련의 과정이었습니다.`,
-              `원국에서 빛나는 ${dayStemProfile.focus}과 '${topGod1}'·'${topGod2}'의 역량은 어떤 환경에서도 스스로 길을 찾아내는 생존력과 분별력의 원천이며, 남의 속도에 휘둘리지 않고 걸어온 발자취가 곧 가장 단단한 경쟁력이 됩니다.`
-            ], true),
-            makeSection('2. 더 큰 도약을 위해 비워낼 것과 앞으로의 황금기', [
-              `이제는 혼자 모든 짐을 짊어지려는 긴장과 ${dayStemProfile.caution}을 조금씩 내려놓을 때입니다.`,
-              `부족한 ${weakMeta.name}(${weakMeta.hanja}) 기운과 용신 ${yongMeta.name}(${yongMeta.hanja})의 유연함을 삶에 들이면, 꽉 막혔던 흙을 뚫고 나오는 새싹처럼 운의 흐름이 한결 부드럽고 넓어집니다.`,
-              `당신의 계절은 아직 끝나지 않았으며 오히려 지금까지 다져 온 내공이 본격적으로 꽃망울을 터뜨릴 준비를 마쳤으니, ${strengthModality} 당신의 이름 석 자로 세상에 당당히 설 때 재물과 인연, 명예가 어우러지는 황금기를 맞이하게 됩니다.`
-            ]),
-            makeSection('3. 인생총평 핵심 요약과 방향', [
-              `${iljuKo}(${iljuHj}) 일주의 단단한 본질 위에 ${yongMeta.name}(${yongMeta.hanja})의 균형이 더해질 때 당신의 인생은 비로소 완성됩니다.`,
-              `스스로를 믿고 나아가는 길 위에 늘 든든한 운의 바람이 함께할 것입니다.`
-            ])
-          ]
-        };
-
-        const sections = tabConfig[tabKey] || tabConfig.personality;
-        return sections.join('');
-      } catch (err) {
-        console.error('buildDetailedTabBody error:', err);
-        return `<p class="text-sm text-stone-700 leading-8">상세 풀이를 불러오는 중 문제가 발생했습니다. 다시 시도해 주세요.</p>`;
-      }
-    }
+    function buildDetailedTabBody(key,a){if(!a)return '';const p=DAY_STEM_PROFILES[a.dayPillar.stem.idx],gs=TEN_GOD_LIST.filter(g=>a.tenGodCounts[g]>0).sort((x,y)=>a.tenGodCounts[y]-a.tenGodCounts[x]),g=gs[0],gp=TEN_GOD_PROFILES[g];const rows={personality:[['기본 기질',p.title],['강점',p.focus],['살펴볼 점',p.caution]],wealth:[['재물 성향',p.wealthStyle],['현실적인 점검','수입과 지출, 목표, 위험 감수 수준을 확인하세요.']],career:[['일간의 상징',p.focus],['십성의 직업 키워드',gp.work]],love:[['관계 표현',p.loveStyle],['살펴볼 점',p.caution]],social:[['관계 키워드',gp.rel],['강점',p.focus]]};return (rows[key]||rows.personality).map(x=>cwBlock(...x)).join('')+cwBlock('풀이 기준','일간의 전통적 상징 및 대표 십성 '+g+' '+a.tenGodCounts[g]+'개를 참고합니다. 실제 성격이나 미래를 확정하지 않습니다.');}
 
     function switchTab(tabKey) {
       activeTabKey = TAB_KEYS.includes(tabKey) ? tabKey : 'personality';
@@ -1385,281 +1010,17 @@
       };
     }
 
-    function buildCompatTabBody(tabKey, compat) {
-      try {
-        if (!compat || !compat.a || !compat.b) return '';
-        const a = compat.a;
-        const b = compat.b;
-        const aDay = `${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}`;
-        const bDay = `${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}`;
-        const aProf = DAY_STEM_PROFILES[a.dayPillar.stem.idx] || DAY_STEM_PROFILES[6];
-        const bProf = DAY_STEM_PROFILES[b.dayPillar.stem.idx] || DAY_STEM_PROFILES[4];
-        const aMeta = ELEMENT_META[a.dayPillar.stem.element] || ELEMENT_META.metal;
-        const bMeta = ELEMENT_META[b.dayPillar.stem.element] || ELEMENT_META.earth;
-        const aTopGod = [...TEN_GOD_LIST].sort((x, y) => (b.tenGodCounts[y] || 0) - (b.tenGodCounts[x] || 0))[0] || '정재';
-        const bTopGod = [...TEN_GOD_LIST].sort((x, y) => (a.tenGodCounts[y] || 0) - (a.tenGodCounts[x] || 0))[0] || '비견';
-        const pStyle = 'margin-top:0;margin-bottom:0;font-size:15px;line-height:1.85;color:#292524;';
-
-        const makeSection = (title, paragraphs, isFirst = false) => {
-          const secStyle = isFirst
-            ? 'margin-top:0;margin-bottom:28px;'
-            : 'margin-top:28px;margin-bottom:28px;';
-          const joinedBody = paragraphs
-            .map((text) => String(text || '').trim())
-            .filter(Boolean)
-            .join(' ');
-          return `<section class="deep-dive-section" style="${secStyle}">${formatOvalHeading(title)}<div><p class="deep-dive-p" style="${pStyle}">${joinedBody}</p></div></section>`;
-        };
-
-        const bodies = {
-          personality: [
-            makeSection('1. 두 사람의 기본 성향과 상호 보완점', [
-              `${a.name}님(${aDay} 일주 · ${aMeta.name} 기운, ${aProf.focus})과 ${b.name}님(${bDay} 일주 · ${bMeta.name} 기운, ${bProf.focus})의 궁합 지수는 ${compat.score}점(${compat.gradeLabel})으로, ${compat.relationType}의 흐름을 보입니다.`,
-              `각자 살아온 기준과 호흡이 다르기 때문에 처음 마주했을 때 신선함과 대비가 느껴지며, ${a.name}님이 ${aMeta.name}(${aMeta.trait})의 결로 방향을 잡을 때 ${b.name}님은 ${bMeta.name}(${bMeta.trait})의 결로 현실적인 균형을 잡는 구도가 만들어집니다.`,
-              `한쪽이 치우칠 때 다른 한쪽의 기질이 자연스러운 완충 역할을 하면서 관계의 중심이 단단하게 잡힙니다.`
-            ], true),
-            makeSection('2. 다름이 만드는 시너지와 조심해야 할 성향 충돌', [
-              `${a.name}님의 ${aProf.title} 기질과 ${b.name}님의 ${bProf.title} 기질은 세상을 바라보는 각도가 다르기 때문에 서로 놓치기 쉬운 지점을 짚어 줄 수 있습니다.`,
-              `상대를 내 템포로 끌어당기기보다 다른 기질에서 나오는 시야를 활용할 때 시너지가 커지지만, ${aProf.caution}과 ${bProf.caution}이 동시에 켜지는 순간에는 주도권 다툼이나 섭섭함이 먼저 앞설 수 있습니다.`,
-              `피로가 쌓인 날에는 상대의 말을 단정 짓기보다 한 박자 쉬어 가는 여유가 관계를 지켜 줍니다.`
-            ]),
-            makeSection('3. 성향·호흡 궁합 핵심 요약', [
-              `${aDay}와 ${bDay}의 다른 결을 틀림이 아닌 역할 분담으로 풀어 갈 때 ${compat.score}점(${compat.gradeLabel})의 인연이 더욱 단단해집니다.`,
-              `편안한 공기 속에서 서로의 본모습을 보여 줄 수 있는 관계로 가꾸어 가세요.`
-            ])
-          ],
-          communication: [
-            makeSection('1. 대화 스타일의 차이와 마음이 통하는 순간', [
-              `${a.name}님(${aProf.focus})과 ${b.name}님(${bProf.focus})은 정보를 받아들이고 표현하는 방식에서 각기 다른 색깔을 지닙니다.`,
-              `결론과 실행을 먼저 짚는 결와 감정·배경의 맥락부터 나누는 결이 만나면, 중간 과정이 충분히 공유될 때 오해가 크게 줄어듭니다.`,
-              `일과 성과 이야기뿐 아니라 오늘 느낀 감정이나 사소한 일상이 가볍게 오갈 때 두 분 사이의 정서적 거리가 빠르게 좁혀집니다.`
-            ], true),
-            makeSection('2. 서운함이 쌓이는 지점과 대화가 풀리는 호흡', [
-              `바쁨으로 답이 늦어지거나 속마음이 태도로만 전해질 때 상대는 이유를 알지 못한 채 거리를 느끼게 되므로, 작은 불편함이 쌓이기 전에 담백하게 꺼내지는 대화가 관계의 흐름을 맑게 유지합니다.`,
-              `과거의 일을 되짚기보다 지금 눈앞의 한 가지 주제에 초점이 모일 때 이야기가 앞으로 나아갑니다.`,
-              `감정의 열기가 가라앉은 뒤 차분하게 이어지는 경청의 시간 속에서 두 사람의 신뢰는 훨씬 선명하게 깊어집니다.`
-            ]),
-            makeSection('3. 대화·소통 궁합 핵심 요약', [
-              `${a.name}님과 ${b.name}님 사이에서는 맥락의 공유와 차분한 경청이 대화의 물꼬를 틉니다.`,
-              `미루지 않고 오가는 솔직한 한마디가 두 사람의 관계를 단단하게 묶어 줍니다.`
-            ])
-          ],
-          conflict: [
-            makeSection('1. 갈등이 생기는 지점과 두 사람의 반응 패턴', [
-              `${a.name}님과 ${b.name}님의 갈등은 대부분 가치관의 우열보다 생활 템포, 우선순위, 그리고 ${aProf.caution}·${bProf.caution}의 차이에서 비롯됩니다.`,
-              `${aMeta.name} 기운과 ${bMeta.name} 기운이 맞부딪칠 때는 각자 지키고 싶은 원칙을 내려놓기 어려워 긴장이 생길 수 있습니다.`,
-              `이때 한쪽은 문제를 바로 짚고 정리하려 하고 다른 한쪽은 숨을 고르며 거리를 두려 할 수 있으므로, 서로의 방어 기제를 이해하면 불필요한 상처 주는 말을 크게 줄일 수 있습니다.`
-            ], true),
-            makeSection('2. 관계가 다시 풀리는 전환점과 합의의 기술', [
-              `승패를 가리기보다 두 사람이 다시 편안해지는 쪽으로 마음이 기울 때 갈등의 문턱이 낮아집니다.`,
-              `사과와 감사의 표현이 자연스럽게 오갈 때 갈등의 골이 깊어지지 않으며, 갈등이 지나간 뒤 불편했던 지점을 짧게 짚고 다음의 호흡을 맞춰 두는 과정에서 관계의 내성이 생깁니다.`,
-              `일상의 작은 배려가 겹칠수록 큰 다툼으로 번지는 일은 자연스럽게 줄어듭니다.`
-            ]),
-            makeSection('3. 갈등·화해법 핵심 요약', [
-              `원칙의 대립보다 관계의 편안함이 살아날 때 갈등의 매듭이 풀립니다.`,
-              `${aDay}와 ${bDay}가 서로의 진정 속도를 존중하는 호흡을 익힐 때 다툼 뒤에도 금세 본래의 온기로 돌아옵니다.`
-            ])
-          ],
-          wealth: [
-            makeSection('1. 두 사람의 금전 감각과 공동 재정 흐름', [
-              `${a.name}님(${aProf.wealthStyle})과 ${b.name}님(${bProf.wealthStyle})은 재물을 바라보는 시선에서 서로 다른 강점을 지닙니다.`,
-              `서로의 금전 감각을 탓하기보다 장점을 결합할 때 재물 관리의 시너지가 생기며, 생활비와 저축, 미래 준비의 방향이 초기에 공유될 때 관계 속 금전 긴장이 줄어듭니다.`,
-              `함께 그리는 목표가 뚜렷할수록 소비와 축적의 기준도 자연스럽게 맞춰집니다.`
-            ], true),
-            makeSection('2. 금전 변수를 막고 함께 자산을 쌓는 리듬', [
-              `감정의 기복이 커진 상태에서의 충동 지출이나 무리한 투자·보증은 두 사람의 안정감을 흔드는 요인이 되므로, 큰 금전 움직임은 충분한 상의와 합의가 뒷받침될 때 안전하게 이어집니다.`,
-              `수입과 지출, 저축의 흐름을 주기적으로 함께 살피고 작은 성취를 나누는 과정에서 공동의 기준이 굳어집니다.`,
-              `현실적인 예산과 합이 맞물릴 때 두 분의 재정 기반은 시간이 갈수록 탄탄해집니다.`
-            ]),
-            makeSection('3. 재물·경제관 궁합 핵심 요약', [
-              `${aProf.wealthStyle}과 ${bProf.wealthStyle}의 강점을 역할 분담으로 엮는 것이 재물 궁합의 핵심입니다.`,
-              `투명하게 기준을 공유하고 함께 자산을 설계할 때 두 분의 살림살이가 더욱 단단해집니다.`
-            ])
-          ],
-          romance: [
-            makeSection('1. 설렘과 애정이 피어나는 호흡과 표현 방식', [
-              `두 분의 애정 흐름은 ${compat.gradeLabel}(${compat.score}점)의 바탕 위에서 ${aProf.loveStyle}과 ${bProf.loveStyle}이 어우러질 때 더욱 살아납니다.`,
-              `익숙함 속에서도 작은 이벤트나 따뜻한 말 한마디가 설렘을 이어 가는 불씨가 되며, 애정을 표현하는 방식의 차이를 알아차릴 때 상대가 전하는 마음의 결이 선명하게 읽힙니다.`,
-              `말과 행동의 온도가 일치할 때 연애의 신뢰감이 깊어집니다.`
-            ], true),
-            makeSection('2. 거리가 생기는 순간과 설렘의 온도를 지키는 비결', [
-              `일상의 바쁨이나 외부 피로가 쌓여 무심해질 때 서운함이 조용히 자리 잡는 경향이 있으므로, 짧은 안부와 다정한 시선이 꾸준히 이어질 때 관계의 온기가 유지됩니다.`,
-              `새로운 공간을 함께 걷거나 같은 취미를 나누며 쌓인 추억이 두 사람만의 정서적 자산을 만듭니다.`,
-              `서로를 당연한 배경으로만 두지 않는 세심한 마음이 연애의 생기를 오래도록 지켜 줍니다.`
-            ]),
-            makeSection('3. 애정·설렘 궁합 핵심 요약', [
-              `${a.name}님의 ${aProf.loveStyle}과 ${b.name}님의 ${bProf.loveStyle}이 서로를 향한 배려로 이어질 때 설렘이 오래갑니다.`,
-              `바쁜 일상 속에서도 다정한 관심이 이어질 때 두 분의 사랑은 한층 깊어집니다.`
-            ])
-          ],
-          marriage: [
-            makeSection('1. 결혼 생활의 현실적인 토대와 생활 리듬 조율', [
-              `결혼과 가정은 일상생활의 반복 속에서 맞춰 가는 과정으로, ${aDay} 일주와 ${bDay} 일주의 조합은 ${compat.relationType}의 결 속에서 각자의 생활 습관과 책임감을 어떻게 조율하느냐에 따라 분위기가 달라집니다.`,
-              `현실적인 가사·일정·휴식 배분을 함께 설계할 때 결혼 생활의 안정감이 높아집니다.`,
-              `자라 온 환경과 가족 문화의 차이가 드러날 때 두 사람만의 새로운 일상을 만들어 가는 과정이 시작되며, 주말과 휴일의 리듬이 맞물릴 때 일상의 피로도가 한결 가벼워집니다.`
-            ], true),
-            makeSection('2. 배우자 관계에서 살아나는 동반자 의식과 안정감', [
-              `서로의 빈틈을 메워 주는 동반자 의식과, 지칠 때 기댈 수 있는 심리적 안정감이 결혼 생활의 큰 축이 됩니다.`,
-              `존중과 예의의 결이 유지될수록 세월이 흘러도 관계가 단단하며, 중요한 사안을 함께 나누고 일상의 작은 고마움을 주고받는 흐름 속에서 가정의 온도가 안정됩니다.`,
-              `각자의 개인 시간과 호흡이 존중될 때 부부 관계의 균형이 오래 유지됩니다.`
-            ]),
-            makeSection('3. 결혼·가정운 핵심 요약', [
-              `${aDay}와 ${bDay}가 현실적인 역할 분담과 서로에 대한 존중을 세울 때 결혼운이 빛납니다.`,
-              `두 사람만의 건강한 생활 리듬이 자리 잡을수록 가정의 온기와 안정감이 오래갑니다.`
-            ])
-          ],
-          chemistry: [
-            makeSection('1. 신체적·정서적 끌림과 호흡이 맞물리는 조건', [
-              `두 분 사이의 끌림과 호흡은 ${aMeta.name}(${aMeta.hanja})와 ${bMeta.name}(${bMeta.hanja})의 기운이 만나 만들어 내는 고유한 온도와 리듬에서 비롯됩니다.`,
-              `정서적 안정감과 신뢰가 바탕이 될 때 친밀감과 편안함이 한층 깊어지며, 서로의 컨디션과 감정의 속도가 무리 없이 어우러질 때 자연스러운 호흡이 만들어집니다.`,
-              `말없이 통하는 순간과 대화를 통해 맞춰 가는 순간이 조화롭게 어우러집니다.`
-            ], true),
-            makeSection('2. 긴장이 풀리고 친밀감이 깊어지는 관계의 온도', [
-              `눈치나 과도한 긴장 대신 편안하고 안전한 공기가 흐를 때 친밀감이 깊어집니다.`,
-              `일상에서의 다정한 스킨십과 따뜻한 태도가 마음의 거리를 좁히며, 상대의 컨디션과 피로도를 살피며 재촉하지 않는 호흡이 더해질 때 신뢰가 단단해집니다.`,
-              `서로의 마음을 아끼는 세심한 태도가 가장 깊은 연결을 완성합니다.`
-            ]),
-            makeSection('3. 속궁합·결 핵심 요약', [
-              `${aMeta.name}(${aMeta.hanja})와 ${bMeta.name}(${bMeta.hanja})가 만드는 정서적 신뢰와 편안한 호흡이 두 분의 친밀감을 키웁니다.`,
-              `서로의 리듬이 존중될 때 가장 자연스럽고 깊은 조화가 펼쳐집니다.`
-            ])
-          ],
-          roles: [
-            makeSection('1. 두 사람이 함께할 때의 역할 분담과 운영 시너지', [
-              `${a.name}님(${aProf.focus})과 ${b.name}님(${bProf.focus})은 각자 잘하는 영역이 다르기 때문에 역할을 나누면 부담을 줄이고 성과를 높일 수 있습니다.`,
-              `계획·추진·조율·점검 등 각자의 강점에 맞는 역할을 자연스럽게 맡아 보세요.`,
-              `한쪽이 방향과 아이디어를 열고 다른 한쪽이 현실적인 실행과 마무리를 다듬을 때 균형이 잡히며, 신뢰를 바탕으로 각자의 영역이 존중될 때 속도와 완성도가 함께 올라갑니다.`
-            ], true),
-            makeSection('2. 역할 불균형을 막고 협력을 살리는 구조', [
-              `책임이나 일정, 일상의 짐이 한쪽에 치우칠 때 서운함과 피로가 쌓이는 양상이 나타나므로, 부담의 정도를 함께 살피고 고마움을 나누는 과정이 균형을 바로잡습니다.`,
-              `목표와 책임의 경계가 분명할수록 둘이 함께할 때의 추진력과 시너지가 커집니다.`,
-              `경쟁보다 협력의 호흡이 살아날 때 두 사람의 강점이 온전히 발휘됩니다.`
-            ]),
-            makeSection('3. 역할·시너지 핵심 요약', [
-              `${aTopGod}과 ${bTopGod}의 결이 살아나는 역할 분담이 두 분의 시너지를 만듭니다.`,
-              `부담이 한쪽에 쏠리지 않도록 호흡을 맞추어 갈 때 함께 이루는 힘은 더욱 커집니다.`
-            ])
-          ],
-          timing: [
-            makeSection('1. 인연과 흐름이 맞물리는 결정의 타이밍', [
-              `관계 역시 각자의 대운과 세운, 그리고 일상 컨디션의 타이밍에 따라 깊어지는 속도가 달라집니다.`,
-              `서로 여유가 있고 마음이 열려 있을 때 중요한 약속이나 계획을 잡으면 흐름이 훨씬 부드럽습니다.`,
-              `이사, 동업, 결혼 준비, 큰 지출 같은 사안은 마음이 들뜨거나 지친 날보다 차분히 의견이 모이는 시기에 흐름이 순조로우며, 개인의 일정이 흔들리는 시기에는 속도보다 호흡을 맞추는 시간이 앞섭니다.`
-            ], true),
-            makeSection('2. 계절과 주기에 따른 성숙과 좋은 타이밍의 토대', [
-              `시간이 흐르면서 관계의 결도 설렘의 초기에서 깊은 신뢰와 동행으로 성숙해 갑니다.`,
-              `그 시기에 맞는 대화와 배려가 자연스럽게 더해지며 관계의 형태가 다듬어집니다.`,
-              `평소 쌓인 신뢰와 대화의 결이 단단할수록 중요한 국면에서도 망설임 없이 호흡을 맞출 수 있으며, 서두르기보다 흐름의 결을 읽는 여유가 좋은 순간을 불러옵니다.`
-            ]),
-            makeSection('3. 운의 타이밍 핵심 요약', [
-              `${a.name}님과 ${b.name}님의 마음과 상황이 차분히 맞물리는 시기에 중요한 결정을 내릴 때 흐름이 순조롭습니다.`,
-              `평소 쌓아 둔 신뢰와 대화가 결정적인 타이밍에 든든한 발판이 됩니다.`
-            ])
-          ],
-          summary: [
-            makeSection('1. 두 사람 궁합의 종합적인 결', [
-              `${a.name}님(${aDay} 일주)과 ${b.name}님(${bDay} 일주)의 궁합은 ${compat.score}점(${compat.gradeLabel})으로, ${compat.relationType}의 흐름 속에서 서로를 비추고 보완할 수 있는 인연입니다.`,
-              `완벽하게 똑같아서가 아니라, 다름을 이해하고 조율해 가는 과정에서 깊이가 생깁니다.`,
-              `${aProf.title}과 ${bProf.title}의 기질이 제 역할을 할 때 두 분의 관계는 더욱 풍요롭고 든든해집니다.`
-            ], true),
-            makeSection('2. 오래 이어지는 관계의 뿌리와 방향', [
-              `오해가 생길 때 대화로 풀어가고 작은 고마움을 나누는 습관이 관계의 온도를 지탱합니다.`,
-              `서로의 다름을 품는 태도가 긴 시간을 함께할 수 있는 단단한 뿌리가 됩니다.`,
-              `타고난 점수 이상의 깊이는 함께 만들어 가는 일상의 호흡과 다정함에서 완성되며, 서로의 결을 아끼며 걸어가는 발걸음마다 두 분만의 따뜻한 이야기가 쌓입니다.`
-            ]),
-            makeSection('3. 궁합 총평 핵심 요약', [
-              `${compat.score}점(${compat.gradeLabel})으로 이어진 ${aDay}와 ${bDay}의 인연은 서로의 다름을 이해하고 소통할 때 더욱 깊어집니다.`,
-              `함께 조율하고 아끼는 마음이 두 분의 관계를 온전히 완성합니다.`
-            ])
-          ]
-        };
-
-        const aPillars = a.pillars || [a.yearPillar, a.monthPillar, a.dayPillar, a.hourPillar].filter(Boolean);
-        const bPillars = b.pillars || [b.yearPillar, b.monthPillar, b.dayPillar, b.hourPillar].filter(Boolean);
-        const stemPairs = [[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']];
-        const sixCombines = [[0,1,'자축합'],[2,11,'인해합'],[3,10,'묘술합'],[4,9,'진유합'],[5,8,'사신합'],[6,7,'오미합']];
-        const clashes = [[0,6,'자오충'],[1,7,'축미충'],[2,8,'인신충'],[3,9,'묘유충'],[4,10,'진술충'],[5,11,'사해충']];
-        const branchRelations = [];
-        aPillars.forEach((pa, ai) => bPillars.forEach((pb, bi) => {
-          const si = stemPairs.find(x => (x[0]===pa.stem.idx && x[1]===pb.stem.idx) || (x[1]===pa.stem.idx && x[0]===pb.stem.idx));
-          const br = sixCombines.find(x => (x[0]===pa.branch.idx && x[1]===pb.branch.idx) || (x[1]===pa.branch.idx && x[0]===pb.branch.idx));
-          const cl = clashes.find(x => (x[0]===pa.branch.idx && x[1]===pb.branch.idx) || (x[1]===pa.branch.idx && x[0]===pb.branch.idx));
-          if(si) branchRelations.push({type:'천간합',name:si[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
-          if(br) branchRelations.push({type:'지지 육합',name:br[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
-          if(cl) branchRelations.push({type:'지지충',name:cl[2],a:pa.stem.ko+pa.branch.ko,b:pb.stem.ko+pb.branch.ko});
-        }));
-        const relationRows = branchRelations.length
-          ? branchRelations.map(r => `<div class="p-3 rounded-xl bg-white border border-hanji-200"><b class="text-amber-900">${r.name} · ${r.type}</b><p class="text-sm text-stone-700 mt-1">A의 ${r.a}와 B의 ${r.b} 사이에서 확인됩니다.</p></div>`).join('')
-          : '<p class="text-sm text-stone-600">현재 계산된 네 기둥 사이에서 천간합·지지 육합·정충 조합이 확인되지 않았습니다. 합이나 충이 없다는 것이 궁합이 나쁘거나 좋다는 뜻은 아닙니다.</p>';
-        const elementNames = {wood:'목(木)',fire:'화(火)',earth:'토(土)',metal:'금(金)',water:'수(水)'};
-        const aWeak = elementNames[a.weakestElement], bWeak = elementNames[b.weakestElement];
-        const aNeed = elementNames[a.yongsinElement], bNeed = elementNames[b.yongsinElement];
-        const elementCards = ELEMENT_ORDER.map(el => {
-          const av=a.elementCounts[el]||0, bv=b.elementCounts[el]||0;
-          return `<div class="p-3 rounded-xl bg-white border border-hanji-200"><div class="font-bold text-stone-800">${elementNames[el]}</div><div class="text-sm text-stone-600 mt-1">A ${av} · B ${bv}</div><div class="h-2 bg-stone-100 rounded-full mt-2 overflow-hidden"><div class="h-full bg-amber-500" style="width:${Math.max(0,Math.min(100,av/8*100))}%"></div></div><div class="h-2 bg-stone-100 rounded-full mt-1 overflow-hidden"><div class="h-full bg-indigo-500" style="width:${Math.max(0,Math.min(100,bv/8*100))}%"></div></div></div>`;
-        }).join('');
-        const aSpouse = a.dayPillar.branch, bSpouse = b.dayPillar.branch;
-        const aTen = a.dayPillar.branchTenGod, bTen = b.dayPillar.branchTenGod;
-        const newBodies = {
-          relations: [
-            makeSection('1. 천간합·지지 육합·충의 실제 조합', [
-              branchRelations.length ? `두 사람의 연주·월주·일주·시주를 교차 비교했을 때 총 ${branchRelations.length}개의 합·충 관계가 확인됩니다.` : '현재 비교한 기둥에서는 대표적인 천간합·지지 육합·정충이 확인되지 않았습니다.',
-              '합은 서로 끌리거나 결합하는 상징으로, 충은 변화와 자극·의견 차이를 상징하는 전통 명리 해석입니다. 어느 한쪽만으로 관계의 성패를 판단하지 않습니다.'
-            ], true),
-            makeSection('2. 발견된 관계와 해석의 균형', [
-              branchRelations.length ? branchRelations.map(r=>`${r.name}(${r.type})이 ${r.a}와 ${r.b} 사이에서 나타납니다.`).join(' ') : '합·충이 적더라도 성향과 생활 방식이 잘 맞을 수 있습니다. 다른 오행과 일지, 실제 관계 경험을 함께 살펴야 합니다.',
-              '이번 결과는 현재 사이트가 산출한 네 기둥의 글자 조합을 기준으로 한 1차 비교이며, 삼합·방합·형·파·해와 합화 조건까지 모두 판정한 완전한 명식 분석은 아닙니다.'
-            ])
-          ],
-          elements: [
-            makeSection('1. 두 사람의 오행 분포 비교', [
-              `A의 가장 약한 오행은 ${aWeak}, 용신으로 표시된 오행은 ${aNeed}입니다. B의 가장 약한 오행은 ${bWeak}, 용신으로 표시된 오행은 ${bNeed}입니다.`,
-              '아래 분포는 각 명식의 천간과 지지를 같은 비중으로 세어 단순 비교한 값입니다. 지장간의 세력이나 계절의 왕쇠를 반영한 정밀한 오행 강약과는 차이가 있습니다.'
-            ], true),
-            makeSection('2. 서로에게 보완이 될 수 있는 부분', [
-              `A가 필요로 하는 ${aNeed} 기운을 B가 얼마나 가지고 있는지, B가 필요로 하는 ${bNeed} 기운을 A가 얼마나 가지고 있는지 함께 살펴보세요.`,
-              '오행이 많다고 무조건 좋은 것은 아니며, 각자의 용신과 전체 명식의 균형에 따라 의미가 달라집니다.'
-            ])
-          ],
-          spouse: [
-            makeSection('1. 배우자궁으로 보는 관계의 기본 자리', [
-              `A의 일지는 ${aSpouse.ko}(${aSpouse.hj})이고, B의 일지는 ${bSpouse.ko}(${bSpouse.hj})입니다. 전통 명리에서 일지는 배우자궁으로 불리며 친밀한 관계에서의 생활 감각과 내면의 반응을 살피는 자리입니다.`,
-              `A의 일지 지장간 기준 십성은 ${aTen}, B는 ${bTen}으로 계산됩니다. 이는 각자의 일간을 기준으로 배우자궁 안의 기운을 읽는 참고 요소입니다.`
-            ], true),
-            makeSection('2. 일지 관계를 현실의 언어로 읽기', [
-              `두 사람의 일지 조합은 ${aSpouse.ko}와 ${bSpouse.ko}입니다. 일지 하나만으로 결혼 성패나 배우자 성격을 단정하지 않고, 전체 명식과 실제 생활 습관을 함께 살펴야 합니다.`,
-              '서로가 편안함을 느끼는 생활 리듬, 개인 시간, 돈과 집안일의 기준을 대화로 확인하는 것이 가장 현실적인 궁합 점검입니다.'
-            ])
-          ],
-          tenGods: [
-            makeSection('1. 서로의 일간 기준으로 본 상대의 천간 십성', [
-              `A의 일간 ${a.dayPillar.stem.ko}을 기준으로 B의 일간 ${b.dayPillar.stem.ko}은 ${getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx)}에 해당합니다. 반대로 B의 일간을 기준으로 A의 일간은 ${getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx)}입니다.`,
-              '십성은 상대방의 실제 인격을 규정하는 이름이 아니라, 나의 일간과 상대 기운의 오행·음양 관계를 설명하는 명리 용어입니다.'
-            ], true),
-            makeSection('2. 관계에서 나타날 수 있는 상호작용', [
-              `A가 B를 바라보는 십성은 ${getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx)}, B가 A를 바라보는 십성은 ${getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx)}입니다. 서로에게 부여되는 십성의 방향이 다를 수 있다는 점이 핵심입니다.`,
-              '실제 관계에서는 한 가지 십성보다 각자의 전체 십성 분포와 배우자궁, 대화 습관을 함께 해석해야 균형 잡힌 풀이가 됩니다.'
-            ])
-          ],
-          advice: [
-            makeSection('1. 두 명식에서 읽는 관계의 강점', [
-              `A의 일간 오행은 ${elementNames[a.dayPillar.stem.element]}, B의 일간 오행은 ${elementNames[b.dayPillar.stem.element]}입니다. 서로의 차이를 이해하면 한쪽이 놓치는 관점을 다른 쪽이 보완할 여지가 있습니다.`,
-              `A의 강점 키워드는 ${aProf.focus}, B의 강점 키워드는 ${bProf.focus}입니다. 각자의 장점을 역할로 나누고 인정하는 방식이 관계의 자산이 될 수 있습니다.`
-            ], true),
-            makeSection('2. 조심할 수 있는 상황과 실천 조언', [
-              `A는 ${aProf.caution}, B는 ${bProf.caution}이 관계에서 과해지지 않도록 살피는 것이 좋습니다.`,
-              '서로의 말을 추측하기보다 확인하고, 갈등이 생기면 한 번에 한 가지 주제만 다루며, 돈·가사·시간 배분은 미리 합의해 두세요. 사주 결과는 참고 자료이며 실제 관계를 대신 판단하지 않습니다.'
-            ])
-          ]
-        };
-        Object.assign(bodies, newBodies);
-        const sections = bodies[tabKey] || bodies.personality;
-        return sections.join('');
-      } catch (err) {
-        console.error('buildCompatTabBody error:', err);
-        return `<p class="text-sm text-stone-700 leading-8">궁합 상세 풀이를 불러오는 중 문제가 발생했습니다. 다시 시도해 주세요.</p>`;
-      }
-    }
+    function buildCompatTabBody(key,c){if(!c?.a||!c?.b)return '';const {a,b}=c,ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx],pair=(title,x,y)=>cwBlock(title,cwEscape(a.name)+' · '+x+'<br>'+cwEscape(b.name)+' · '+y),x=ELEMENT_ORDER.indexOf(a.dayPillar.stem.element),y=ELEMENT_ORDER.indexOf(b.dayPillar.stem.element),rel=x===y?'같은 오행':(Math.abs(x-y)===1||Math.abs(x-y)===4)?'상생 관계':'상극 관계';
+    switch(key){
+    case 'personality':return pair('기질',ap.title,bp.title)+pair('강점',ap.focus,bp.focus)+cwBlock('일간 관계',rel+' · 전통 명리의 상징이며 실제 성격 유사도를 측정하지 않습니다.');
+    case 'communication':return pair('관계 표현',ap.loveStyle,bp.loveStyle)+pair('살펴볼 점',ap.caution,bp.caution)+cwBlock('대화 방법','서로 원하는 것을 직접 확인하고 한 가지 문제씩 이야기하세요.');
+    case 'wealth':return pair('재물 성향',ap.wealthStyle,bp.wealthStyle)+cwBlock('공동 재정','생활비와 저축, 투자 원칙을 함께 확인하세요.');
+    case 'romance':return pair('애정 표현',ap.loveStyle,bp.loveStyle)+cwBlock('관계 점검','원하는 표현 방식과 개인 시간을 이야기해 보세요.');
+    case 'marriage':return pair('각자의 강점',ap.focus,bp.focus)+cwBlock('생활 조율','가사·재정·일정을 함께 정해 보세요. 사주로 결혼의 성패를 예측하지 않습니다.');
+    case 'relations':{const rules=[['stem',[[0,5,'갑기합'],[1,6,'을경합'],[2,7,'병신합'],[3,8,'정임합'],[4,9,'무계합']]],['branch',[[0,1,'자축합'],[2,11,'인해합'],[3,10,'묘술합'],[4,9,'진유합'],[5,8,'사신합'],[6,7,'오미합'],[0,6,'자오충'],[1,7,'축미충'],[2,8,'인신충'],[3,9,'묘유충'],[4,10,'진술충'],[5,11,'사해충']]]],matches=[];for(const [i,pa] of a.pillars.entries())for(const [j,pb] of b.pillars.entries())for(const [k,rs] of rules){const z=rs.find(r=>(r[0]===pa[k].idx&&r[1]===pb[k].idx)||(r[1]===pa[k].idx&&r[0]===pb[k].idx));if(z)matches.push(z[2]+' · '+['연주','월주','일주','시주'][i]+' '+pa[k].ko+' / '+['연주','월주','일주','시주'][j]+' '+pb[k].ko);}return cwBlock('확인된 합·충',matches.join('<br>')||'해당 조합 없음')+cwBlock('배우자궁(일지)',a.dayPillar.branch.ko+' · '+b.dayPillar.branch.ko+' / '+a.dayPillar.branchTenGod+' · '+b.dayPillar.branchTenGod)+cwBlock('상호 십성',getTenGod(a.dayPillar.stem.idx,b.dayPillar.stem.idx)+' / '+getTenGod(b.dayPillar.stem.idx,a.dayPillar.stem.idx))+cwBlock('범위','천간합·육합·충만 비교합니다. 합화·삼합·형·파·해의 완전한 판정은 아닙니다.');}
+    case 'elements':return cwBars(a,b)+cwBlock('읽는 법','입력된 천간·지지 글자의 개수 비율입니다. 실제 오행의 강약이나 관계의 우열이 아닙니다.');
+    default:return pair('강점',ap.focus,bp.focus)+pair('살펴볼 점',ap.caution,bp.caution)+cwBlock('종합','일간은 '+rel+'입니다. 실제 관계는 생활 경험과 소통을 바탕으로 판단하세요.');
+    }}
 
     function switchCompatTab(tabKey) {
       activeCompatTabKey = COMPAT_TAB_KEYS.includes(tabKey) ? tabKey : 'personality';
@@ -1907,6 +1268,7 @@
 
     function openSingleFromHighlight(sectionKey) {
       const resolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
+      if (!resolved) return;
       const name = document.getElementById('singleName')?.value || '';
       const gender = document.getElementById('singleGender')?.value || 'male';
       const birthHour = Number(document.getElementById('singleBirthHour')?.value ?? 3);
@@ -1957,7 +1319,7 @@
       const a = currentAnalysisData;
       const title = '청월당 만세력 · 내 사주 결과';
       const summary = `[${a.name}님의 청월당 사주]
-${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · ${a.strengthScore}점 · 용신 ${ELEMENT_META[a.yongsinElement].name}(${ELEMENT_META[a.yongsinElement].hanja})`;
+${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · 전통 명리 참고 해석`;
       const shareText = `${summary}
 내 사주도 청월당에서 확인해 보세요!`;
 
@@ -2001,10 +1363,10 @@ ${CHEONGWOLDANG_URL}`;
       let summaryText = '';
       if (mode === 'compat' && currentCompatData) {
         const { a, b, score, gradeLabel, relationType } = currentCompatData;
-        summaryText = `[청월당 만세력 궁합] ${a.name}(${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}) & ${b.name}(${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}) · ${score}점(${gradeLabel}) · ${relationType}`;
+        summaryText = `[청월당 만세력 궁합] ${a.name}(${a.dayPillar.stem.ko}${a.dayPillar.branch.ko}) & ${b.name}(${b.dayPillar.stem.ko}${b.dayPillar.branch.ko}) · ${relationType} (참고 해석)`;
       } else if (currentAnalysisData) {
         const a = currentAnalysisData;
-        summaryText = `[청월당 만세력 사주] ${a.name}님(${a.genderLabel}) · ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · ${a.strengthScore}점 · 용신 ${ELEMENT_META[a.yongsinElement].name}(${ELEMENT_META[a.yongsinElement].hanja})`;
+        summaryText = `[청월당 만세력 사주] ${a.name}님(${a.genderLabel}) · ${a.dayPillar.stem.ko}${a.dayPillar.branch.ko} 일주 · 전통 명리 참고 해석`;
       }
 
       if (!summaryText) return;
@@ -2173,7 +1535,7 @@ ${CHEONGWOLDANG_URL}`;
       const dayBranch = analysis.dayPillar && analysis.dayPillar.branch;
       const yongElement = analysis.yongsinElement && ELEMENT_META[analysis.yongsinElement];
       const hasIlgan = Boolean(dayStem && dayStem.ko && dayStem.hj);
-      const hasYongsin = Boolean(yongElement);
+      const hasYongsin = false;
 
       let nextY = 236;
 
@@ -2483,6 +1845,7 @@ ${CHEONGWOLDANG_URL}`;
             e.preventDefault();
             hideToast();
             const resolved = getResolvedSolarDateFromSelects('singleYear', 'singleMonth', 'singleDay', 'singleCalendarType');
+      if (!resolved) return;
             const name = document.getElementById('singleName')?.value || '';
             const gender = document.getElementById('singleGender')?.value || 'male';
             const birthHour = Number(document.getElementById('singleBirthHour')?.value ?? 3);
@@ -2508,6 +1871,7 @@ ${CHEONGWOLDANG_URL}`;
 
             const resA = getResolvedSolarDateFromSelects('compatAYear', 'compatAMonth', 'compatADay', 'compatACalendarType');
             const resB = getResolvedSolarDateFromSelects('compatBYear', 'compatBMonth', 'compatBDay', 'compatBCalendarType');
+            if (!resA || !resB) return;
 
             const analysisA = analyzeSajuInput({
               name: document.getElementById('compatAName')?.value || '첫 번째 분',
@@ -2551,30 +1915,57 @@ ${CHEONGWOLDANG_URL}`;
       }
     });
   
-/* Plain-language help and compact friend comparison. */
-window.addEventListener('DOMContentLoaded', () => {
-  const el = (tag, text) => { const n=document.createElement(tag); if(text) n.textContent=text; return n; };
-  const style=el('style');
-  style.textContent='.cw-help{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e5e7eb!important;color:#374151!important;border:1px solid #9ca3af;font:bold 14px sans-serif;flex:none;cursor:pointer}.cw-pop{position:fixed;z-index:9999;width:min(290px,calc(100vw - 24px));padding:14px;background:#fff!important;color:#292524!important;border:1px solid #a8a29e;border-radius:12px;box-shadow:0 8px 24px #0004;font:14px/1.6 sans-serif}.cw-panel{background:#fff!important;color:#292524!important;padding:16px;border:1px solid #d6d3d1;border-radius:14px;margin:12px 0}.cw-panel *{color:#292524!important}.cw-panel summary{cursor:pointer;font-weight:bold}.cw-panel button{border:1px solid #78716c;border-radius:8px;padding:8px 12px;background:#f5f5f4!important}.cw-panel table{width:100%;table-layout:fixed;font-size:13px}.cw-panel td,.cw-panel th{padding:7px 3px;overflow-wrap:anywhere;border-bottom:1px solid #e7e5e4}.cw-panel input{width:100%;border:1px solid #a8a29e;padding:8px;border-radius:8px;background:white!important}';
-  document.head.append(style);
-  let pop=null, trigger=null;
-  function closeHelp(){if(pop)pop.remove();if(trigger)trigger.setAttribute('aria-expanded','false');pop=null;trigger=null;}
-  document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&!trigger.contains(e.target))closeHelp();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHelp();});
-  window.addEventListener('resize',closeHelp);window.addEventListener('scroll',closeHelp,true);
-  const help=(host,label,description)=>{if(!host)return;const b=el('button','?');b.type='button';b.className='cw-help';b.setAttribute('aria-label',label+' 설명');b.setAttribute('aria-expanded','false');host.append(' ',b);b.addEventListener('click',()=>{if(trigger===b){closeHelp();return;}closeHelp();trigger=b;b.setAttribute('aria-expanded','true');pop=el('div',description);pop.className='cw-pop';pop.setAttribute('role','note');document.body.append(pop);const r=b.getBoundingClientRect();pop.style.left=Math.max(12,Math.min(r.left,innerWidth-pop.offsetWidth-12))+'px';pop.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';});};
-  const notes={singlePillarSection:['사주 원국','태어난 연·월·일·시를 간지로 표현한 표입니다. 일간은 태어난 날의 천간이며 십성은 일간과 다른 기운의 관계, 십이운성은 기운의 변화 단계를 뜻합니다.'],singleElementSection:['오행','목·화·토·금·수의 분포입니다. 이 사이트의 개수는 천간과 지지를 단순 집계한 값으로 실제 강약과 다를 수 있습니다.'],singleStrengthYongsinSection:['신강·신약 및 용신','신강·신약은 일간이 받는 기운의 강약, 용신은 명식의 균형을 돕는 기운을 뜻합니다. 현재 점수와 용신은 사이트 자체 간이 규칙이며 학파마다 다를 수 있습니다.'],singleShinsalSection:['신살과 귀인','간지 조합에 붙이는 전통적 상징입니다. 실제 사건이나 도움을 보장하지 않습니다.'],singleCycleSection:['대운과 세운','대운은 약 10년 단위, 세운은 연 단위의 전통적 운 흐름입니다. 현재 대운 시작 나이는 간이 가정이며 정밀 절기 계산이 아닙니다.']};
-  Object.entries(notes).forEach(([id,[label,desc]])=>help(document.querySelector('#'+id+' h3'),label,desc));
-  for(const [id,label] of [['singleDeepDiveSection','전문 상세 풀이 더 보기'],['singleShinsalSection','신살·귀인 더 보기'],['singleCycleSection','대운·세운 더 보기']]){
-    const node=document.getElementById(id);if(!node)continue;const d=el('details');d.className='cw-panel';d.append(el('summary',label));node.before(d);d.append(node);d.addEventListener('toggle',()=>{if(!d.open)closeHelp();});
-  }
-  const disclaimer=el('p','청월당은 전통 명리학의 참고용 해석을 제공합니다. 현재 연주·월주는 간이 날짜 기준이며 절기 경계에서 오차가 날 수 있습니다. 성향·운세·점수는 과학적으로 검증된 예측이 아닙니다.');
-  disclaimer.className='cw-panel';document.getElementById('singleResultSection')?.prepend(disclaimer);
-  const compatNote=el('p','궁합 점수는 청월당 자체 규칙으로 계산한 참고 지표이며 실제 관계의 성공 확률이 아닙니다.');
-  compatNote.className='cw-panel';document.getElementById('compatResultSection')?.prepend(compatNote);
-  const panel=el('section');panel.className='cw-panel';panel.append(el('h3','친구와 사주 비교하기'),el('p','내 사주 결과와 친구의 양력 생년월일을 비교합니다. 친구의 출생시간은 미입력으로 처리합니다.'));
-  const date=el('input');date.type='date';date.setAttribute('aria-label','친구 양력 생년월일');date.min='1900-01-01';date.max=new Date().toISOString().slice(0,10);
-  const button=el('button','비교하기');button.type='button';const out=el('div');out.setAttribute('aria-live','polite');panel.append(date,button,out);
-  document.getElementById('singleCoreTraitsSection')?.after(panel);
-  button.addEventListener('click',()=>{out.replaceChildren();if(!currentAnalysisData||!date.value||!date.checkValidity()){out.textContent='내 사주를 먼저 분석하고 친구의 생년월일을 입력해 주세요.';return;}const [year,month,day]=date.value.split('-').map(Number);const a=currentAnalysisData,b=analyzeSajuInput({year,month,day,birthHour:-1});const t=el('table');const row=(values,header=false)=>{const tr=el('tr');values.forEach(v=>tr.append(el(header?'th':'td',String(v))));t.append(tr);};row(['항목','나','친구'],true);row(['일주',a.dayPillar.stem.ko+a.dayPillar.branch.ko,b.dayPillar.stem.ko+b.dayPillar.branch.ko]);for(const k of ELEMENT_ORDER){const pct=x=>Math.round(100*x.elementCounts[k]/x.pillars.length/2)+'%';row([ELEMENT_META[k].name,pct(a),pct(b)]);}const ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx];row(['성향',ap.title,bp.title]);row(['강점',ap.focus,bp.focus]);row(['재물 성향',ap.wealthStyle,bp.wealthStyle]);out.append(t,el('p','오행 비율은 입력된 글자만 기준으로 계산합니다. 성향은 일간의 전통적 상징이며 실제 능력이나 재산을 평가하지 않습니다.'));});
+
+function cwEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cwBlock(title,body){return '<section class="cw-block"><strong>'+title+'</strong><p>'+body+'</p></section>';}
+function cwBars(a,b){return '<div class="cw-bars"><div class="cw-pair"><b>'+cwEscape(a.name)+'</b><b>'+cwEscape(b.name)+'</b></div>'+ELEMENT_ORDER.map(k=>{const p=a.elementPercents[k],q=b.elementPercents[k],c={wood:'#34d399',fire:'#fb7185',earth:'#fbbf24',metal:'#cbd5e1',water:'#60a5fa'}[k];return '<div class="cw-line"><span>'+p+'%</span><div class="cw-track cw-left"><i style="width:'+p+'%;background:'+c+'"></i></div><b>'+ELEMENT_META[k].name+'</b><div class="cw-track"><i style="width:'+q+'%;background:'+c+'"></i></div><span>'+q+'%</span></div>';}).join('')+'</div>';}
+const cwOldDays=updateDaysSelect;
+function cwUpdateDate(p,preferred=null){const y=document.getElementById(p+'Year'),m=document.getElementById(p+'Month'),d=document.getElementById(p+'Day'),l=document.getElementById(p+'Leap');if(!y||!m||!d)return;const lunar=document.querySelector('input[name="'+p+'CalendarType"]:checked')?.value==='lunar',months=cwLunarMonths(Number(y.value)),avail=lunar&&months.some(x=>x.m===Number(m.value)&&x.leap);if(l){l.disabled=!avail;if(!avail)l.checked=false;l.parentElement.hidden=!avail;}if(!lunar){cwOldDays(p+'Year',p+'Month',p+'Day',preferred);return;}const max=months.find(x=>x.m===Number(m.value)&&x.leap===!!l?.checked)?.days||29,prev=Number(preferred??d.value)||1;d.replaceChildren();for(let i=1;i<=max;i++){const opt=document.createElement('option');opt.value=i;opt.textContent=i+'일';opt.selected=i===Math.min(max,prev);d.append(opt);}}
+updateDaysSelect=function(y,m,d,p=null){cwUpdateDate(y.replace(/Year$/,''),p);};
+const cwOldSingle=renderSingleResult;
+renderSingleResult=function(a){cwOldSingle(a);const $=id=>document.getElementById(id),set=(id,v)=>{const n=$(id);if(n)n.innerHTML=v;},p=DAY_STEM_PROFILES[a.dayPillar.stem.idx];
+$('resultHeadline').textContent=a.dayPillar.stem.ko+a.dayPillar.branch.ko+' 일주 · '+p.title;
+$('resultSubline').textContent='양력 '+a.year+'년 '+a.month+'월 '+a.day+'일 · '+a.hourText+(a.termUncertain?' · 절입 경계일: 참고 결과':'');
+set('coreTraitsSummaryBox',cwBlock('한 줄 성향',p.title)+cwBlock('강점',p.focus)+cwBlock('살펴볼 점',p.caution)+'<p class="cw-note">일간의 전통적인 상징을 참고한 해석입니다.</p>');
+set('keyAreasSummaryGrid',cwBlock('재물 성향',p.wealthStyle)+cwBlock('직업 성향',p.focus)+cwBlock('연애·관계',p.loveStyle));
+const counts=ELEMENT_ORDER.map(k=>a.elementCounts[k]),mx=Math.max(...counts),mn=Math.min(...counts),names=v=>ELEMENT_ORDER.filter(k=>a.elementCounts[k]===v).map(k=>ELEMENT_META[k].name).join(' · ');
+set('elementBalanceSummary',cwBlock('가장 많이 나타난 오행',names(mx)+' ('+mx+'개)')+cwBlock('가장 적게 나타난 오행',names(mn)+' ('+mn+'개)')+'<p class="cw-note">단순 글자 개수이며 실제 오행의 세력이나 용신을 의미하지 않습니다.</p>');
+set('strengthScoreBadge','참고 분류');set('strengthYongsinBox',cwBlock('신강·신약 간이 분류',a.isStrong?'일간을 돕는 오행의 개수가 상대적으로 많은 편':'일간을 돕는 오행의 개수가 상대적으로 적은 편')+cwBlock('용신','월령·통근·지장간·조후를 종합하는 정밀 계산을 검증한 뒤 제공할 예정입니다.'));
+set('yongsinRationaleCard','현재 분류는 일간과 같은 오행 및 일간을 생하는 오행의 단순 개수 기준입니다. 강약이나 용신을 확정하지 않습니다.');
+set('tenGodSummary','대표 지장간 한 글자 및 천간을 집계한 참고 분포: '+TEN_GOD_LIST.filter(g=>a.tenGodCounts[g]>0).map(g=>g+' '+a.tenGodCounts[g]+'개').join(' · '));
+const du=cwDaeun(a);set('daeunList','<p class="cw-note cw-full">대운 '+(du.forward?'순행':'역행')+' · 첫 대운 약 '+du.age.toFixed(1)+'세. 절기 근사와 시진 대표 시각을 적용한 참고 계산입니다.'+((a.birthHour<0||a.termUncertain)?' 출생시각 불확실성을 고려하세요.':'')+'</p>'+du.items.map(v=>cwBlock('약 '+v.age.toFixed(1)+'세',v.stem.ko+v.branch.ko+' 대운')).join(''));
+const k=new Date(Date.now()+9*3600000),i=(getCycleDiffDays(k.getUTCFullYear(),k.getUTCMonth()+1,k.getUTCDate())%60+60)%60;set('dailyFortuneBox',cwBlock('오늘의 일진 (한국시간)',STEMS[i%10].ko+BRANCHES[i%12].ko+' · '+getTenGod(a.dayPillar.stem.idx,i%10))+'<p class="cw-note">오늘의 간지 및 일간 기준 십성입니다. 사건을 예측하지 않습니다.</p>');
+const form=$('cwFriendForm');if(form){form.reset();cwUpdateDate('friend');$('cwFriendOutput').replaceChildren();$('cwFriendPanel').hidden=true;$('cwFriendOpen').textContent='친구와 사주 비교하기';$('cwFriendOpen').setAttribute('aria-expanded','false');}
+document.querySelectorAll('#singleDetailedSections details').forEach(d=>d.open=false);switchTab('personality');};
+const cwOldCompat=renderCompatResult;
+renderCompatResult=function(c){cwOldCompat(c);document.getElementById('compatBadge').textContent='전통 명리 관계 비교';document.getElementById('compatMatchHighlightsGrid').innerHTML=cwBlock('두 사람의 일간',ELEMENT_META[c.a.dayPillar.stem.element].name+' · '+ELEMENT_META[c.b.dayPillar.stem.element].name+' / '+c.relationType);document.getElementById('compatScoreBreakdownCard').hidden=true;const n=document.getElementById('cwCompatWarning');if(n)n.textContent='관계의 성패나 성공 확률을 예측하지 않습니다.'+((c.a.termUncertain||c.b.termUncertain)?' 절입 경계일은 원국이 달라질 수 있습니다.':'');switchCompatTab('personality');};
+function cwSwitch(keys,key,prefix,ind,area,html){keys.forEach(k=>{const b=document.getElementById(prefix+k);if(b){b.classList.toggle('cw-active',k===key);b.setAttribute('aria-pressed',String(k===key));}});const i=document.getElementById(ind),a=document.getElementById(area);if(i)i.textContent=(keys.indexOf(key)+1)+' / '+keys.length;if(a)a.innerHTML=html;}
+switchTab=function(k){activeTabKey=TAB_KEYS.includes(k)?k:'personality';cwSwitch(TAB_KEYS,activeTabKey,'tab-','mobileSlideIndicator','tabContentArea',currentAnalysisData?buildDetailedTabBody(activeTabKey,currentAnalysisData):'');};
+switchCompatTab=function(k){activeCompatTabKey=COMPAT_TAB_KEYS.includes(k)?k:'personality';cwSwitch(COMPAT_TAB_KEYS,activeCompatTabKey,'compat-tab-','compatMobileSlideIndicator','compatTabContentArea',currentCompatData?buildCompatTabBody(activeCompatTabKey,currentCompatData):'');};
+const cwReveal=revealSingleResult;revealSingleResult=function(id,tab){cwReveal(id,tab);const d=id&&document.getElementById(id)?.closest('details');if(d)d.open=true;};
+window.addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id),el=(tag,t)=>{const n=document.createElement(tag);if(t)n.textContent=t;return n;};
+const css=el('style');css.textContent='.cw-block{background:#1e293b!important;color:#f5f2eb!important;border:1px solid #46536a;border-radius:12px;padding:13px;margin:8px 0;overflow-wrap:anywhere}.cw-block strong{color:#e8cc88!important;font-weight:700}.cw-block p{margin-top:6px;font-size:14px;line-height:1.65;color:#f5f2eb!important}.cw-note{font-size:12px;line-height:1.65;color:#cbd5e1!important;margin:8px 0}.cw-full{grid-column:1/-1}.cw-panel{background:#111827!important;color:#f5f2eb!important;border:1px solid #6b624d;border-radius:16px;padding:16px}.cw-panel summary{cursor:pointer;color:#e8cc88;font-weight:700;padding:6px}.cw-panel[open] summary{margin-bottom:12px}.cw-help{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;margin-left:5px;border-radius:50%;background:#596273!important;color:#fff!important;border:1px solid #8993a4;font:bold 12px sans-serif;cursor:pointer;vertical-align:middle}.cw-pop{position:fixed;z-index:99999;width:285px;max-width:calc(100vw - 24px);background:#263449!important;color:#f8fafc!important;border:1px solid #8b98ab;border-radius:12px;padding:14px;font:14px/1.65 sans-serif;box-shadow:0 10px 28px #0008}.cw-gold{display:block;width:100%;padding:13px;border-radius:11px;background:#e8c878!important;color:#172033!important;font-weight:800;border:1px solid #d9a43a;margin-top:12px;cursor:pointer}.cw-panel label{display:block;font-size:13px;margin:8px 0;color:#e8cc88!important}.cw-panel input:not([type=radio]):not([type=checkbox]),.cw-panel select{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #64748b;border-radius:9px;background:#1e293b!important;color:#f8fafc!important;font-size:14px}.cw-date{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}.cw-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;overflow-wrap:anywhere}.cw-line{display:grid;grid-template-columns:42px 1fr 20px 1fr 42px;gap:4px;align-items:center;margin:10px 0;font-size:11px;text-align:center}.cw-track{height:8px;background:#344155;border-radius:8px;display:flex;overflow:hidden}.cw-track i{display:block;height:100%}.cw-left{justify-content:flex-end}.cw-bars{padding:12px;background:#1e293b;border-radius:12px;color:#f5f2eb}.cw-active{background:#e8c878!important;color:#172033!important;border-color:#d9a43a!important}.saju-tab-btn:not(.cw-active),.compat-tab-btn:not(.cw-active){background:#1e293b!important;color:#e2e8f0!important}[hidden]{display:none!important}#yongsinRationaleCard,#singleElementSection .bg-white,#singleStrengthYongsinSection .bg-white{background:#1e293b!important;color:#f5f2eb!important}#cwFriendOutput{margin-top:14px}';document.head.append(css);
+function leap(p){const d=$(p+'Day');if(!d)return;const l=el('label');l.hidden=true;l.style.cssText='font-size:13px;color:#e8cc88;margin:8px 0;display:block';const c=el('input');c.type='checkbox';c.id=p+'Leap';c.addEventListener('change',()=>cwUpdateDate(p));l.append(c,' 윤달');d.parentElement.after(l);cwUpdateDate(p);}
+['single','compatA','compatB'].forEach(leap);
+let pop=null,trigger=null;const close=()=>{pop?.remove();trigger?.setAttribute('aria-expanded','false');pop=null;trigger=null;};document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&!trigger.contains(e.target))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});window.addEventListener('resize',close);window.addEventListener('scroll',close,true);
+function help(host,title,desc){if(!host)return;const b=el('button','?');b.type='button';b.className='cw-help';b.setAttribute('aria-label',title+' 설명');b.setAttribute('aria-expanded','false');host.append(b);b.addEventListener('click',()=>{if(trigger===b){close();return;}close();trigger=b;b.setAttribute('aria-expanded','true');pop=el('div');pop.className='cw-pop';pop.setAttribute('role','note');pop.append(el('strong',title),el('div',desc));document.body.append(pop);const r=b.getBoundingClientRect();pop.style.left=Math.max(12,Math.min(r.left,innerWidth-pop.offsetWidth-12))+'px';pop.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';});}
+const notes={singlePillarSection:['사주 원국','태어난 연·월·일·시의 간지입니다. 일간은 태어난 날의 천간입니다. 출생시간을 모르면 시주는 표시하지 않습니다.'],singleElementSection:['오행 분포','목·화·토·금·수의 단순 글자 개수입니다. 많다고 좋은 것도 적다고 나쁜 것도 아닙니다.'],singleStrengthYongsinSection:['신강·신약과 용신','신강·신약은 일간이 받는 기운의 강약, 용신은 균형에 중요하다고 보는 기운입니다. 현재는 간이 분류이며 정밀 용신은 검증 전까지 확정하지 않습니다.'],singleShinsalSection:['신살·귀인','전통 명리의 상징으로 사건이나 도움을 보장하지 않습니다.'],singleCycleSection:['대운·세운','대운은 약 10년, 세운은 연 단위 간지 흐름입니다. 대운 시작 나이는 절기 근사와 대표 시각 기준입니다.']};Object.entries(notes).forEach(([id,[t,d]])=>help(document.querySelector('#'+id+' h3'),t,d));help($('tenGodGrid')?.previousElementSibling,'십성','일간과 다른 천간·대표 지장간의 오행 및 음양 관계를 열 가지로 나눈 것입니다.');const pillar=$('singlePillarSection');if(pillar)for(const [t,d] of [['천간 십성','일간과 다른 천간의 관계입니다.'],['지지십성·12운성','대표 지장간과 일간의 관계 및 전통적인 기운의 변화 단계입니다.']])help(Array.from(pillar.querySelectorAll('div')).find(x=>x.children.length===0&&x.textContent.trim()===t),t,d);
+function tabs(prefix,keys,labels){const grid=$(prefix+keys[0])?.parentElement;document.querySelectorAll('[id^="'+prefix+'"]').forEach(b=>{if(b.tagName!=='BUTTON')return;const k=b.id.slice(prefix.length);if(!keys.includes(k)){b.remove();return;}b.textContent=(keys.indexOf(k)+1)+'. '+labels[k];});if(grid)keys.forEach(k=>{const b=$(prefix+k);if(b)grid.append(b);});}
+tabs('tab-',TAB_KEYS,{personality:'기질·성격',wealth:'재물 성향',career:'직업 성향',love:'연애·인연',social:'대인관계'});
+tabs('compat-tab-',COMPAT_TAB_KEYS,{personality:'성격·성향',communication:'대화·갈등',wealth:'재물·경제관',romance:'연애·애정',marriage:'결혼·가정',relations:'합·충 관계',elements:'오행 비교',summary:'종합 풀이'});
+const grid=$('compat-tab-personality')?.parentElement,h=grid?.previousElementSibling;if(h){const title=h.querySelector('h4'),k=h.querySelector('.section-heading-kicker');if(title){title.textContent='청월당 궁합 상세 분석 (8개 영역)';help(title,'궁합 분석','두 사람의 간지와 전통적 상징을 비교합니다. 실제 관계의 성패를 예측하지 않습니다.');}if(k)k.textContent='두 사람의 차이를 이해하는 전통 명리 참고 풀이';}
+const deep=$('singleDeepDiveSection');if(deep){deep.querySelector('h3').textContent='전통 명리 상세 풀이 (5개 영역)';deep.querySelector('.section-heading-kicker').textContent='일간과 십성 참고 해석';}
+const details=$('singleDetailedSections');if(details){
+for(const id of ['singlePillarSection','singleCoreTraitsSection','singleKeyAreasSection','singleElementSection','singleStrengthYongsinSection','singleDailySection','singleDeepDiveSection','singleShinsalSection','singleCycleSection']){const n=$(id);if(n)details.append(n);}
+function fold(id,label){const n=$(id);if(n){const d=el('details');d.className='cw-panel';d.append(el('summary',label));n.before(d);d.append(n);}}fold('singleDeepDiveSection','전문 상세 풀이 더 보기');fold('singleShinsalSection','신살·귀인 더 보기');fold('singleCycleSection','대운·세운 더 보기');fold('sangsaengSanggeukBox','상생·상극 더 보기');
+for(const id of ['lifeTurningPointSection','idealPartnerSection','singleAdSlot','compatAdSlot'])if($(id))$(id).hidden=true;
+const panel=el('section');panel.className='cw-panel';panel.append(el('h3','나와 친구는 어떻게 다를까?'),el('p','일주·오행과 성향을 나란히 비교해 보세요.'));const open=el('button','친구와 사주 비교하기');open.id='cwFriendOpen';open.type='button';open.className='cw-gold';open.setAttribute('aria-expanded','false');panel.append(open);
+const inner=el('div');inner.id='cwFriendPanel';inner.hidden=true;const form=el('form');form.id='cwFriendForm';form.innerHTML='<label for="friendName">이름 또는 별명 (선택)</label><input id="friendName" maxlength="40" placeholder="친구"><label for="friendGender">성별</label><select id="friendGender"><option value="male">남성</option><option value="female">여성</option></select><label>달력 기준</label><label><input type="radio" name="friendCalendarType" value="solar" checked> 양력</label><label><input type="radio" name="friendCalendarType" value="lunar"> 음력</label><label>생년월일</label><div class="cw-date"><select id="friendYear" aria-label="연도"></select><select id="friendMonth" aria-label="월"></select><select id="friendDay" aria-label="일"></select></div><label for="friendBirthHour">태어난 시진</label><select id="friendBirthHour"><option value="-1">시간 모름</option>'+HOUR_LABELS.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select><button class="cw-gold" type="submit">비교 결과 보기</button>';inner.append(form);const out=el('div');out.id='cwFriendOutput';out.setAttribute('aria-live','polite');inner.append(out);panel.append(inner);details.append(panel);
+populateYearMonthDay('friendYear','friendMonth','friendDay',1991,1,1);leap('friend');for(const id of ['friendYear','friendMonth'])$(id).addEventListener('change',()=>cwUpdateDate('friend'));form.querySelectorAll('[name=friendCalendarType]').forEach(n=>n.addEventListener('change',()=>cwUpdateDate('friend')));
+open.addEventListener('click',()=>{inner.hidden=!inner.hidden;open.setAttribute('aria-expanded',String(!inner.hidden));open.textContent=inner.hidden?'친구와 사주 비교하기':'비교 입력창 닫기';if(!inner.hidden)$('friendName').focus();});
+form.addEventListener('submit',e=>{e.preventDefault();const d=getResolvedSolarDateFromSelects('friendYear','friendMonth','friendDay','friendCalendarType');if(!d||!currentAnalysisData)return;const a=currentAnalysisData,b=analyzeSajuInput({...d,name:$('friendName').value||'친구',gender:$('friendGender').value,birthHour:Number($('friendBirthHour').value)}),ap=DAY_STEM_PROFILES[a.dayPillar.stem.idx],bp=DAY_STEM_PROFILES[b.dayPillar.stem.idx],pair=(t,x,y)=>'<div class="cw-block"><strong>'+t+'</strong><div class="cw-pair"><p>'+x+'</p><p>'+y+'</p></div></div>';out.innerHTML=pair('일주',cwEscape(a.name)+' · '+a.dayPillar.stem.ko+a.dayPillar.branch.ko,cwEscape(b.name)+' · '+b.dayPillar.stem.ko+b.dayPillar.branch.ko)+cwBars(a,b)+pair('성향',ap.title,bp.title)+pair('강점',ap.focus,bp.focus)+pair('재물 성향',ap.wealthStyle,bp.wealthStyle)+pair('관계 성향',ap.loveStyle,bp.loveStyle)+'<p class="cw-note">오행은 입력된 글자 수 기준이며 시주 미입력 시 6글자 기준입니다. 성향은 참고 해석입니다.'+((a.termUncertain||b.termUncertain)?' 절입 경계일은 원국이 달라질 수 있습니다.':'')+'</p>';out.scrollIntoView({behavior:'smooth',block:'nearest'});});
+const share=el('section');share.className='cw-panel';share.append(el('h3','내 사주 결과 저장 및 공유'));for(const [label,cb] of [['사주 카드 만들기',openShareCardModal],['친구에게 알려주기',shareWithFriendFromSingle],['결과 요약 복사',()=>copyShareSummary('single')]]){const b=el('button',label);b.type='button';b.className='cw-gold';b.addEventListener('click',cb);share.append(b);}details.append(share);
+}
+const note=el('p','전통 명리학의 참고 해석이며 과학적으로 검증된 성격·미래 예측이 아닙니다. 음력은 한국 음력 자료(1930–2040년), 연·월주는 한국 표준시와 태양 황경 근사 절기 기준입니다. 시진 대표 시각으로 계산하므로 절입 경계일·자시·출생지 보정에 따라 달라질 수 있습니다.');note.className='cw-note';$('singleResultSection')?.prepend(note);const c=el('p','관계의 성패나 성공 확률을 예측하지 않습니다.');c.id='cwCompatWarning';c.className='cw-note';$('compatResultSection')?.prepend(c);
 });
